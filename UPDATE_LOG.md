@@ -47,3 +47,12 @@
 - **说明**: feat(agent-harness): HANDOFF.json + sessionStart 注入
 - **正文**: - 收尾时写入结构化 HANDOFF.json（git/TODOLIST/改动路径） - sessionStart 注入 HANDOFF 全文（有长度上限） - handoff 与 SESSION_LOG 同次 commit；post-commit 同步 HANDOFF Co-authored-by: Cursor <cursoragent@cursor.com>
 
+
+## 2026-05-08 16:13:08
+
+<!-- commit 6033493183656abe55edd39ac6630483321c3ecb -->
+- **来源**: `git post-commit`
+- **提交**: `6033493`
+- **说明**: refactor: 集中 harness/ 目录并新增 harness/README.md
+- **正文**: - Cursor/Git 脚本迁至 harness/hooks 与 harness/git - .cursor 仅保留 hooks.json；scripts/ 留 .gitkeep - SESSION_LOG / UPDATE_LOG / TODOLIST 更新链接与说明 Co-authored-by: Cursor <cursoragent@cursor.com>
+
