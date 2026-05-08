@@ -1,6 +1,7 @@
 # 更新记录
 
-本文件由 Cursor Hook（`.cursor/hooks/prompt-session-end.mjs`）在检测到提示词中的收尾用语时自动追加。
+- **每次本地 `git commit` 成功后**：由 **`.githooks/post-commit`** 追加一条（需在本仓库执行过一次 `npm run setup:hooks`，将 `core.hooksPath` 指向 `.githooks`）。
+- **未产生提交时**（例如无变更、非 git 仓库、commit 失败）：仍可能由 Cursor Hook **`.cursor/hooks/prompt-session-end.mjs`** 在收尾提示词触发时追加说明性记录。
 
 ## 2026-05-08 07:38:10
 

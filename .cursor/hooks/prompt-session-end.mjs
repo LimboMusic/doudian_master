@@ -283,14 +283,8 @@ function main() {
     }
 
     hash = git(root, ["rev-parse", "--short", "HEAD"], true);
-    note = `${note} 已执行 git add -A 并提交。`;
-    appendUpdateLog(root, {
-      prompt,
-      commitHash: hash,
-      commitMsg: subject,
-      note,
-      todolistLine: todolistSummary || undefined,
-    });
+    note = `${note} 已执行 git add -A 并提交（UPDATE_LOG 由 git post-commit 写入）。`;
+    // 成功提交后不再在此追加 UPDATE_LOG，避免与 .githooks/post-commit 重复
   } catch (e) {
     note = `${note} 执行失败: ${e.message || e}`;
     try {
