@@ -19,3 +19,12 @@
 - **说明**: feat: git post-commit 自动维护 UPDATE_LOG
 - **正文**: - .githooks/post-commit + scripts/update-log-append-commit.mjs\n- npm run setup:hooks 配置 core.hooksPath\n- Cursor 收尾 Hook 成功提交后不再重复写日志\n- 同步提交后自动 chore: sync UPDATE_LOG（跳过该条的日志）  Co-authored-by: Cursor <cursoragent@cursor.com>
 
+
+## 2026-05-08 16:01:29
+
+<!-- commit c1d4d5bcf2053fe47516bbf0898a1b2613c184ff -->
+- **来源**: `git post-commit`
+- **提交**: `c1d4d5b`
+- **说明**: feat: SESSION_LOG 会话摘要与 Hook/post-commit 联动
+- **正文**: - 收尾时追加 SESSION_LOG（git 摘要、TODOLIST、conversation_id）- .data/session-log-anchor 记录 HEAD 供跨 Session diff- post-commit 同步 UPDATE_LOG + SESSION_LOG；扩展跳过 chore: sync log files 记条 Co-authored-by: Cursor <cursoragent@cursor.com>
+
