@@ -1,15 +1,33 @@
 /**
- * 根目录 AGENT_TASK_PROTOCOL.md：提交记录区 + 收尾自动摘要区（HTML 注释锚点）。
+ * 根目录 AGENT_TASK_PROTOCOL.md：意图锚点 + 提交记录 + 收尾自动摘要。
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const PROTOCOL_MD = "AGENT_TASK_PROTOCOL.md";
 
+export const MARK_INTENT_START = "<!-- harness:intent:start -->";
+export const MARK_INTENT_END = "<!-- harness:intent:end -->";
 export const MARK_COMMIT_START = "<!-- harness:commit-log:start -->";
 export const MARK_COMMIT_END = "<!-- harness:commit-log:end -->";
 export const MARK_AUTO_START = "<!-- harness:auto:start -->";
 export const MARK_AUTO_END = "<!-- harness:auto:end -->";
+
+function migrateLegacyIntentMarkers(raw) {
+  const s = String(raw).replace(/\r\n/g, "\n");
+  if (raw.includes(MARK_INTENT_START)) return raw;
+  const anchor = "\n---\n\n## 提交记录";
+  const i = s.indexOf(anchor);
+  if (i === -1) return raw;
+  const head = s.slice(0, i).trimEnd();
+  const tail = s.slice(i);
+  const cf = "\n## 当前功能";
+  const j = head.indexOf(cf);
+  if (j === -1) return raw;
+  const preamble = head.slice(0, j).trimEnd();
+  const intentBody = head.slice(j + 1).trim();
+  return `${preamble}\n\n${MARK_INTENT_START}\n\n${intentBody}\n\n${MARK_INTENT_END}${tail}`;
+}
 
 const SNIPPET_TAIL = `
 
@@ -38,9 +56,11 @@ ${MARK_AUTO_END}
 
 const DEFAULT_TEMPLATE = `# 任务协议（人类可读 · 热状态）
 
-> Agent 每 session 开场阅读本文；「意图」区块由人/Agent 维护。**切勿将此文件纳入语义/RAG 向量索引**。
+> Agent 每 session 开场阅读本文；「意图」可由 **afterAgentResponse** hook 根据助手文末 structured 块自动刷新（见 **harness/README.md**）。**切勿将此文件纳入语义/RAG 向量索引**。
 
 与 **HANDOFF.json**、**.data/harness-runtime.json** 分工见 **harness/README.md**。
+
+${MARK_INTENT_START}
 
 ## 当前功能
 
@@ -61,7 +81,8 @@ const DEFAULT_TEMPLATE = `# 任务协议（人类可读 · 热状态）
 ## 备注
 
 -
-${SNIPPET_TAIL}
+
+${MARK_INTENT_END}${SNIPPET_TAIL}
 `;
 
 export function ensureProtocolFile(root) {
@@ -72,6 +93,11 @@ export function ensureProtocolFile(root) {
   }
   let s = readFileSync(path, "utf8");
   let changed = false;
+  const migrated = migrateLegacyIntentMarkers(s);
+  if (migrated !== s) {
+    s = migrated;
+    changed = true;
+  }
   if (!s.includes(MARK_COMMIT_START) || !s.includes(MARK_COMMIT_END)) {
     s = s.trimEnd() + SNIPPET_TAIL;
     changed = true;
@@ -100,6 +126,23 @@ export function appendCommitLogLine(root, line) {
   const addition = inner ? `${inner}\n${line}` : line;
   const next =
     s.slice(0, innerStart) + "\n\n" + addition + "\n\n" + s.slice(i1);
+  writeFileSync(path, next, "utf8");
+}
+
+/** 覆盖「意图」锚点内 Markdown（不动提交记录与收尾区） */
+export function replaceIntentSectionBody(root, bodyMarkdown) {
+  ensureProtocolFile(root);
+  const path = join(root, PROTOCOL_MD);
+  let s = readFileSync(path, "utf8");
+  const i0 = s.indexOf(MARK_INTENT_START);
+  const i1 = s.indexOf(MARK_INTENT_END);
+  if (i0 === -1 || i1 === -1 || i1 < i0) {
+    throw new Error(`${PROTOCOL_MD}: missing harness:intent markers`);
+  }
+  const innerStart = i0 + MARK_INTENT_START.length;
+  const inner = String(bodyMarkdown || "").trim();
+  const next =
+    s.slice(0, innerStart) + "\n\n" + inner + "\n\n" + s.slice(i1);
   writeFileSync(path, next, "utf8");
 }
 

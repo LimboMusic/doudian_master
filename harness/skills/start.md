@@ -15,7 +15,7 @@ description: >
 | # | 动作 | 目的 |
 |---|------|------|
 | 1 | Read `HANDOFF.json` | 机读交接、`last_agent_turn`、`last_verification`（若有） |
-| 2 | Read `AGENT_TASK_PROTOCOL.md` | 当前意图：功能 / 已完成 / 下一步 / 阻塞 |
+| 2 | Read `AGENT_TASK_PROTOCOL.md` | 当前意图（用户也可用 **`更新协议`** / **`/protocol`** 等口令直接刷新，见 **`handoff.md`**） |
 | 3 | （若存在）Read `.data/harness-runtime.json` | 工具轨迹与失败计数（gitignore；无则跳过） |
 | 4 | Shell：`git status -sb` + `git log -5 --oneline` | 当前分支与最近提交 |
 | 5 | （可选）Read `AGENT_TODOLIST.md` 若存在 | 未勾选任务 |

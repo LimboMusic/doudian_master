@@ -11,17 +11,21 @@
 
 加载方式：**Cursor hooks** 使用 `node --import ./harness/lib/load-harness-env.mjs ...`（见 `.cursor/hooks.json`）；**`npm run harness:end`** 与 **`post-commit`** 经 **`import "../lib/load-harness-env.mjs"`** 加载。
 
-修改 **`HARNESS_SKIP_PROTOCOL_SYNC`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_LOG`** 等：编辑 **`harness/harness.env`**（或本地 **`harness/harness.local.env`**）即可。
+修改 **`HARNESS_SKIP_PROTOCOL_SYNC`**、**`HARNESS_SKIP_PROTOCOL_INTENT_SYNC`**、**`HARNESS_SKIP_PROTOCOL_USER_INTENT`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_LOG`** 等：编辑 **`harness/harness.env`**（或本地 **`harness/harness.local.env`**）即可。
 
 ## 双轨交接（最小方案）
 
 | 轨道 | 文件 | 含义 |
 |------|------|------|
-| **意图（人类协议）** | 根目录 **`AGENT_TASK_PROTOCOL.md`** | 上方章节人/Agent 维护；**「最后一次收尾」锚点区**在收尾时由脚本写入（`HARNESS_SKIP_PROTOCOL_SYNC=1` 禁用）；**「提交记录」**在每次 **git commit** 由 post-commit 追加一行（`HARNESS_SKIP_COMMIT_PROTOCOL_LOG=1` 禁用）。 |
+| **意图（人类协议）** | 根目录 **`AGENT_TASK_PROTOCOL.md`** | **`harness:intent` 锚点**：用户 **`更新协议`** / **`/protocol`** 等口令（**`beforeSubmitPrompt`**）或助手 **`<agent_protocol_intent>`**（**`afterAgentResponse`**）自动写入；关闭分别见 **`HARNESS_SKIP_PROTOCOL_USER_INTENT`** / **`HARNESS_SKIP_PROTOCOL_INTENT_SYNC`**。亦可手工 Edit。**「最后一次收尾」** / **「提交记录」** 仍由收尾脚本与 post-commit 维护。 |
 | **现场（机器测量）** | **`.data/harness-runtime.json`** | 工具成功/失败轨迹、`tool_failure_total`；由 **`postToolUse` / `postToolUseFailure`** hooks **自动追加**，gitignore。 |
 | **机读摘要** | **`HANDOFF.json`** | 收尾时的结构化交接；含 **`git_digest_markdown`**（原 SESSION_LOG 中的 git 摘要迁入此字段）、可选 **`last_agent_turn`**（`stop` hook）。 |
 
-**「最后一次收尾」何时写入：** 仅在 **`beforeSubmitPrompt` 命中收尾词** 或 **`npm run harness:end`** 时更新；**`stop` hook 不写该节**。若 Cursor 未传 **`workspace_roots`**，hooks 用 **`git rev-parse --show-toplevel`**（基于 **`cwd`**）解析仓库根（**`resolveHarnessRepoRoot`**）。
+**「最后一次收尾」何时写入：** 仅在 **`beforeSubmitPrompt` 命中收尾词** 或 **`npm run harness:end`** 时更新；**`stop` hook 不写该节**。**意图锚点（上半部分）**：  
+1. **用户口令**（与「commit」同类）：在聊天框发送以 **`更新协议`** / **`同步任务协议`** / **`/protocol`** 等开头的短提示（列表见 **`harness/lib/protocol-intent-user-prompt.mjs`**），后跟 **JSON**、**`<agent_protocol_intent>`** 块，或 **`当前功能：` / `下一步：`** 等中文标签自然语言 — **`beforeSubmitPrompt`** 解析并写入（**`HARNESS_SKIP_PROTOCOL_USER_INTENT=1`** 禁用）。  
+2. **助手文末块**：**`<agent_protocol_intent>`** JSON 由 **`afterAgentResponse`** 写入（**`HARNESS_SKIP_PROTOCOL_INTENT_SYNC`**）。  
+
+若 Cursor 未传 **`workspace_roots`**，hooks 用 **`git rev-parse --show-toplevel`**（基于 **`cwd`**）解析仓库根（**`resolveHarnessRepoRoot`**）。
 
 已 **废弃** 维护 **`AGENT_SESSION_LOG.md`**、**`AGENT_UPDATE_LOG.md`**（不再写入；历史叙事依赖 **git log** + **`HANDOFF.git_digest_markdown`**）。
 
@@ -42,9 +46,9 @@
 | 路径 | 作用 |
 |------|------|
 | **`harness/harness.env`** / **`lib/load-harness-env.mjs`** | 仓库级 `HARNESS_*` 默认值。 |
-| **`hooks/prompt-session-end.mjs`** | **`beforeSubmitPrompt`**：收尾词 → TODOLIST、`git commit`、`HANDOFF.json`、`git_digest_markdown`、锚点；**`generation_id` 防抖**。 |
+| **`hooks/prompt-session-end.mjs`** | **`beforeSubmitPrompt`**：收尾词 → …；**「更新协议」类口令** → 刷新 **`AGENT_TASK_PROTOCOL.md`** 意图锚点；**`generation_id` 防抖**。 |
 | **`hooks/session-start-context.mjs`** | **`sessionStart`**：注入 **HANDOFF + 任务协议 Markdown + runtime 摘录**。 |
-| **`hooks/after-agent-response.mjs`** | 缓存助手回复 → `.data/harness-last-response.json`。 |
+| **`hooks/after-agent-response.mjs`** | 缓存助手回复；可选解析 **`<agent_protocol_intent>`** → 刷新协议 **意图锚点**。 |
 | **`hooks/agent-stop.mjs`** | **`stop`**：合并 **`HANDOFF.last_agent_turn`**；可选提交 handoff。 |
 | **`hooks/post-tool-runtime.mjs`** | **`postToolUse`**：追加工具成功轨迹。 |
 | **`hooks/post-tool-failure-runtime.mjs`** | **`postToolUseFailure`**：失败计数 + 事件。 |
@@ -52,7 +56,7 @@
 | **`hooks/after-file-verify.mjs`** | 可选编辑后验证（`HARNESS_AFTER_EDIT_VERIFY`）。 |
 | **`skills/`** | `start.md`、`commit.md`、`handoff.md`。 |
 | **`cli/end-session.mjs`** | `npm run harness:end` / `--full`。 |
-| **`lib/`** | `session-end-core.mjs`、`protocol-sync.mjs`、`agent-protocol-md.mjs`、`runtime-state.mjs`、`verify-evidence.mjs`、`cognitive-modes.mjs`、`workspace-root.mjs`、`debounce.mjs`、`shell-safety.mjs`、`git-utils.mjs`。 |
+| **`lib/`** | `session-end-core.mjs`、`protocol-sync.mjs`、`protocol-intent-from-response.mjs`、`protocol-intent-user-prompt.mjs`、`agent-protocol-md.mjs`、`runtime-state.mjs`、`verify-evidence.mjs`、`cognitive-modes.mjs`、`workspace-root.mjs`、`debounce.mjs`、`shell-safety.mjs`、`git-utils.mjs`。 |
 | **`git/run-post-commit.mjs`** | 每次提交向 **`AGENT_TASK_PROTOCOL.md`** 追加提交记录；**`HANDOFF.json`** / 协议若仍有未提交改动则 **`chore: sync handoff files`**。 |
 | **`git/append-commit-protocol-log.mjs`** | 由 post-commit 调用：写入当前 HEAD 的时间戳 + hash + subject。 |
 ## 根目录产物

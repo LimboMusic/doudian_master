@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
- * afterAgentResponse：缓存本轮助手最终回复，供 stop hook 写入 SESSION_LOG / HANDOFF.last_agent_turn
+ * afterAgentResponse：缓存本轮助手回复；若文末含 <agent_protocol_intent> JSON 则刷新 AGENT_TASK_PROTOCOL.md 意图区
  * stdin: { text, workspace_roots?, cwd? }
  * stdout: 无必需字段；输出空对象即可
  */
 import { readFileSync } from "node:fs";
 import { resolveHarnessRepoRoot } from "../lib/workspace-root.mjs";
 import { writeLastAgentResponseCache } from "../lib/session-end-core.mjs";
+import { tryApplyProtocolIntentFromAssistantText } from "../lib/protocol-intent-from-response.mjs";
 
 function readStdin() {
   try {
@@ -29,6 +30,12 @@ function main() {
   const root = resolveHarnessRepoRoot(roots, data.cwd || process.cwd());
 
   if (text) writeLastAgentResponseCache(root, text);
+
+  try {
+    tryApplyProtocolIntentFromAssistantText(root, text);
+  } catch (e) {
+    console.warn("afterAgentResponse: protocol intent sync:", e.message || e);
+  }
 
   console.log(JSON.stringify({}));
 }

@@ -35,7 +35,38 @@ description: >
 
 ### Step 3 — 确定性落盘（必须）
 
-收尾脚本会 **自动覆盖 `AGENT_TASK_PROTOCOL.md` 中「最后一次收尾」锚点区**（摘要 + git digest 摘录）；上方「当前功能 / 下一步」等仍建议你在 Step 2 分析后 **手动 Edit**。**每次 git commit** 会在「提交记录」区追加一行（带提交时间），见 **`harness/git/run-post-commit.mjs`**。
+收尾脚本会 **自动覆盖 `AGENT_TASK_PROTOCOL.md` 中「最后一次收尾」锚点区**（摘要 + git digest 摘录）。**「当前功能 / 已完成 / 下一步 / 阻塞 / 备注」**：可在 Step 2 后 **手动 Edit**；或在任意助手回复文末输出 **`<agent_protocol_intent>`** JSON 块（由 **`afterAgentResponse`** hook 写入意图锚点，见 **`harness/README.md`**）。**每次 git commit** 会在「提交记录」区追加一行，见 **`harness/git/run-post-commit.mjs`**。
+
+**`<agent_protocol_intent>` 示例（放在回复最后即可，用户可见）**：
+
+```xml
+<agent_protocol_intent>
+{"active_feature":"…","completed_steps":["…"],"next_steps":["…"],"blocked_on":"…","recent_notes":"…"}
+</agent_protocol_intent>
+```
+
+支持别名：`current_feature`、`completed`、`next`、`blocked`、`notes`；列表项为字符串数组。
+
+### 用户口令（聊天框，类似「commit」）
+
+发送一条 **以口令开头** 的消息（完整列表见仓库 **`harness/lib/protocol-intent-user-prompt.mjs`**），例如 **`更新协议`**、`同步任务协议`、`/protocol`，后面跟结构化内容即可触发 **`beforeSubmitPrompt`** 写意图区（无需再走一轮 Agent）。
+
+**自然语言标签示例：**
+
+```text
+更新协议
+当前功能：抖店 harness
+已完成：接通 post-commit，写过 README
+下一步：自测一轮 git commit
+阻塞：
+备注：随便记一句
+```
+
+**JSON 示例：**
+
+```text
+/protocol {"active_feature":"x","completed_steps":["a"],"next_steps":["b"],"blocked_on":"","recent_notes":"-"}
+```
 
 **二选一（优先 CLI，便于 CI/终端一致）**：
 

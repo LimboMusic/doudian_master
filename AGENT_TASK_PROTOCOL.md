@@ -1,8 +1,10 @@
 # 任务协议（人类可读 · 热状态）
 
-> Agent 每 session 开场阅读本文；「意图」区块由人/Agent 维护。**切勿将此文件纳入语义/RAG 向量索引**。
+> Agent 每 session 开场阅读本文；「意图」可由 **afterAgentResponse** hook 根据助手文末 **`<agent_protocol_intent>`** JSON 自动刷新。**切勿将此文件纳入语义/RAG 向量索引**。
 
 与 **HANDOFF.json**、**.data/harness-runtime.json** 分工见 **harness/README.md**。
+
+<!-- harness:intent:start -->
 
 ## 当前功能
 
@@ -24,6 +26,7 @@
 
 -
 
+<!-- harness:intent:end -->
 
 ---
 
