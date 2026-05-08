@@ -11,6 +11,7 @@ import {
   getAgentStopFingerprint,
   runAgentStopHandoff,
 } from "../lib/session-end-core.mjs";
+import { buildAutoModeSwitchFollowup } from "../lib/cognitive-modes.mjs";
 
 function readStdin() {
   try {
@@ -36,6 +37,14 @@ function main() {
   const terminal = new Set(["completed", "error", "aborted"]);
   if (!terminal.has(String(status))) {
     console.log(JSON.stringify({}));
+    return;
+  }
+
+  // 认知层：用户长期纠结时，stop 可选择发 followup_message 触发“换推理框架”再跑一轮。
+  // 触发 followup 时，不写 stop handoff（避免提前收尾）。
+  const followup = buildAutoModeSwitchFollowup(root, { status, loopCount });
+  if (followup) {
+    console.log(JSON.stringify({ followup_message: followup }));
     return;
   }
 

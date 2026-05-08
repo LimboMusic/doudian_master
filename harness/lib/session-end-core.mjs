@@ -11,6 +11,7 @@ import {
 import { join } from "node:path";
 import { git, isGitRepo, hasChanges, formatLocalTime } from "./git-utils.mjs";
 import { shouldThrottleUserSessionEnd, recordUserSessionEnd } from "./debounce.mjs";
+import { getVerifyBlockReason, readVerifyEvidence } from "./verify-evidence.mjs";
 
 export { formatLocalTime };
 
@@ -344,6 +345,14 @@ export function writeHandoffJson(
     ],
   };
   if (lastAgentTurn) payload.last_agent_turn = lastAgentTurn;
+  const ver = readVerifyEvidence(root);
+  if (ver?.ok === true) {
+    payload.last_verification = {
+      verified_at: ver.verified_at,
+      tree_signature_short: ver.tree_signature ? String(ver.tree_signature).slice(0, 12) : null,
+      command: ver.command || null,
+    };
+  }
   writeFileSync(path, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
 }
 
@@ -426,6 +435,11 @@ export function runUserTriggeredSessionEnd({
     return { ran: false, reason: "debounced" };
   }
 
+  const verifyBlockEarly = getVerifyBlockReason(root);
+  if (verifyBlockEarly && source === "cli") {
+    return { ran: false, reason: "verify_blocked", message: verifyBlockEarly };
+  }
+
   const anchorBefore = readSessionAnchor(root);
   const timeStr = formatLocalTime();
   const taskIds = extractTaskIds(prompt);
@@ -473,26 +487,38 @@ export function runUserTriggeredSessionEnd({
         todolistLine: todolistSummary || undefined,
       });
     } else {
-      git(root, ["add", "-A"]);
-      const subject = `chore: 会话收尾 ${new Date().toISOString().slice(0, 16).replace("T", " ")}`;
-      const body = prompt.slice(0, 500).replace(/\r?\n/g, " ");
-      let committed = false;
-      try {
-        git(root, ["commit", "-m", subject, "-m", body || "（无附加说明）"]);
-        committed = true;
-      } catch (commitErr) {
-        note = `${note} git commit 失败: ${commitErr.message || commitErr}`;
+      const verifyBlock = getVerifyBlockReason(root);
+      if (verifyBlock) {
+        note = `${note} ${verifyBlock} 已跳过 git commit。`;
         appendUpdateLog(root, {
           prompt,
-          commitHash: "",
-          commitMsg: subject,
+          commitHash: git(root, ["rev-parse", "--short", "HEAD"], true),
+          commitMsg: "",
           note,
           todolistLine: todolistSummary || undefined,
         });
-      }
-      if (committed) {
-        hash = git(root, ["rev-parse", "--short", "HEAD"], true);
-        note = `${note} 已执行 git add -A 并提交（AGENT_UPDATE_LOG 由 git post-commit 写入）。`;
+      } else {
+        git(root, ["add", "-A"]);
+        const subject = `chore: 会话收尾 ${new Date().toISOString().slice(0, 16).replace("T", " ")}`;
+        const body = prompt.slice(0, 500).replace(/\r?\n/g, " ");
+        let committed = false;
+        try {
+          git(root, ["commit", "-m", subject, "-m", body || "（无附加说明）"]);
+          committed = true;
+        } catch (commitErr) {
+          note = `${note} git commit 失败: ${commitErr.message || commitErr}`;
+          appendUpdateLog(root, {
+            prompt,
+            commitHash: "",
+            commitMsg: subject,
+            note,
+            todolistLine: todolistSummary || undefined,
+          });
+        }
+        if (committed) {
+          hash = git(root, ["rev-parse", "--short", "HEAD"], true);
+          note = `${note} 已执行 git add -A 并提交（AGENT_UPDATE_LOG 由 git post-commit 写入）。`;
+        }
       }
     }
   } catch (e) {

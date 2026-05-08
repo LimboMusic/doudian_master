@@ -22,7 +22,8 @@
     "stop": [
       {
         "command": "node harness/hooks/agent-stop.mjs",
-        "timeout": 120
+        "timeout": 120,
+        "loop_limit": 2
       }
     ],
     "beforeShellExecution": [
@@ -36,6 +37,13 @@
         "command": "node harness/hooks/pre-tool-safety.mjs",
         "matcher": "Shell",
         "timeout": 30
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "node harness/hooks/after-file-verify.mjs",
+        "matcher": "Write",
+        "timeout": 300
       }
     ]
   }

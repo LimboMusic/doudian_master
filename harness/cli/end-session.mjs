@@ -32,9 +32,13 @@ function main() {
   });
 
   if (!r.ran) {
+    if (r.reason === "verify_blocked" && r.message) {
+      console.error(`harness:end blocked: ${r.message}`);
+      process.exit(1);
+    }
     const reason = r.reason === "debounced" ? "debounced (see HARNESS_FORCE_END=1)" : r.reason;
     console.error(`harness:end skipped: ${reason || "unknown"}`);
-    process.exit(r.reason === "debounced" ? 0 : 0);
+    process.exit(0);
   }
 
   console.error("harness:end ok");

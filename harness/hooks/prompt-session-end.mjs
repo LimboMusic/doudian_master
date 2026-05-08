@@ -6,7 +6,9 @@
  */
 import { readFileSync } from "node:fs";
 import { pickWorkspaceRoot } from "../lib/workspace-root.mjs";
-import { runUserTriggeredSessionEnd } from "../lib/session-end-core.mjs";
+import { runUserTriggeredSessionEnd, shouldTriggerCommit } from "../lib/session-end-core.mjs";
+import { getVerifyBlockReason } from "../lib/verify-evidence.mjs";
+import { recordUserPromptSignal } from "../lib/cognitive-modes.mjs";
 
 function readStdin() {
   try {
@@ -34,6 +36,20 @@ function main() {
       : typeof data.generationId === "string"
         ? data.generationId
         : "";
+
+  // 认知层：记录挫败信号（不改变 prompt，仅写 state），用于 stop 时自动切换推理框架
+  // 仅对非收尾词做记录，避免把“完成/结束”当作挫败。
+  if (!shouldTriggerCommit(prompt)) {
+    recordUserPromptSignal(root, prompt);
+  }
+
+  if (shouldTriggerCommit(prompt)) {
+    const verifyBlock = getVerifyBlockReason(root);
+    if (verifyBlock) {
+      console.log(JSON.stringify({ continue: false, user_message: verifyBlock }));
+      return;
+    }
+  }
 
   runUserTriggeredSessionEnd({
     root,
