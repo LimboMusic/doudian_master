@@ -3,6 +3,8 @@
  * beforeSubmitPrompt: 收尾用语时 git 提交、UPDATE_LOG / SESSION_LOG、TODOLIST 等
  * stdin: Cursor 注入的 JSON（含 prompt、workspace_roots、conversation_id 等）
  * stdout: { "continue": true } 始终放行提交
+ *
+ * Windows / macOS：需本机 PATH 中可用 `git` 与 `node`（与 .githooks 一致）。
  */
 import { appendFileSync, readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
