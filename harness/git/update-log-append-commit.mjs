@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 由 .githooks/post-commit 调用：把最近一次 commit 摘要追加到 UPDATE_LOG.md
+ * 由 .githooks/post-commit → harness/git/run-post-commit.mjs 调用：把最近一次 commit 摘要追加到 UPDATE_LOG.md
  * 设置 SKIP_UPDATE_LOG=1 可跳过（例如批量脚本）
  */
 import { appendFileSync, readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -39,7 +39,7 @@ function main() {
   if (!existsSync(logPath)) {
     writeFileSync(
       logPath,
-      `# 更新记录\n\n本文件在每次 \`git commit\` 成功后由 \`.githooks/post-commit\` 追加（需已执行 \`npm run setup:hooks\`）。\n\n`,
+      `# 更新记录\n\n本文件在每次 \`git commit\` 成功后由 \`harness/git/run-post-commit.mjs\` 链追加（需已执行 \`npm run setup:hooks\`）。详见 \`harness/README.md\`。\n\n`,
       "utf8",
     );
   }

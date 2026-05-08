@@ -2,7 +2,7 @@
 
 约定：子任务完成后，将 `[ ]` 改为 `[x]`，并在行末补上完成时间（本地时间，格式 `YYYY-MM-DD HH:mm`）。
 
-**与 Cursor Hook 联动**：在 Agent 里发送收尾词（如 `完成`、`commit`、`好了` 等，见 `.cursor/hooks/prompt-session-end.mjs` 的 `SESSION_END_PHRASES`）时，若同一条消息里带有 **与上表一致的序号**（如 `1.1`、`2.3`），Hook 会自动把对应行改为 `[x]` 并写入**当前完成时间**。示例：`完成 1.1`、`commit 2.2 3.3`。
+**与 Cursor Hook 联动**：在 Agent 里发送收尾词（如 `完成`、`commit`、`好了` 等，见 `harness/hooks/prompt-session-end.mjs` 的 `SESSION_END_PHRASES`）时，若同一条消息里带有 **与上表一致的序号**（如 `1.1`、`2.3`），Hook 会自动把对应行改为 `[x]` 并写入**当前完成时间**。示例：`完成 1.1`、`commit 2.2 3.3`。Harness 总览见 [`harness/README.md`](./harness/README.md)。
 
 ---
 

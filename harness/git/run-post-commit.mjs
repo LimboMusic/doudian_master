@@ -39,7 +39,7 @@ function hasStagedChanges(cwd) {
 const root = repoRoot();
 process.chdir(root);
 
-const logScript = join(root, "scripts", "update-log-append-commit.mjs");
+const logScript = join(root, "harness", "git", "update-log-append-commit.mjs");
 if (existsSync(logScript)) {
   spawnSync(process.execPath, [logScript], {
     cwd: root,

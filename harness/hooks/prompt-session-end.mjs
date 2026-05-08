@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * beforeSubmitPrompt: 收尾用语时 git 提交、UPDATE_LOG / SESSION_LOG、TODOLIST 等
+ * beforeSubmitPrompt: 收尾用语时 git 提交、UPDATE_LOG / SESSION_LOG、TODOLIST、HANDOFF 等
+ * 路径：harness/hooks/prompt-session-end.mjs（由 .cursor/hooks.json 调用）
  * stdin: Cursor 注入的 JSON（含 prompt、workspace_roots、conversation_id 等）
  * stdout: { "continue": true } 始终放行提交
  *
@@ -369,6 +370,7 @@ function writeHandoffJson(
     files_touched: filesTouched,
     next_suggested: [
       "Read HANDOFF.json (this file) for structured state.",
+      "Read harness/README.md for the full agent-harness design.",
       "Skim SESSION_LOG.md (latest \"Session 结束\" section) for human-readable context.",
       "Run npm run build (or project checks) if code changed.",
     ],

@@ -1,7 +1,7 @@
 # 更新记录
 
 - **每次本地 `git commit` 成功后**：由 **`.githooks/post-commit`** 追加一条（需在本仓库执行过一次 `npm run setup:hooks`，将 `core.hooksPath` 指向 `.githooks`）。若 **`SESSION_LOG.md`** 也有变更，会与 **`UPDATE_LOG.md`** 一并纳入随后的 `chore: sync log files` 提交。
-- **未产生提交时**（例如无变更、非 git 仓库、commit 失败）：仍可能由 Cursor Hook **`.cursor/hooks/prompt-session-end.mjs`** 在收尾提示词触发时追加说明性记录。
+- **未产生提交时**（例如无变更、非 git 仓库、commit 失败）：仍可能由 Cursor Hook **`harness/hooks/prompt-session-end.mjs`** 在收尾提示词触发时追加说明性记录。说明见 [`harness/README.md`](./harness/README.md)。
 - **Session 级别摘要**：见 **`SESSION_LOG.md`**；**机读交接**见 **`HANDOFF.json`**（与 `SESSION_LOG` 同次收尾写入；新开 Agent 时由 `sessionStart` Hook 注入上下文）。
 - **Windows / macOS**：需安装 **Git** 与 **Node.js**（`git`、`node` 在 PATH 中）。`.githooks/post-commit` 与 `scripts/*.mjs` 使用 **LF 行尾**（见 `.gitattributes`），避免 Windows 下 shell 解析错误。
 

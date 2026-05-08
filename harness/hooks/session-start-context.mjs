@@ -52,7 +52,7 @@ function main() {
     lines.push("#### HANDOFF.json", "", "```json", raw, "```", "");
   } else {
     lines.push(
-      "_尚无 `HANDOFF.json`：需在上一次会话中用收尾词触发 `.cursor/hooks/prompt-session-end.mjs` 后才会生成。_",
+      "_尚无 `HANDOFF.json`：需在上一次会话中用收尾词触发 `harness/hooks/prompt-session-end.mjs` 后才会生成。_",
       "",
     );
   }

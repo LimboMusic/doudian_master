@@ -3,13 +3,13 @@
   "hooks": {
     "beforeSubmitPrompt": [
       {
-        "command": "node .cursor/hooks/prompt-session-end.mjs",
+        "command": "node harness/hooks/prompt-session-end.mjs",
         "timeout": 120
       }
     ],
     "sessionStart": [
       {
-        "command": "node .cursor/hooks/session-start-context.mjs",
+        "command": "node harness/hooks/session-start-context.mjs",
         "timeout": 30
       }
     ]
