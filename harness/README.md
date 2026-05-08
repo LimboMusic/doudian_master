@@ -11,23 +11,23 @@
 
 加载方式：**Cursor hooks** 使用 `node --import ./harness/lib/load-harness-env.mjs ...`（见 `.cursor/hooks.json`）；**`npm run harness:end`** 与 **`post-commit`** 经 **`import "../lib/load-harness-env.mjs"`** 加载。
 
-修改 **`HARNESS_SKIP_PROTOCOL_SYNC`** 等：编辑 **`harness/harness.env`**（或本地 **`harness/harness.local.env`**）即可，无需改系统环境变量。
+修改 **`HARNESS_SKIP_PROTOCOL_SYNC`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_LOG`** 等：编辑 **`harness/harness.env`**（或本地 **`harness/harness.local.env`**）即可。
 
 ## 双轨交接（最小方案）
 
 | 轨道 | 文件 | 含义 |
 |------|------|------|
-| **意图（人类协议）** | 根目录 **`AGENT_TASK_PROTOCOL.yaml`** | 上方字段人/Agent 维护；**文末 `harness:auto`** 在每次收尾时由脚本写入摘要（`HARNESS_SKIP_PROTOCOL_SYNC=1` 禁用）。 |
+| **意图（人类协议）** | 根目录 **`AGENT_TASK_PROTOCOL.md`** | 上方章节人/Agent 维护；**「最后一次收尾」锚点区**在收尾时由脚本写入（`HARNESS_SKIP_PROTOCOL_SYNC=1` 禁用）；**「提交记录」**在每次 **git commit** 由 post-commit 追加一行（`HARNESS_SKIP_COMMIT_PROTOCOL_LOG=1` 禁用）。 |
 | **现场（机器测量）** | **`.data/harness-runtime.json`** | 工具成功/失败轨迹、`tool_failure_total`；由 **`postToolUse` / `postToolUseFailure`** hooks **自动追加**，gitignore。 |
 | **机读摘要** | **`HANDOFF.json`** | 收尾时的结构化交接；含 **`git_digest_markdown`**（原 SESSION_LOG 中的 git 摘要迁入此字段）、可选 **`last_agent_turn`**（`stop` hook）。 |
 
-**`harness:auto` 何时写入：** 仅在 **`beforeSubmitPrompt` 命中收尾词** 或 **`npm run harness:end`** 时更新；**`stop` hook 不会写 YAML**。若 Cursor 未传 **`workspace_roots`**，hooks 用 **`git rev-parse --show-toplevel`**（基于 payload 的 **`cwd`**）解析仓库根（**`resolveHarnessRepoRoot`**），避免把文件写到错误的当前工作目录。
+**「最后一次收尾」何时写入：** 仅在 **`beforeSubmitPrompt` 命中收尾词** 或 **`npm run harness:end`** 时更新；**`stop` hook 不写该节**。若 Cursor 未传 **`workspace_roots`**，hooks 用 **`git rev-parse --show-toplevel`**（基于 **`cwd`**）解析仓库根（**`resolveHarnessRepoRoot`**）。
 
 已 **废弃** 维护 **`AGENT_SESSION_LOG.md`**、**`AGENT_UPDATE_LOG.md`**（不再写入；历史叙事依赖 **git log** + **`HANDOFF.git_digest_markdown`**）。
 
 ### 向量 / RAG 边界（防污染）
 
-**禁止** 将以下内容写入语义索引：`AGENT_TASK_PROTOCOL.yaml`、**`.data/harness-runtime.json`**、**`.data/harness-cognitive.json`**。  
+**禁止** 将以下内容写入语义索引：`AGENT_TASK_PROTOCOL.md`、**`.data/harness-runtime.json`**、**`.data/harness-cognitive.json`**。  
 **可** 作为长期记忆语料：`HANDOFF.json` 的历史版本、git 提交说明、业务文档等（按需）。
 
 ## Skill 层（markdown SOP）
@@ -43,7 +43,7 @@
 |------|------|
 | **`harness/harness.env`** / **`lib/load-harness-env.mjs`** | 仓库级 `HARNESS_*` 默认值。 |
 | **`hooks/prompt-session-end.mjs`** | **`beforeSubmitPrompt`**：收尾词 → TODOLIST、`git commit`、`HANDOFF.json`、`git_digest_markdown`、锚点；**`generation_id` 防抖**。 |
-| **`hooks/session-start-context.mjs`** | **`sessionStart`**：注入 **HANDOFF + 任务协议 YAML + runtime 摘录**。 |
+| **`hooks/session-start-context.mjs`** | **`sessionStart`**：注入 **HANDOFF + 任务协议 Markdown + runtime 摘录**。 |
 | **`hooks/after-agent-response.mjs`** | 缓存助手回复 → `.data/harness-last-response.json`。 |
 | **`hooks/agent-stop.mjs`** | **`stop`**：合并 **`HANDOFF.last_agent_turn`**；可选提交 handoff。 |
 | **`hooks/post-tool-runtime.mjs`** | **`postToolUse`**：追加工具成功轨迹。 |
@@ -52,14 +52,15 @@
 | **`hooks/after-file-verify.mjs`** | 可选编辑后验证（`HARNESS_AFTER_EDIT_VERIFY`）。 |
 | **`skills/`** | `start.md`、`commit.md`、`handoff.md`。 |
 | **`cli/end-session.mjs`** | `npm run harness:end` / `--full`。 |
-| **`lib/`** | `session-end-core.mjs`、`runtime-state.mjs`、`verify-evidence.mjs`、`cognitive-modes.mjs`、`workspace-root.mjs`、`debounce.mjs`、`shell-safety.mjs`、`git-utils.mjs`。 |
-| **`git/run-post-commit.mjs`** | **`HANDOFF.json`** / **`AGENT_TASK_PROTOCOL.yaml`** 若被改写则 **`chore: sync handoff files`**。 |
+| **`lib/`** | `session-end-core.mjs`、`protocol-sync.mjs`、`agent-protocol-md.mjs`、`runtime-state.mjs`、`verify-evidence.mjs`、`cognitive-modes.mjs`、`workspace-root.mjs`、`debounce.mjs`、`shell-safety.mjs`、`git-utils.mjs`。 |
+| **`git/run-post-commit.mjs`** | 每次提交向 **`AGENT_TASK_PROTOCOL.md`** 追加提交记录；**`HANDOFF.json`** / 协议若仍有未提交改动则 **`chore: sync handoff files`**。 |
+| **`git/append-commit-protocol-log.mjs`** | 由 post-commit 调用：写入当前 HEAD 的时间戳 + hash + subject。 |
 ## 根目录产物
 
 | 文件 | 说明 |
 |------|------|
 | `HANDOFF.json` | 机读交接；`handoff_tier`、`git_digest_markdown`、`last_verification`（若启用验证）等。 |
-| `AGENT_TASK_PROTOCOL.yaml` | 任务协议（热状态，勿进 RAG）。 |
+| `AGENT_TASK_PROTOCOL.md` | 任务协议（热状态，勿进 RAG）；含自动提交记录与收尾摘要锚点。 |
 | `AGENT_TODOLIST.md` | 可选；收尾词中带 `1.1` 等可勾选。 |
 | `.data/session-log-anchor` | 本地 HEAD 锚点（gitignore）。 |
 | `.data/harness-runtime.json` | 运行时轨迹（gitignore）。 |
@@ -79,7 +80,7 @@ npm run setup:hooks
 
 1. **收尾**：短收尾词或 **`npm run harness:end`** → 写 **`HANDOFF`**（含 git 摘要 markdown）、可选 commit → **`chore: handoff (cursor hook)`** 同步提交 HANDOFF/协议。
 2. **`stop`**：轻量更新 **`last_agent_turn`**，不更新 session 锚点。
-3. **post-commit**：仅同步 **HANDOFF + AGENT_TASK_PROTOCOL.yaml**。
+3. **post-commit**：向 **`AGENT_TASK_PROTOCOL.md`** 追加本次 commit 一行；若 **HANDOFF / 协议** 仍有工作区改动则再 **`chore: sync handoff files`**（内部提交带 **`SKIP_PROTOCOL_COMMIT_LOG`**，避免无限追加）。
 4. **开场**：`sessionStart` 注入 HANDOFF + 协议 + runtime 摘录。
 
 ### 验证门禁（可选）

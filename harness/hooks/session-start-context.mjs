@@ -49,13 +49,13 @@ function main() {
   const root = resolveHarnessRepoRoot(roots, input.cwd || process.cwd());
 
   const handoffPath = join(root, "HANDOFF.json");
-  const protocolPath = join(root, "AGENT_TASK_PROTOCOL.yaml");
+  const protocolPath = join(root, "AGENT_TASK_PROTOCOL.md");
   const runtimePath = join(root, ".data", "harness-runtime.json");
 
   const lines = [
     "### Agent harness（sessionStart）",
     "",
-    "双轨交接：**意图** → `AGENT_TASK_PROTOCOL.yaml`；**现场** → `.data/harness-runtime.json`（hook 维护，gitignore）；**机读摘要** → `HANDOFF.json`。",
+    "双轨交接：**意图** → `AGENT_TASK_PROTOCOL.md`；**现场** → `.data/harness-runtime.json`（hook 维护，gitignore）；**机读摘要** → `HANDOFF.json`。",
     "两者（协议 + runtime）**勿入 RAG/向量索引**；历史叙事已收敛到 `HANDOFF.git_digest_markdown` 与 git 记录。",
     "",
   ];
@@ -69,9 +69,9 @@ function main() {
 
   if (existsSync(protocolPath)) {
     const raw = readFileSync(protocolPath, "utf8").trimEnd();
-    lines.push("#### AGENT_TASK_PROTOCOL.yaml", "", "```yaml", raw, "```", "");
+    lines.push("#### AGENT_TASK_PROTOCOL.md", "", "```markdown", raw, "```", "");
   } else {
-    lines.push("_尚无 `AGENT_TASK_PROTOCOL.yaml`：可从仓库模板复制一份到根目录。_", "");
+    lines.push("_尚无 `AGENT_TASK_PROTOCOL.md`：收尾或任意提交后由 hook 生成模板。_", "");
   }
 
   if (existsSync(runtimePath)) {

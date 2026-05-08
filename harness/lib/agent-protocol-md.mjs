@@ -1,0 +1,121 @@
+/**
+ * 根目录 AGENT_TASK_PROTOCOL.md：提交记录区 + 收尾自动摘要区（HTML 注释锚点）。
+ */
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+export const PROTOCOL_MD = "AGENT_TASK_PROTOCOL.md";
+
+export const MARK_COMMIT_START = "<!-- harness:commit-log:start -->";
+export const MARK_COMMIT_END = "<!-- harness:commit-log:end -->";
+export const MARK_AUTO_START = "<!-- harness:auto:start -->";
+export const MARK_AUTO_END = "<!-- harness:auto:end -->";
+
+const SNIPPET_TAIL = `
+
+---
+
+## 提交记录（自动生成）
+
+每条对应一次 **git commit**（按时间顺序追加）。禁用：\`HARNESS_SKIP_COMMIT_PROTOCOL_LOG=1\` 或内部同步提交。
+
+${MARK_COMMIT_START}
+
+${MARK_COMMIT_END}
+
+---
+
+## 最后一次收尾（自动生成）
+
+由 **npm run harness:end** 或收尾关键词触发；禁用本节：\`harness/harness.env\` 中 \`HARNESS_SKIP_PROTOCOL_SYNC=1\`。
+
+${MARK_AUTO_START}
+
+_尚无收尾记录。_
+
+${MARK_AUTO_END}
+`;
+
+const DEFAULT_TEMPLATE = `# 任务协议（人类可读 · 热状态）
+
+> Agent 每 session 开场阅读本文；「意图」区块由人/Agent 维护。**切勿将此文件纳入语义/RAG 向量索引**。
+
+与 **HANDOFF.json**、**.data/harness-runtime.json** 分工见 **harness/README.md**。
+
+## 当前功能
+
+—
+
+## 已完成
+
+-
+
+## 下一步
+
+-
+
+## 阻塞
+
+-
+
+## 备注
+
+-
+${SNIPPET_TAIL}
+`;
+
+export function ensureProtocolFile(root) {
+  const path = join(root, PROTOCOL_MD);
+  if (!existsSync(path)) {
+    writeFileSync(path, DEFAULT_TEMPLATE, "utf8");
+    return;
+  }
+  let s = readFileSync(path, "utf8");
+  let changed = false;
+  if (!s.includes(MARK_COMMIT_START) || !s.includes(MARK_COMMIT_END)) {
+    s = s.trimEnd() + SNIPPET_TAIL;
+    changed = true;
+  }
+  if (!s.includes(MARK_AUTO_START) || !s.includes(MARK_AUTO_END)) {
+    s = s.trimEnd() + `\n\n${MARK_AUTO_START}\n\n_尚无收尾记录。_\n\n${MARK_AUTO_END}\n`;
+    changed = true;
+  }
+  if (changed) writeFileSync(path, s, "utf8");
+}
+
+/**
+ * 在提交记录锚点内追加一行（时间顺序：旧在上、新在下）。
+ */
+export function appendCommitLogLine(root, line) {
+  ensureProtocolFile(root);
+  const path = join(root, PROTOCOL_MD);
+  let s = readFileSync(path, "utf8");
+  const i0 = s.indexOf(MARK_COMMIT_START);
+  const i1 = s.indexOf(MARK_COMMIT_END);
+  if (i0 === -1 || i1 === -1 || i1 < i0) {
+    throw new Error(`${PROTOCOL_MD}: missing commit-log markers`);
+  }
+  const innerStart = i0 + MARK_COMMIT_START.length;
+  const inner = s.slice(innerStart, i1).trimEnd();
+  const addition = inner ? `${inner}\n${line}` : line;
+  const next =
+    s.slice(0, innerStart) + "\n\n" + addition + "\n\n" + s.slice(i1);
+  writeFileSync(path, next, "utf8");
+}
+
+/** 覆盖「最后一次收尾」锚点内 Markdown（不动上方意图区与提交记录） */
+export function replaceAutoSectionBody(root, bodyMarkdown) {
+  ensureProtocolFile(root);
+  const path = join(root, PROTOCOL_MD);
+  let s = readFileSync(path, "utf8");
+  const i0 = s.indexOf(MARK_AUTO_START);
+  const i1 = s.indexOf(MARK_AUTO_END);
+  if (i0 === -1 || i1 === -1 || i1 < i0) {
+    throw new Error(`${PROTOCOL_MD}: missing harness:auto markers`);
+  }
+  const innerStart = i0 + MARK_AUTO_START.length;
+  const inner = String(bodyMarkdown || "").trim();
+  const next =
+    s.slice(0, innerStart) + "\n\n" + inner + "\n\n" + s.slice(i1);
+  writeFileSync(path, next, "utf8");
+}

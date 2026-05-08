@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 /**
- * Git post-commit：若 HANDOFF / 任务协议被 harness 改写，自动二次提交同步。
+ * Git post-commit：每次提交在 AGENT_TASK_PROTOCOL.md 追加一条记录；若 HANDOFF / 协议被改写则二次提交同步。
  */
 import "../lib/load-harness-env.mjs";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import {
+  recordCurrentCommitInProtocol,
+  shouldSkipCommitProtocolLog,
+} from "./append-commit-protocol-log.mjs";
 
 function repoRoot() {
   return execFileSync("git", ["rev-parse", "--show-toplevel"], {
@@ -39,7 +43,15 @@ function hasStagedChanges(cwd) {
 const root = repoRoot();
 process.chdir(root);
 
-const watch = ["HANDOFF.json", "AGENT_TASK_PROTOCOL.yaml"];
+if (!shouldSkipCommitProtocolLog(root)) {
+  try {
+    recordCurrentCommitInProtocol(root);
+  } catch (e) {
+    console.warn("harness post-commit: protocol commit log:", e.message || e);
+  }
+}
+
+const watch = ["HANDOFF.json", "AGENT_TASK_PROTOCOL.md"];
 const dirty = watch.filter((f) => isFileDirty(root, f));
 if (dirty.length === 0) process.exit(0);
 
@@ -50,5 +62,9 @@ if (!hasStagedChanges(root)) process.exit(0);
 execFileSync("git", ["commit", "-m", "chore: sync handoff files"], {
   cwd: root,
   stdio: "inherit",
-  env: { ...process.env, SKIP_UPDATE_LOG: "1" },
+  env: {
+    ...process.env,
+    SKIP_UPDATE_LOG: "1",
+    SKIP_PROTOCOL_COMMIT_LOG: "1",
+  },
 });

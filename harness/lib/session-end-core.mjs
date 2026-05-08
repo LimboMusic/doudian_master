@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { git, isGitRepo, hasChanges, formatLocalTime } from "./git-utils.mjs";
 import { shouldThrottleUserSessionEnd, recordUserSessionEnd } from "./debounce.mjs";
 import { getVerifyBlockReason, readVerifyEvidence } from "./verify-evidence.mjs";
-import { syncTaskProtocolYaml } from "./protocol-sync.mjs";
+import { syncTaskProtocolMarkdown } from "./protocol-sync.mjs";
 
 export { formatLocalTime };
 
@@ -273,7 +273,7 @@ export function writeHandoffJson(
     files_touched: filesTouched,
     next_suggested: [
       "Read HANDOFF.json (this file) for structured state.",
-      "Read AGENT_TASK_PROTOCOL.yaml (human task protocol; hot state — do not embed into RAG).",
+      "Read AGENT_TASK_PROTOCOL.md (human task protocol; hot state — do not embed into RAG).",
       "Read .data/harness-runtime.json locally for hook tool trail (gitignored).",
       "Read harness/README.md for harness design.",
       "Run npm run build (or project checks) if code changed.",
@@ -340,7 +340,7 @@ function commitHandoffArtifacts(root, message) {
   if (!isGitRepo(root)) return;
   try {
     const toAdd = [];
-    for (const f of ["HANDOFF.json", "AGENT_TASK_PROTOCOL.yaml"]) {
+    for (const f of ["HANDOFF.json", "AGENT_TASK_PROTOCOL.md"]) {
       const p = join(root, f);
       if (!existsSync(p)) continue;
       if (git(root, ["status", "--porcelain", "--", f], true).trim()) toAdd.push(f);
@@ -438,7 +438,7 @@ export function runUserTriggeredSessionEnd({
   const headFull = gitOk ? git(root, ["rev-parse", "HEAD"], true) : "";
   const summaryMd = gitOk ? buildGitSummaryMarkdown(root, anchorBefore) : "_当前目录不是 git 仓库。_";
   const filesFromGit = collectTouchedFiles(root, anchorBefore, headFull);
-  const filesTouched = [...new Set([...filesFromGit, "HANDOFF.json", "AGENT_TASK_PROTOCOL.yaml"])].sort();
+  const filesTouched = [...new Set([...filesFromGit, "HANDOFF.json", "AGENT_TASK_PROTOCOL.md"])].sort();
 
   writeHandoffJson(root, {
     timeStr,
@@ -455,7 +455,7 @@ export function runUserTriggeredSessionEnd({
     filesTouched,
   });
 
-  syncTaskProtocolYaml(root, {
+  syncTaskProtocolMarkdown(root, {
     timeStr,
     prompt,
     note,

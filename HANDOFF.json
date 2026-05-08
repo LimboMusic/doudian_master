@@ -24,7 +24,7 @@
     ".gitattributes",
     ".gitignore",
     "AGENT_SESSION_LOG.md",
-    "AGENT_TASK_PROTOCOL.yaml",
+    "AGENT_TASK_PROTOCOL.md",
     "AGENT_UPDATE_LOG.md",
     "HANDOFF.json",
     "harness/README.md",
@@ -52,7 +52,7 @@
   ],
   "next_suggested": [
     "Read HANDOFF.json (this file) for structured state.",
-    "Read AGENT_TASK_PROTOCOL.yaml (human task protocol; hot state — do not embed into RAG).",
+    "Read AGENT_TASK_PROTOCOL.md (human task protocol; hot state — do not embed into RAG).",
     "Read .data/harness-runtime.json locally for hook tool trail (gitignored).",
     "Read harness/README.md for harness design.",
     "Run npm run build (or project checks) if code changed."

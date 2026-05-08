@@ -6,7 +6,7 @@ description: >
 
 # Handoff — Session 收尾
 
-> **设计**：**脚本落盘**（`HANDOFF.json` 含 `git_digest_markdown`、`AGENT_TASK_PROTOCOL.yaml` 可选人工更新 / 可选 `git commit`）由 **`npm run harness:end`** 或 **收尾关键词 + hook** 执行；本 skill 负责 **分析与并行 Gather**，避免漏总结。
+> **设计**：**脚本落盘**（`HANDOFF.json` 含 `git_digest_markdown`、`AGENT_TASK_PROTOCOL.md` 可选人工更新 / 可选 `git commit`）由 **`npm run harness:end`** 或 **收尾关键词 + hook** 执行；本 skill 负责 **分析与并行 Gather**，避免漏总结。
 
 ## Fast Path（默认）
 
@@ -21,7 +21,7 @@ description: >
 |---|------|------|
 | 1 | Shell：`git log -5 --oneline` + `git status -sb` + `git diff --stat` | 现状与变更体量 |
 | 2 | Read `HANDOFF.json` | 合并前核对已有 `last_agent_turn` |
-| 3 | Read `AGENT_TASK_PROTOCOL.yaml`（可选并行 `AGENT_TODOLIST.md`） | 意图 / 下一步 |
+| 3 | Read `AGENT_TASK_PROTOCOL.md`（可选并行 `AGENT_TODOLIST.md`） | 意图 / 下一步 |
 
 ### Step 2 — Analyze（**0 工具**）
 
@@ -35,7 +35,7 @@ description: >
 
 ### Step 3 — 确定性落盘（必须）
 
-收尾脚本会 **自动覆盖 `AGENT_TASK_PROTOCOL.yaml` 文末 `harness:auto`**（摘要 + git digest 摘录）；上方 `active_feature` / `next_steps` 等仍建议你在 Step 2 分析后 **手动 Edit**。
+收尾脚本会 **自动覆盖 `AGENT_TASK_PROTOCOL.md` 中「最后一次收尾」锚点区**（摘要 + git digest 摘录）；上方「当前功能 / 下一步」等仍建议你在 Step 2 分析后 **手动 Edit**。**每次 git commit** 会在「提交记录」区追加一行（带提交时间），见 **`harness/git/run-post-commit.mjs`**。
 
 **二选一（优先 CLI，便于 CI/终端一致）**：
 
