@@ -8,6 +8,35 @@ import { appendFileSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
+/** 手动追加收尾用语：整句为这些词之一（后面可有逗号、句号、空格等）即触发 commit */
+const SESSION_END_PHRASES = [
+  "完成了",
+  "结束",
+  "结束了",
+  "搞定",
+  "搞定了",
+  "收尾",
+  "先这样",
+  "先到这",
+  "好了",
+  "好的，结束",
+  "好的，完成",
+  "好的，搞定",
+  "done",
+  "finished",
+  "ok",
+  "commit",
+];
+
+/** 超过该长度一般不视为「收尾短句」，避免误触 */
+const MAX_PROMPT_LEN = 48;
+/** 很短时：只要包含上面列表中某词也触发（防止多打一个前缀字） */
+const SHORT_PROMPT_MAX_LEN = 12;
+
+function escapeRegExp(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function readStdin() {
   try {
     return readFileSync(0, "utf8");
@@ -18,20 +47,19 @@ function readStdin() {
 
 function shouldTriggerCommit(text) {
   const t = text.trim();
-  if (!t) return false;
-  // 较长输入容易误触（例如「完成功能开发」），仅当整体像收尾短句时才触发
-  if (t.length > 48) return false;
+  if (!t || t.length > MAX_PROMPT_LEN) return false;
 
-  const endLike =
-    /^(结束|完成|完成了|结束了|搞定|搞定了|收尾|先这样|先到这|好了)([，,。.!！\s…]*)$/iu.test(t) ||
-    /^(done|finished)(\.)?$/iu.test(t) ||
-    /^ok(\.)?$/iu.test(t) ||
-    /^(好的)?[,，]?\s*(结束|完成|搞定)(吧|了)?[。.!！\s…]*$/iu.test(t);
+  for (const phrase of SESSION_END_PHRASES) {
+    const re = new RegExp(`^${escapeRegExp(phrase)}[，,。.!！\\s…]*$`, "iu");
+    if (re.test(t)) return true;
+  }
 
-  if (endLike) return true;
-
-  // 很短且含明显收尾词
-  if (t.length <= 12 && /结束|完成|搞定|收尾|好了|done|ok/i.test(t)) return true;
+  if (t.length <= SHORT_PROMPT_MAX_LEN) {
+    const lower = t.toLowerCase();
+    for (const phrase of SESSION_END_PHRASES) {
+      if (lower.includes(phrase.toLowerCase())) return true;
+    }
+  }
 
   return false;
 }
@@ -112,7 +140,12 @@ function main() {
 
     if (!hasChanges(root)) {
       note = "工作区无变更，已跳过 commit。";
-      appendUpdateLog(root, { prompt, commitHash: git(root, ["rev-parse", "--short", "HEAD"], true), commitMsg: "", note });
+      appendUpdateLog(root, {
+        prompt,
+        commitHash: git(root, ["rev-parse", "--short", "HEAD"], true),
+        commitMsg: "",
+        note,
+      });
       console.log(JSON.stringify(out));
       return;
     }
@@ -124,14 +157,24 @@ function main() {
       git(root, ["commit", "-m", subject, "-m", body || "（无附加说明）"]);
     } catch (commitErr) {
       note = `git commit 失败: ${commitErr.message || commitErr}`;
-      appendUpdateLog(root, { prompt, commitHash: "", commitMsg: subject, note });
+      appendUpdateLog(root, {
+        prompt,
+        commitHash: "",
+        commitMsg: subject,
+        note,
+      });
       console.log(JSON.stringify(out));
       return;
     }
 
     hash = git(root, ["rev-parse", "--short", "HEAD"], true);
     note = "已执行 git add -A 并提交。";
-    appendUpdateLog(root, { prompt, commitHash: hash, commitMsg: subject, note });
+    appendUpdateLog(root, {
+      prompt,
+      commitHash: hash,
+      commitMsg: subject,
+      note,
+    });
   } catch (e) {
     note = `执行失败: ${e.message || e}`;
     try {
