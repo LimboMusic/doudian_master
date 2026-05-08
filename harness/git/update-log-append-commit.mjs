@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 由 .githooks/post-commit → harness/git/run-post-commit.mjs 调用：把最近一次 commit 摘要追加到 UPDATE_LOG.md
+ * 由 .githooks/post-commit → harness/git/run-post-commit.mjs 调用：把最近一次 commit 摘要追加到 AGENT_UPDATE_LOG.md
  * 设置 SKIP_UPDATE_LOG=1 可跳过（例如批量脚本）
  */
 import { appendFileSync, readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -15,7 +15,7 @@ function main() {
   if (process.env.SKIP_UPDATE_LOG === "1") return;
 
   const root = git(process.cwd(), ["rev-parse", "--show-toplevel"]);
-  const logPath = join(root, "UPDATE_LOG.md");
+  const logPath = join(root, "AGENT_UPDATE_LOG.md");
 
   const short = git(root, ["rev-parse", "--short", "HEAD"]);
   const fullHash = git(root, ["rev-parse", "HEAD"]);

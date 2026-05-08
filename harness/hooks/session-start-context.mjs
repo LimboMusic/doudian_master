@@ -43,7 +43,7 @@ function main() {
   const lines = [
     "### Agent harness（sessionStart 自动注入）",
     "",
-    "请先阅读根目录 **`HANDOFF.json`**（结构化交接），再按需查看 **`SESSION_LOG.md`** 最新一节（人类可读）。",
+    "请先阅读根目录 **`HANDOFF.json`**（结构化交接），再按需查看 **`AGENT_SESSION_LOG.md`** 最新一节（人类可读）。",
     "",
   ];
 

@@ -6,10 +6,10 @@
 
 | 路径 | 作用 |
 |------|------|
-| **`hooks/prompt-session-end.mjs`** | Cursor **`beforeSubmitPrompt`**：收尾词触发 → 可选 TODOLIST 勾选、`git commit`、写 `HANDOFF.json` / `SESSION_LOG.md`、更新 `.data/session-log-anchor`。 |
+| **`hooks/prompt-session-end.mjs`** | Cursor **`beforeSubmitPrompt`**：收尾词触发 → 可选 **`AGENT_TODOLIST.md`** 行勾选、`git commit`、写 `HANDOFF.json` / `AGENT_SESSION_LOG.md`、更新 `.data/session-log-anchor`。 |
 | **`hooks/session-start-context.mjs`** | Cursor **`sessionStart`**：新 Composer 会话注入 `HANDOFF.json` 全文（`additional_context`，有长度上限）。 |
-| **`git/run-post-commit.mjs`** | Git **`post-commit`** 入口（纯 Node，Win / Mac 一致）：调用下方脚本，并在 `UPDATE_LOG.md` / `SESSION_LOG.md` / `HANDOFF.json` 有变更时执行 `chore: sync log files`。 |
-| **`git/update-log-append-commit.mjs`** | 每次 commit 后向 **`UPDATE_LOG.md`** 追加一条；跳过 `chore: sync log files` 等同步类提交，避免重复记条。 |
+| **`git/run-post-commit.mjs`** | Git **`post-commit`** 入口（纯 Node，Win / Mac 一致）：调用下方脚本，并在 `AGENT_UPDATE_LOG.md` / `AGENT_SESSION_LOG.md` / `HANDOFF.json` 有变更时执行 `chore: sync log files`。 |
+| **`git/update-log-append-commit.mjs`** | 每次 commit 后向 **`AGENT_UPDATE_LOG.md`** 追加一条；跳过 `chore: sync log files` 等同步类提交，避免重复记条。 |
 
 仓库根目录仍保留（Cursor / Git 约定）：
 
@@ -21,10 +21,12 @@
 | 文件 | 说明 |
 |------|------|
 | `HANDOFF.json` | 结构化交接（HEAD、锚点、TODOLIST、改动路径、`next_suggested` 等）。 |
-| `SESSION_LOG.md` | 人类可读的 Session 结束小节 + git 摘要。 |
-| `UPDATE_LOG.md` | 与「每一次 commit」对齐的更新记录。 |
-| `TODOLIST.md` | 可选；收尾提示中含 `1.1` 等序号时可自动勾选。 |
+| `AGENT_SESSION_LOG.md` | 人类可读的 Session 结束小节 + git 摘要。 |
+| `AGENT_UPDATE_LOG.md` | 与「每一次 commit」对齐的更新记录。 |
+| `AGENT_TODOLIST.md` | 可选；收尾提示中含 `1.1` 等序号时可自动勾选。 |
 | `.data/session-log-anchor` | 本地锚点（通常 gitignore），用于「自上一 Session」的 diff 范围。 |
+
+根目录下 **`AGENT_*.md`** 为 Harness 人类可读/任务产物，便于与业务文档区分；**`HANDOFF.json`** 仍为机读交接（无前缀）。
 
 ## 依赖与环境
 
@@ -48,14 +50,14 @@ npm run setup:hooks
 
 在输入框发送**收尾用语**（可在 `SESSION_END_PHRASES` 中配置，如：`完成`、`commit`、`好了` 等）。
 
-- 可选：同一条消息里带 **`1.1`** 等与 `TODOLIST.md` 表格一致的序号，自动勾选对应行。
-- 若有未提交变更：执行 `git add -A` 与 `git commit`（成功时 **`UPDATE_LOG.md` 由 post-commit 链追加**，不在本脚本里重复写）。
-- 写入 **`HANDOFF.json`**、追加 **`SESSION_LOG.md`**，并尽量提交：`chore: handoff & session log (cursor hook)`。
+- 可选：同一条消息里带 **`1.1`** 等与 `AGENT_TODOLIST.md` 表格一致的序号，自动勾选对应行。
+- 若有未提交变更：执行 `git add -A` 与 `git commit`（成功时 **`AGENT_UPDATE_LOG.md` 由 post-commit 链追加**，不在本脚本里重复写）。
+- 写入 **`HANDOFF.json`**、追加 **`AGENT_SESSION_LOG.md`**，并尽量提交：`chore: handoff & session log (cursor hook)`。
 - 更新 **`.data/session-log-anchor`** 为最终 `HEAD`。
 
 ### 2. 任意 `git commit`
 
-触发 **`post-commit`** → `harness/git/run-post-commit.mjs` → 更新 `UPDATE_LOG.md`；若日志类文件仍有未提交修改，再自动 **`chore: sync log files`**（带 `SKIP_UPDATE_LOG=1`）。
+触发 **`post-commit`** → `harness/git/run-post-commit.mjs` → 更新 `AGENT_UPDATE_LOG.md`；若日志类文件仍有未提交修改，再自动 **`chore: sync log files`**（带 `SKIP_UPDATE_LOG=1`）。
 
 ### 3. 新开 Agent 会话
 
@@ -72,7 +74,7 @@ npm run setup:hooks
 
 ## 安全与隐私
 
-- `HANDOFF.json` / `SESSION_LOG` / commit message 可能包含**用户原话**；敏感环境请自行脱敏、或改为不提交 `HANDOFF.json`（需同步改流程）。
+- `HANDOFF.json` / `AGENT_SESSION_LOG.md` / commit message 可能包含**用户原话**；敏感环境请自行脱敏、或改为不提交上述文件（需同步改流程）。
 
 ## 与业务代码的关系
 

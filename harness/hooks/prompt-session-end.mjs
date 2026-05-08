@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * beforeSubmitPrompt: 收尾用语时 git 提交、UPDATE_LOG / SESSION_LOG、TODOLIST、HANDOFF 等
+ * beforeSubmitPrompt: 收尾用语时 git 提交、AGENT_UPDATE_LOG / AGENT_SESSION_LOG、AGENT_TODOLIST、HANDOFF 等
  * 路径：harness/hooks/prompt-session-end.mjs（由 .cursor/hooks.json 调用）
  * stdin: Cursor 注入的 JSON（含 prompt、workspace_roots、conversation_id 等）
  * stdout: { "continue": true } 始终放行提交
@@ -50,7 +50,7 @@ function readStdin() {
   }
 }
 
-/** 与 TODOLIST.md 表格中的序号一致，如 1.1、4.9（避免匹配版本号 1.0.0 取前两个数字） */
+/** 与 AGENT_TODOLIST.md 表格中的序号一致，如 1.1、4.9（避免匹配版本号 1.0.0 取前两个数字） */
 function extractTaskIds(text) {
   const re = /\b([1-9]\d*)\.(\d{1,2})\b/g;
   const seen = new Set();
@@ -74,15 +74,15 @@ function formatLocalTime(d = new Date()) {
 }
 
 /**
- * 将 TODOLIST.md 中 | [ ] | X.Y ... | 匹配 id 的行改为 [x] 并写入完成时间
+ * 将 AGENT_TODOLIST.md 中 | [ ] | X.Y ... | 匹配 id 的行改为 [x] 并写入完成时间
  * @returns {{ updated: string[], skipped: string[] }}
  */
 function applyTodolistProgress(root, ids, timeStr) {
-  const path = join(root, "TODOLIST.md");
+  const path = join(root, "AGENT_TODOLIST.md");
   const result = { updated: [], skipped: [] };
   if (!ids.length) return result;
   if (!existsSync(path)) {
-    for (const id of ids) result.skipped.push(`${id}(无TODOLIST.md)`);
+    for (const id of ids) result.skipped.push(`${id}(无AGENT_TODOLIST.md)`);
     return result;
   }
 
@@ -188,7 +188,7 @@ function hasChanges(cwd) {
 }
 
 function appendUpdateLog(root, { prompt, commitHash, commitMsg, note, todolistLine }) {
-  const path = join(root, "UPDATE_LOG.md");
+  const path = join(root, "AGENT_UPDATE_LOG.md");
   const now = new Date();
   const iso = now.toISOString().replace("T", " ").slice(0, 19);
   const todoBlock = todolistLine ? `\n- **TODOLIST**: ${todolistLine}` : "";
@@ -268,7 +268,7 @@ function buildGitSummaryMarkdown(root, anchorBefore) {
 }
 
 function appendSessionLogEntry(root, params) {
-  const path = join(root, "SESSION_LOG.md");
+  const path = join(root, "AGENT_SESSION_LOG.md");
   const {
     timeStr,
     prompt,
@@ -307,7 +307,7 @@ ${summaryMd}
   if (!existsSync(path)) {
     writeFileSync(
       path,
-      `# Session 记录\n\n（首次由 hook 创建；说明见仓库内 SESSION_LOG.md 文首。）\n\n---\n\n`,
+      `# Session 记录\n\n（首次由 hook 创建；说明见仓库内 AGENT_SESSION_LOG.md 文首。）\n\n---\n\n`,
       "utf8",
     );
   }
@@ -371,7 +371,7 @@ function writeHandoffJson(
     next_suggested: [
       "Read HANDOFF.json (this file) for structured state.",
       "Read harness/README.md for the full agent-harness design.",
-      "Skim SESSION_LOG.md (latest \"Session 结束\" section) for human-readable context.",
+      "Skim AGENT_SESSION_LOG.md (latest \"Session 结束\" section) for human-readable context.",
       "Run npm run build (or project checks) if code changed.",
     ],
   };
@@ -456,7 +456,7 @@ function main() {
       }
       if (committed) {
         hash = git(root, ["rev-parse", "--short", "HEAD"], true);
-        note = `${note} 已执行 git add -A 并提交（UPDATE_LOG 由 git post-commit 写入）。`;
+        note = `${note} 已执行 git add -A 并提交（AGENT_UPDATE_LOG 由 git post-commit 写入）。`;
       }
     }
   } catch (e) {
@@ -479,7 +479,7 @@ function main() {
   const headFull = gitOk ? git(root, ["rev-parse", "HEAD"], true) : "";
   const summaryMd = gitOk ? buildGitSummaryMarkdown(root, anchorBefore) : "_当前目录不是 git 仓库。_";
   const filesFromGit = collectTouchedFiles(root, anchorBefore, headFull);
-  const filesTouched = [...new Set([...filesFromGit, "HANDOFF.json", "SESSION_LOG.md"])].sort();
+  const filesTouched = [...new Set([...filesFromGit, "HANDOFF.json", "AGENT_SESSION_LOG.md"])].sort();
 
   writeHandoffJson(root, {
     timeStr,
@@ -508,7 +508,7 @@ function main() {
   if (isGitRepo(root)) {
     try {
       const toAdd = [];
-      for (const f of ["HANDOFF.json", "SESSION_LOG.md"]) {
+      for (const f of ["HANDOFF.json", "AGENT_SESSION_LOG.md"]) {
         const p = join(root, f);
         if (!existsSync(p)) continue;
         if (git(root, ["status", "--porcelain", "--", f], true).trim()) toAdd.push(f);
