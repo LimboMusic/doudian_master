@@ -20,12 +20,21 @@ function main() {
   const short = git(root, ["rev-parse", "--short", "HEAD"]);
   const fullHash = git(root, ["rev-parse", "HEAD"]);
   const subject = git(root, ["log", "-1", "--pretty=format:%s"]);
-  if (/^chore:\s*sync UPDATE_LOG/i.test(subject)) return;
+  if (/^chore:\s*sync (UPDATE_LOG|log files)/i.test(subject)) return;
   const body = git(root, ["log", "-1", "--pretty=format:%b"]);
   const commitIso = git(root, ["log", "-1", "--pretty=format:%cI"]);
 
   const when = commitIso.replace("T", " ").replace(/\+\d{2}:\d{2}$/, "").slice(0, 19);
-  const bodyLine = body ? body.replace(/\r\n/g, "\n").trim().split("\n").join(" ").slice(0, 500) : "";
+  const bodyLine = body
+    ? body
+        .replace(/\r\n/g, "\n")
+        .replace(/\\n/g, " ")
+        .trim()
+        .split("\n")
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .slice(0, 500)
+    : "";
 
   if (!existsSync(logPath)) {
     writeFileSync(

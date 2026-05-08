@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * beforeSubmitPrompt: 用户输入收尾用语时自动 git 提交并写入 UPDATE_LOG.md
- * stdin: Cursor 注入的 JSON（含 prompt、workspace_roots 等）
+ * beforeSubmitPrompt: 收尾用语时 git 提交、UPDATE_LOG / SESSION_LOG、TODOLIST 等
+ * stdin: Cursor 注入的 JSON（含 prompt、workspace_roots、conversation_id 等）
  * stdout: { "continue": true } 始终放行提交
  */
-import { appendFileSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
@@ -201,6 +201,115 @@ function appendUpdateLog(root, { prompt, commitHash, commitMsg, note, todolistLi
   appendFileSync(path, block, "utf8");
 }
 
+function readSessionAnchor(root) {
+  try {
+    return readFileSync(join(root, ".data", "session-log-anchor"), "utf8").trim();
+  } catch {
+    return "";
+  }
+}
+
+function writeSessionAnchor(root, fullHead) {
+  if (!fullHead) return;
+  mkdirSync(join(root, ".data"), { recursive: true });
+  writeFileSync(join(root, ".data", "session-log-anchor"), `${fullHead}\n`, "utf8");
+}
+
+function buildGitSummaryMarkdown(root, anchorBefore) {
+  const parts = [];
+  const st = git(root, ["status", "-sb"], true);
+  parts.push("#### `git status -sb`", "", "```text", st || "(空)", "```");
+
+  const head = git(root, ["rev-parse", "HEAD"], true);
+  if (!head) {
+    parts.push("", "_无法解析 HEAD。_");
+    return parts.join("\n");
+  }
+
+  if (anchorBefore && anchorBefore !== head) {
+    const rlog = git(
+      root,
+      ["log", `${anchorBefore}..HEAD`, "--oneline", "--no-decorate", "-n", "100"],
+      true,
+    );
+    parts.push(
+      "",
+      `#### 自上一 Session 起的新提交（\`${anchorBefore.slice(0, 7)}…→${head.slice(0, 7)}\`）`,
+      "",
+      "```text",
+      rlog || "(无)",
+      "```",
+    );
+    const stat = git(root, ["diff", `${anchorBefore}..HEAD`, "--stat"], true);
+    if (stat) {
+      parts.push("", "#### 上述提交的累计 `diff --stat`", "", "```text", stat, "```");
+    }
+  } else {
+    const recent = git(root, ["log", "-15", "--oneline", "--no-decorate"], true);
+    const hint = anchorBefore
+      ? "*锚点与 HEAD 一致（自上次记录以来尚未产生新提交）*"
+      : "*无本地锚点（首次在本机收尾，或已删除 .data/session-log-anchor）*";
+    parts.push("", `${hint} **最近 15 条提交：**`, "", "```text", recent || "(空)", "```");
+  }
+
+  const unstaged = git(root, ["diff", "--stat"], true);
+  if (unstaged) {
+    parts.push("", "#### 收尾后仍有「未暂存」变更", "", "```text", unstaged, "```");
+  }
+  const staged = git(root, ["diff", "--cached", "--stat"], true);
+  if (staged) {
+    parts.push("", "#### 收尾后「暂存区」变更", "", "```text", staged, "```");
+  }
+
+  return parts.join("\n");
+}
+
+function appendSessionLogEntry(root, params) {
+  const path = join(root, "SESSION_LOG.md");
+  const {
+    timeStr,
+    prompt,
+    conversationId,
+    todolistSummary,
+    note,
+    headShort,
+    anchorBefore,
+    summaryMd,
+  } = params;
+
+  const convLine = conversationId ? `\n- **conversation_id**: \`${conversationId}\`` : "";
+  const todoLine = todolistSummary ? `\n- **TODOLIST**: ${todolistSummary}` : "";
+  const anchorLine = anchorBefore
+    ? `\n- **上一 Session 结束时的锚点 (HEAD)**: \`${anchorBefore.slice(0, 7)}\`（完整 hash 在本地 \`.data/session-log-anchor\`）`
+    : "\n- **上一 Session 锚点**: _无（本机首次或尚无 .data/session-log-anchor）_";
+
+  const block = `
+## Session 结束 · ${timeStr}
+
+### 给后续 Session / AI 的摘要
+- **收尾提示**: ${String(prompt).replace(/\s+/g, " ").trim().slice(0, 800)}${convLine}${todoLine}
+- **本段结束时的 HEAD**: \`${headShort || "(无)"}\`${anchorLine}
+
+### Hook / 流程说明
+${String(note).replace(/\r?\n/g, " ").trim()}
+
+### 仓库变更（git 摘要）
+${summaryMd}
+
+---
+
+`;
+
+  if (!existsSync(path)) {
+    writeFileSync(
+      path,
+      `# Session 记录\n\n（首次由 hook 创建；说明见仓库内 SESSION_LOG.md 文首。）\n\n---\n\n`,
+      "utf8",
+    );
+  }
+  appendFileSync(path, block, "utf8");
+}
+
 function main() {
   const raw = readStdin();
   let data = {};
@@ -213,6 +322,7 @@ function main() {
   const prompt = typeof data.prompt === "string" ? data.prompt : "";
   const roots = Array.isArray(data.workspace_roots) ? data.workspace_roots : [];
   const root = roots[0] || process.cwd();
+  const conversationId = typeof data.conversation_id === "string" ? data.conversation_id : "";
 
   const out = { continue: true };
 
@@ -221,6 +331,7 @@ function main() {
     return;
   }
 
+  const anchorBefore = readSessionAnchor(root);
   const timeStr = formatLocalTime();
   const taskIds = extractTaskIds(prompt);
   let todolistSummary = "";
@@ -247,11 +358,7 @@ function main() {
         note,
         todolistLine: todolistSummary || undefined,
       });
-      console.log(JSON.stringify(out));
-      return;
-    }
-
-    if (!hasChanges(root)) {
+    } else if (!hasChanges(root)) {
       note = `${note} 工作区无变更，已跳过 commit。`;
       appendUpdateLog(root, {
         prompt,
@@ -260,31 +367,29 @@ function main() {
         note,
         todolistLine: todolistSummary || undefined,
       });
-      console.log(JSON.stringify(out));
-      return;
+    } else {
+      git(root, ["add", "-A"]);
+      const subject = `chore: 会话收尾 ${new Date().toISOString().slice(0, 16).replace("T", " ")}`;
+      const body = prompt.slice(0, 500).replace(/\r?\n/g, " ");
+      let committed = false;
+      try {
+        git(root, ["commit", "-m", subject, "-m", body || "（无附加说明）"]);
+        committed = true;
+      } catch (commitErr) {
+        note = `${note} git commit 失败: ${commitErr.message || commitErr}`;
+        appendUpdateLog(root, {
+          prompt,
+          commitHash: "",
+          commitMsg: subject,
+          note,
+          todolistLine: todolistSummary || undefined,
+        });
+      }
+      if (committed) {
+        hash = git(root, ["rev-parse", "--short", "HEAD"], true);
+        note = `${note} 已执行 git add -A 并提交（UPDATE_LOG 由 git post-commit 写入）。`;
+      }
     }
-
-    git(root, ["add", "-A"]);
-    const subject = `chore: 会话收尾 ${new Date().toISOString().slice(0, 16).replace("T", " ")}`;
-    const body = prompt.slice(0, 500).replace(/\r?\n/g, " ");
-    try {
-      git(root, ["commit", "-m", subject, "-m", body || "（无附加说明）"]);
-    } catch (commitErr) {
-      note = `${note} git commit 失败: ${commitErr.message || commitErr}`;
-      appendUpdateLog(root, {
-        prompt,
-        commitHash: "",
-        commitMsg: subject,
-        note,
-        todolistLine: todolistSummary || undefined,
-      });
-      console.log(JSON.stringify(out));
-      return;
-    }
-
-    hash = git(root, ["rev-parse", "--short", "HEAD"], true);
-    note = `${note} 已执行 git add -A 并提交（UPDATE_LOG 由 git post-commit 写入）。`;
-    // 成功提交后不再在此追加 UPDATE_LOG，避免与 .githooks/post-commit 重复
   } catch (e) {
     note = `${note} 执行失败: ${e.message || e}`;
     try {
@@ -298,6 +403,35 @@ function main() {
     } catch {
       // ignore
     }
+  }
+
+  const gitOk = isGitRepo(root);
+  const headShort = gitOk ? git(root, ["rev-parse", "--short", "HEAD"], true) : "";
+  const summaryMd = gitOk ? buildGitSummaryMarkdown(root, anchorBefore) : "_当前目录不是 git 仓库。_";
+
+  appendSessionLogEntry(root, {
+    timeStr,
+    prompt,
+    conversationId,
+    todolistSummary,
+    note,
+    headShort,
+    anchorBefore,
+    summaryMd,
+  });
+
+  if (isGitRepo(root)) {
+    try {
+      const porc = git(root, ["status", "--porcelain", "SESSION_LOG.md"], true);
+      if (porc.trim()) {
+        git(root, ["add", "SESSION_LOG.md"]);
+        git(root, ["commit", "-m", "chore: SESSION_LOG 会话小节 (cursor hook)"]);
+      }
+    } catch {
+      // 无变更或提交失败时忽略
+    }
+    const finalHead = git(root, ["rev-parse", "HEAD"], true);
+    if (finalHead) writeSessionAnchor(root, finalHead);
   }
 
   console.log(JSON.stringify(out));

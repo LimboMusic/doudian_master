@@ -1,10 +1,19 @@
 #!/bin/sh
-# 每次 git commit 成功后追加 UPDATE_LOG.md（需 Node 在 PATH 中）
+# 每次 git commit 成功后维护 UPDATE_LOG.md（需 Node 在 PATH 中）
 ROOT="$(git rev-parse --show-toplevel)"
 export NODE_NO_WARNINGS=1
 node "$ROOT/scripts/update-log-append-commit.mjs" || true
-# 追加后工作区会有未提交变更，再自动提交一次（用 SKIP 避免递归记两条）
-if [ -f "$ROOT/UPDATE_LOG.md" ] && ! git -C "$ROOT" diff --quiet -- UPDATE_LOG.md 2>/dev/null; then
-  git -C "$ROOT" add UPDATE_LOG.md
-  SKIP_UPDATE_LOG=1 git -C "$ROOT" commit -m "chore: sync UPDATE_LOG.md"
+# 日志类文件若有变更，一并提交（SKIP 避免 update-log 脚本再记一条）
+FILES_CHANGED=0
+for f in UPDATE_LOG.md SESSION_LOG.md; do
+  if [ -f "$ROOT/$f" ] && ! git -C "$ROOT" diff --quiet -- "$f" 2>/dev/null; then
+    FILES_CHANGED=1
+    break
+  fi
+done
+if [ "$FILES_CHANGED" = "1" ]; then
+  git -C "$ROOT" add UPDATE_LOG.md SESSION_LOG.md 2>/dev/null
+  if ! git -C "$ROOT" diff --cached --quiet 2>/dev/null; then
+    SKIP_UPDATE_LOG=1 git -C "$ROOT" commit -m "chore: sync log files"
+  fi
 fi
