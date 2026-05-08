@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { git, isGitRepo, hasChanges, formatLocalTime } from "./git-utils.mjs";
 import { shouldThrottleUserSessionEnd, recordUserSessionEnd } from "./debounce.mjs";
 import { getVerifyBlockReason, readVerifyEvidence } from "./verify-evidence.mjs";
+import { syncTaskProtocolYaml } from "./protocol-sync.mjs";
 
 export { formatLocalTime };
 
@@ -452,6 +453,16 @@ export function runUserTriggeredSessionEnd({
     taskIds,
     todolistResult,
     filesTouched,
+  });
+
+  syncTaskProtocolYaml(root, {
+    timeStr,
+    prompt,
+    note,
+    headShort,
+    handoffTier: tier,
+    conversationId,
+    gitDigestMarkdown: summaryMd,
   });
 
   commitHandoffArtifacts(root, "chore: handoff (cursor hook)");

@@ -2,6 +2,7 @@
 /**
  * Git post-commit：若 HANDOFF / 任务协议被 harness 改写，自动二次提交同步。
  */
+import "../lib/load-harness-env.mjs";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";

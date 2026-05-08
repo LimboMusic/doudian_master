@@ -3,58 +3,58 @@
   "hooks": {
     "beforeSubmitPrompt": [
       {
-        "command": "node harness/hooks/prompt-session-end.mjs",
+        "command": "node --import ./harness/lib/load-harness-env.mjs harness/hooks/prompt-session-end.mjs",
         "timeout": 120
       }
     ],
     "sessionStart": [
       {
-        "command": "node harness/hooks/session-start-context.mjs",
+        "command": "node --import ./harness/lib/load-harness-env.mjs harness/hooks/session-start-context.mjs",
         "timeout": 30
       }
     ],
     "afterAgentResponse": [
       {
-        "command": "node harness/hooks/after-agent-response.mjs",
+        "command": "node --import ./harness/lib/load-harness-env.mjs harness/hooks/after-agent-response.mjs",
         "timeout": 30
       }
     ],
     "stop": [
       {
-        "command": "node harness/hooks/agent-stop.mjs",
+        "command": "node --import ./harness/lib/load-harness-env.mjs harness/hooks/agent-stop.mjs",
         "timeout": 120,
         "loop_limit": 2
       }
     ],
     "beforeShellExecution": [
       {
-        "command": "node harness/hooks/before-shell-safety.mjs",
+        "command": "node --import ./harness/lib/load-harness-env.mjs harness/hooks/before-shell-safety.mjs",
         "timeout": 30
       }
     ],
     "preToolUse": [
       {
-        "command": "node harness/hooks/pre-tool-safety.mjs",
+        "command": "node --import ./harness/lib/load-harness-env.mjs harness/hooks/pre-tool-safety.mjs",
         "matcher": "Shell",
         "timeout": 30
       }
     ],
     "afterFileEdit": [
       {
-        "command": "node harness/hooks/after-file-verify.mjs",
+        "command": "node --import ./harness/lib/load-harness-env.mjs harness/hooks/after-file-verify.mjs",
         "matcher": "Write",
         "timeout": 300
       }
     ],
     "postToolUse": [
       {
-        "command": "node harness/hooks/post-tool-runtime.mjs",
+        "command": "node --import ./harness/lib/load-harness-env.mjs harness/hooks/post-tool-runtime.mjs",
         "timeout": 15
       }
     ],
     "postToolUseFailure": [
       {
-        "command": "node harness/hooks/post-tool-failure-runtime.mjs",
+        "command": "node --import ./harness/lib/load-harness-env.mjs harness/hooks/post-tool-failure-runtime.mjs",
         "timeout": 15
       }
     ]

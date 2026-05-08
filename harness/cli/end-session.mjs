@@ -3,7 +3,10 @@
  * 非 Cursor 路径：与 beforeSubmitPrompt 同源逻辑（跳过「收尾词」检测）
  * 用法: node harness/cli/end-session.mjs [--full] [--message=完成] [--root=path]
  * 或: HARNESS_ROOT=... npm run harness:end
+ *
+ * 仓库默认环境：../harness.env（见 load-harness-env.mjs）
  */
+import "../lib/load-harness-env.mjs";
 import { pickWorkspaceRoot } from "../lib/workspace-root.mjs";
 import { runUserTriggeredSessionEnd } from "../lib/session-end-core.mjs";
 

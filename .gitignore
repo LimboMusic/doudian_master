@@ -2,6 +2,7 @@ node_modules/
 dist/
 .env
 .data/
+harness/harness.local.env
 *.log
 playwright-report/
 test-results/

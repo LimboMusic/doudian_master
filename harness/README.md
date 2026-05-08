@@ -2,11 +2,22 @@
 
 本目录存放 **Cursor Agent 交接、hook、CLI**；业务代码在 `src/` 等目录。
 
+## 仓库环境配置（统一生效）
+
+| 文件 | 说明 |
+|------|------|
+| **`harness/harness.env`** | 团队默认 `HARNESS_*`（可提交）。仅当某变量在进程里**尚未设置**时才注入，系统 / Cursor 全局环境仍优先。 |
+| **`harness/harness.local.env`** | 个人覆盖（**gitignore**）；与上格式相同，键会覆盖 `harness.env` 中的默认值（仍不覆盖已设置的 `process.env`）。 |
+
+加载方式：**Cursor hooks** 使用 `node --import ./harness/lib/load-harness-env.mjs ...`（见 `.cursor/hooks.json`）；**`npm run harness:end`** 与 **`post-commit`** 经 **`import "../lib/load-harness-env.mjs"`** 加载。
+
+修改 **`HARNESS_SKIP_PROTOCOL_SYNC`** 等：编辑 **`harness/harness.env`**（或本地 **`harness/harness.local.env`**）即可，无需改系统环境变量。
+
 ## 双轨交接（最小方案）
 
 | 轨道 | 文件 | 含义 |
 |------|------|------|
-| **意图（人类协议）** | 根目录 **`AGENT_TASK_PROTOCOL.yaml`** | 当前功能、已完成步骤、下一步、阻塞；**热状态**，由 Agent/你与 hook 流程配合更新。 |
+| **意图（人类协议）** | 根目录 **`AGENT_TASK_PROTOCOL.yaml`** | 上方字段人/Agent 维护；**文末 `harness:auto`** 在每次收尾时由脚本写入摘要（`HARNESS_SKIP_PROTOCOL_SYNC=1` 禁用）。 |
 | **现场（机器测量）** | **`.data/harness-runtime.json`** | 工具成功/失败轨迹、`tool_failure_total`；由 **`postToolUse` / `postToolUseFailure`** hooks **自动追加**，gitignore。 |
 | **机读摘要** | **`HANDOFF.json`** | 收尾时的结构化交接；含 **`git_digest_markdown`**（原 SESSION_LOG 中的 git 摘要迁入此字段）、可选 **`last_agent_turn`**（`stop` hook）。 |
 
@@ -28,6 +39,7 @@
 
 | 路径 | 作用 |
 |------|------|
+| **`harness/harness.env`** / **`lib/load-harness-env.mjs`** | 仓库级 `HARNESS_*` 默认值。 |
 | **`hooks/prompt-session-end.mjs`** | **`beforeSubmitPrompt`**：收尾词 → TODOLIST、`git commit`、`HANDOFF.json`、`git_digest_markdown`、锚点；**`generation_id` 防抖**。 |
 | **`hooks/session-start-context.mjs`** | **`sessionStart`**：注入 **HANDOFF + 任务协议 YAML + runtime 摘录**。 |
 | **`hooks/after-agent-response.mjs`** | 缓存助手回复 → `.data/harness-last-response.json`。 |

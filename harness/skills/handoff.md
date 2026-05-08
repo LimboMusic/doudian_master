@@ -35,6 +35,8 @@ description: >
 
 ### Step 3 — 确定性落盘（必须）
 
+收尾脚本会 **自动覆盖 `AGENT_TASK_PROTOCOL.yaml` 文末 `harness:auto`**（摘要 + git digest 摘录）；上方 `active_feature` / `next_steps` 等仍建议你在 Step 2 分析后 **手动 Edit**。
+
 **二选一（优先 CLI，便于 CI/终端一致）**：
 
 ```bash
