@@ -33,6 +33,8 @@
 
 <!-- harness:commit-log:start -->
 
+- **2026-05-08T22:21:45+08:00** · `6ea8d01` · refactor(harness): task protocol as Markdown + commit log on post-commit
+
 <!-- harness:commit-log:end -->
 
 ---
