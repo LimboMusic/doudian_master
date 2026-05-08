@@ -6,3 +6,5 @@ harness/cli/*.mjs text eol=lf
 harness/git/*.mjs text eol=lf
 HANDOFF.json text eol=lf
 AGENT_*.md text eol=lf
+AGENT_TASK_PROTOCOL.yaml text eol=lf
+harness/skills/*.md text eol=lf

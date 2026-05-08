@@ -15,7 +15,8 @@
     "codegen": "playwright codegen",
     "setup:hooks": "git config core.hooksPath .githooks",
     "post-commit:run": "node harness/git/run-post-commit.mjs",
-    "harness:end": "node harness/cli/end-session.mjs"
+    "harness:end": "node harness/cli/end-session.mjs",
+    "harness:end:full": "node harness/cli/end-session.mjs --full"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

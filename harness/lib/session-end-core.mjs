@@ -1,13 +1,7 @@
 /**
  * 用户收尾（beforeSubmitPrompt / CLI）与 Agent 轮次结束（stop）共享逻辑
  */
-import {
-  appendFileSync,
-  readFileSync,
-  writeFileSync,
-  existsSync,
-  mkdirSync,
-} from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { git, isGitRepo, hasChanges, formatLocalTime } from "./git-utils.mjs";
 import { shouldThrottleUserSessionEnd, recordUserSessionEnd } from "./debounce.mjs";
@@ -145,23 +139,6 @@ export function shouldTriggerCommit(text) {
   return false;
 }
 
-function appendUpdateLog(root, { prompt, commitHash, commitMsg, note, todolistLine }) {
-  const path = join(root, "AGENT_UPDATE_LOG.md");
-  const now = new Date();
-  const iso = now.toISOString().replace("T", " ").slice(0, 19);
-  const todoBlock = todolistLine ? `\n- **TODOLIST**: ${todolistLine}` : "";
-  const block = `
-## ${iso}
-
-- **触发**: 提示词收尾关键词自动归档
-- **原话**: ${prompt.replace(/\r?\n/g, " ").slice(0, 200)}
-- **提交**: \`${commitHash || "(无变更或提交失败)"}\`
-- **说明**: ${note}${todoBlock}
-
-`;
-  appendFileSync(path, block, "utf8");
-}
-
 function readSessionAnchor(root) {
   try {
     return readFileSync(join(root, ".data", "session-log-anchor"), "utf8").trim();
@@ -225,53 +202,6 @@ function buildGitSummaryMarkdown(root, anchorBefore) {
   return parts.join("\n");
 }
 
-function appendSessionLogEntry(root, params) {
-  const path = join(root, "AGENT_SESSION_LOG.md");
-  const {
-    timeStr,
-    prompt,
-    conversationId,
-    todolistSummary,
-    note,
-    headShort,
-    anchorBefore,
-    summaryMd,
-  } = params;
-
-  const convLine = conversationId ? `\n- **conversation_id**: \`${conversationId}\`` : "";
-  const todoLine = todolistSummary ? `\n- **TODOLIST**: ${todolistSummary}` : "";
-  const anchorLine = anchorBefore
-    ? `\n- **上一 Session 结束时的锚点 (HEAD)**: \`${anchorBefore.slice(0, 7)}\`（完整 hash 在本地 \`.data/session-log-anchor\`）`
-    : "\n- **上一 Session 锚点**: _无（本机首次或尚无 .data/session-log-anchor）_";
-
-  const block = `
-## Session 结束 · ${timeStr}
-
-### 给后续 Session / AI 的摘要
-- **收尾提示**: ${String(prompt).replace(/\s+/g, " ").trim().slice(0, 800)}${convLine}${todoLine}
-- **本段结束时的 HEAD**: \`${headShort || "(无)"}\`${anchorLine}
-- **机读交接**: 根目录 \`HANDOFF.json\`（与本节同时写入）
-
-### Hook / 流程说明
-${String(note).replace(/\r?\n/g, " ").trim()}
-
-### 仓库变更（git 摘要）
-${summaryMd}
-
----
-
-`;
-
-  if (!existsSync(path)) {
-    writeFileSync(
-      path,
-      `# Session 记录\n\n（首次由 hook 创建；说明见仓库内 AGENT_SESSION_LOG.md 文首。）\n\n---\n\n`,
-      "utf8",
-    );
-  }
-  appendFileSync(path, block, "utf8");
-}
-
 function collectTouchedFiles(root, anchorBefore, headFull) {
   const files = new Set();
   if (!isGitRepo(root) || !headFull) return [];
@@ -307,6 +237,8 @@ export function writeHandoffJson(
     prompt,
     conversationId,
     note,
+    handoffTier = "fast",
+    gitDigestMarkdown = "",
     headShort,
     headFull,
     anchorBefore,
@@ -321,6 +253,7 @@ export function writeHandoffJson(
   const payload = {
     version: 1,
     schema: "doudian-master-handoff",
+    handoff_tier: handoffTier === "full" ? "full" : "fast",
     updated_at: iso,
     updated_at_local: timeStr,
     session_end_prompt: String(prompt).replace(/\s+/g, " ").trim().slice(0, 2000),
@@ -339,11 +272,14 @@ export function writeHandoffJson(
     files_touched: filesTouched,
     next_suggested: [
       "Read HANDOFF.json (this file) for structured state.",
-      "Read harness/README.md for the full agent-harness design.",
-      "Skim AGENT_SESSION_LOG.md (latest \"Session 结束\" section) for human-readable context.",
+      "Read AGENT_TASK_PROTOCOL.yaml (human task protocol; hot state — do not embed into RAG).",
+      "Read .data/harness-runtime.json locally for hook tool trail (gitignored).",
+      "Read harness/README.md for harness design.",
       "Run npm run build (or project checks) if code changed.",
     ],
   };
+  const digest = String(gitDigestMarkdown || "").trim();
+  if (digest) payload.git_digest_markdown = digest.slice(0, 12_000);
   if (lastAgentTurn) payload.last_agent_turn = lastAgentTurn;
   const ver = readVerifyEvidence(root);
   if (ver?.ok === true) {
@@ -399,11 +335,11 @@ export function readLastAgentResponseCache(root) {
   }
 }
 
-function commitHandoffAndSessionLog(root, message) {
+function commitHandoffArtifacts(root, message) {
   if (!isGitRepo(root)) return;
   try {
     const toAdd = [];
-    for (const f of ["HANDOFF.json", "AGENT_SESSION_LOG.md"]) {
+    for (const f of ["HANDOFF.json", "AGENT_TASK_PROTOCOL.yaml"]) {
       const p = join(root, f);
       if (!existsSync(p)) continue;
       if (git(root, ["status", "--porcelain", "--", f], true).trim()) toAdd.push(f);
@@ -427,6 +363,7 @@ export function runUserTriggeredSessionEnd({
   conversationId = "",
   generationId = "",
   source = "hook",
+  handoffTier = "fast",
 }) {
   if (source === "hook" && !shouldTriggerCommit(prompt)) {
     return { ran: false, reason: "no_trigger" };
@@ -457,46 +394,24 @@ export function runUserTriggeredSessionEnd({
     }
   }
 
+  const tier = handoffTier === "full" ? "full" : "fast";
   let note =
     source === "cli"
       ? todolistSummary
-        ? `CLI harness:end。${todolistSummary}`
-        : "CLI harness:end。"
+        ? `CLI harness:end（tier=${tier}）。${todolistSummary}`
+        : `CLI harness:end（tier=${tier}）。`
       : todolistSummary
-        ? `已检测收尾关键词。${todolistSummary}`
-        : "已检测收尾关键词。";
-  let hash = "";
-
+        ? `已检测收尾关键词（tier=${tier}）。${todolistSummary}`
+        : `已检测收尾关键词（tier=${tier}）。`;
   try {
     if (!isGitRepo(root)) {
       note = `${note} 当前目录不是 git 仓库，已跳过 commit。`;
-      appendUpdateLog(root, {
-        prompt,
-        commitHash: "",
-        commitMsg: "",
-        note,
-        todolistLine: todolistSummary || undefined,
-      });
     } else if (!hasChanges(root)) {
       note = `${note} 工作区无变更，已跳过 commit。`;
-      appendUpdateLog(root, {
-        prompt,
-        commitHash: git(root, ["rev-parse", "--short", "HEAD"], true),
-        commitMsg: "",
-        note,
-        todolistLine: todolistSummary || undefined,
-      });
     } else {
       const verifyBlock = getVerifyBlockReason(root);
       if (verifyBlock) {
         note = `${note} ${verifyBlock} 已跳过 git commit。`;
-        appendUpdateLog(root, {
-          prompt,
-          commitHash: git(root, ["rev-parse", "--short", "HEAD"], true),
-          commitMsg: "",
-          note,
-          todolistLine: todolistSummary || undefined,
-        });
       } else {
         git(root, ["add", "-A"]);
         const subject = `chore: 会话收尾 ${new Date().toISOString().slice(0, 16).replace("T", " ")}`;
@@ -507,33 +422,14 @@ export function runUserTriggeredSessionEnd({
           committed = true;
         } catch (commitErr) {
           note = `${note} git commit 失败: ${commitErr.message || commitErr}`;
-          appendUpdateLog(root, {
-            prompt,
-            commitHash: "",
-            commitMsg: subject,
-            note,
-            todolistLine: todolistSummary || undefined,
-          });
         }
         if (committed) {
-          hash = git(root, ["rev-parse", "--short", "HEAD"], true);
-          note = `${note} 已执行 git add -A 并提交（AGENT_UPDATE_LOG 由 git post-commit 写入）。`;
+          note = `${note} 已执行 git add -A 并提交。`;
         }
       }
     }
   } catch (e) {
     note = `${note} 执行失败: ${e.message || e}`;
-    try {
-      appendUpdateLog(root, {
-        prompt,
-        commitHash: hash,
-        commitMsg: "",
-        note,
-        todolistLine: todolistSummary || undefined,
-      });
-    } catch {
-      /* ignore */
-    }
   }
 
   const gitOk = isGitRepo(root);
@@ -541,13 +437,15 @@ export function runUserTriggeredSessionEnd({
   const headFull = gitOk ? git(root, ["rev-parse", "HEAD"], true) : "";
   const summaryMd = gitOk ? buildGitSummaryMarkdown(root, anchorBefore) : "_当前目录不是 git 仓库。_";
   const filesFromGit = collectTouchedFiles(root, anchorBefore, headFull);
-  const filesTouched = [...new Set([...filesFromGit, "HANDOFF.json", "AGENT_SESSION_LOG.md"])].sort();
+  const filesTouched = [...new Set([...filesFromGit, "HANDOFF.json", "AGENT_TASK_PROTOCOL.yaml"])].sort();
 
   writeHandoffJson(root, {
     timeStr,
     prompt,
     conversationId,
     note,
+    handoffTier: tier,
+    gitDigestMarkdown: summaryMd,
     headShort,
     headFull,
     anchorBefore,
@@ -556,18 +454,7 @@ export function runUserTriggeredSessionEnd({
     filesTouched,
   });
 
-  appendSessionLogEntry(root, {
-    timeStr,
-    prompt,
-    conversationId,
-    todolistSummary,
-    note,
-    headShort,
-    anchorBefore,
-    summaryMd,
-  });
-
-  commitHandoffAndSessionLog(root, "chore: handoff & session log (cursor hook)");
+  commitHandoffArtifacts(root, "chore: handoff (cursor hook)");
 
   if (isGitRepo(root)) {
     const finalHead = git(root, ["rev-parse", "HEAD"], true);
@@ -576,48 +463,6 @@ export function runUserTriggeredSessionEnd({
 
   recordUserSessionEnd(root, generationId);
   return { ran: true };
-}
-
-export function appendAgentStopSessionLog(root, params) {
-  const path = join(root, "AGENT_SESSION_LOG.md");
-  const {
-    timeStr,
-    status,
-    loopCount,
-    assistantExcerpt,
-    diffStat,
-    headShort,
-    responseSavedAt,
-  } = params;
-
-  const excerpt = String(assistantExcerpt || "").replace(/\r?\n/g, " ").trim().slice(0, 4000);
-  const statBlock = diffStat
-    ? `\n\n#### 工作区未提交变更（\`git diff --stat\`）\n\n\`\`\`text\n${diffStat}\n\`\`\`\n`
-    : "\n\n_工作区无未暂存 diff（或当前目录非 git 仓库）。_\n";
-
-  const block = `
-## Agent 轮次结束 · ${timeStr}
-
-（\`stop\` hook / \`afterAgentResponse\` 缓存：用户未发收尾词时的轻量记录，与「Session 结束」互补；**不**更新 \`.data/session-log-anchor\`。）
-
-- **status**: \`${status}\`
-- **loop_count**: \`${loopCount ?? "(无)"}\`
-- **本段 HEAD**: \`${headShort || "(无)"}\`
-- **最后助手回复缓存时间**: ${responseSavedAt ? `\`${responseSavedAt}\`` : "_无_"}
-- **本轮助手最后回复（摘录）**: ${excerpt || "_（无缓存，可能未触发 afterAgentResponse 或缓存已清空）_"}
-${statBlock}
----
-
-`;
-
-  if (!existsSync(path)) {
-    writeFileSync(
-      path,
-      `# Session 记录\n\n（首次由 hook 创建；说明见仓库内 AGENT_SESSION_LOG.md 文首。）\n\n---\n\n`,
-      "utf8",
-    );
-  }
-  appendFileSync(path, block, "utf8");
 }
 
 function quickFingerprint(parts) {
@@ -646,7 +491,7 @@ export function getAgentStopFingerprint(root, status, loopCount) {
 }
 
 /**
- * Agent 正常结束一轮：写 SESSION_LOG 小节 + HANDOFF.last_agent_turn + 尝试提交日志
+ * Agent 正常结束一轮：合并 HANDOFF.last_agent_turn + 尝试提交 HANDOFF
  */
 export function runAgentStopHandoff(root, { status, loopCount }) {
   const timeStr = formatLocalTime();
@@ -655,16 +500,6 @@ export function runAgentStopHandoff(root, { status, loopCount }) {
   const headShort = gitOk ? git(root, ["rev-parse", "--short", "HEAD"], true) : "";
   const diffStat = gitOk ? git(root, ["diff", "--stat"], true) : "";
 
-  appendAgentStopSessionLog(root, {
-    timeStr,
-    status,
-    loopCount,
-    assistantExcerpt: text,
-    diffStat,
-    headShort,
-    responseSavedAt,
-  });
-
   mergeHandoffLastAgentTurn(root, {
     source: "stop_hook",
     status,
@@ -672,8 +507,9 @@ export function runAgentStopHandoff(root, { status, loopCount }) {
     head_short: headShort || null,
     assistant_text_excerpt: text.replace(/\s+/g, " ").trim().slice(0, 8000),
     git_diff_stat: diffStat ? diffStat.slice(0, 8000) : "",
-    session_log_section: `Agent 轮次结束 · ${timeStr}`,
+    response_saved_at: responseSavedAt || null,
+    recorded_local: timeStr,
   });
 
-  commitHandoffAndSessionLog(root, "chore: agent turn handoff (stop hook)");
+  commitHandoffArtifacts(root, "chore: agent turn handoff (stop hook)");
 }

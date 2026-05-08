@@ -1,14 +1,15 @@
 {
   "version": 1,
   "schema": "doudian-master-handoff",
-  "updated_at": "2026-05-08T08:37:37.094Z",
-  "updated_at_local": "2026-05-08 16:37",
-  "session_end_prompt": "完成",
+  "handoff_tier": "fast",
+  "updated_at": "2026-05-08T13:15:00.000Z",
+  "updated_at_local": "2026-05-08 21:15",
+  "session_end_prompt": "（尚未本轮收尾 — 双轨已切换为 HANDOFF + AGENT_TASK_PROTOCOL.yaml + .data/harness-runtime.json）",
   "conversation_id": null,
-  "hook_note": "CLI harness:end。 已执行 git add -A 并提交（AGENT_UPDATE_LOG 由 git post-commit 写入）。",
+  "hook_note": "仓库已弃用 AGENT_SESSION_LOG.md / AGENT_UPDATE_LOG.md；git 摘要见本文件 git_digest_markdown；任务意图见 AGENT_TASK_PROTOCOL.yaml。",
   "git": {
-    "head": "70383e365596d9dd17da4f986df186372e66a0f5",
-    "head_short": "70383e3",
+    "head": "3f3ad805b8cf7d0c98b837824c940a1da8284239",
+    "head_short": "3f3ad80",
     "anchor_before": null
   },
   "todolist": {
@@ -16,14 +17,13 @@
     "updated": [],
     "skipped": []
   },
-  "files_touched": [
-    "AGENT_SESSION_LOG.md",
-    "HANDOFF.json"
-  ],
+  "files_touched": ["HANDOFF.json", "AGENT_TASK_PROTOCOL.yaml"],
+  "git_digest_markdown": "（下次执行 `npm run harness:end` 或收尾词后将填入 git 摘要。）",
   "next_suggested": [
-    "Read HANDOFF.json (this file) for structured state.",
-    "Read harness/README.md for the full agent-harness design.",
-    "Skim AGENT_SESSION_LOG.md (latest \"Session 结束\" section) for human-readable context.",
-    "Run npm run build (or project checks) if code changed."
+    "Read HANDOFF.json (this file).",
+    "Read AGENT_TASK_PROTOCOL.yaml (human task protocol).",
+    "If present locally, read .data/harness-runtime.json for hook tool trail.",
+    "Read harness/README.md.",
+    "Run npm run build if code changed."
   ]
 }

@@ -51,12 +51,15 @@ function main() {
     }
   }
 
+  const handoffTier = process.env.HARNESS_HANDOFF_FULL === "1" ? "full" : "fast";
+
   runUserTriggeredSessionEnd({
     root,
     prompt,
     conversationId,
     generationId,
     source: "hook",
+    handoffTier,
   });
 
   console.log(JSON.stringify({ continue: true }));

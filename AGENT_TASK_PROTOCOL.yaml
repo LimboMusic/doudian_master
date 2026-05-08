@@ -1,0 +1,11 @@
+# 任务协议（人类可读 · 热状态）
+# — Agent 每 session 开场 Read、收场 Edit/更新（或由你与 Agent 协作维护）
+# — 切勿将此文件纳入语义/RAG 向量索引（仅会话态，避免明年误召回污染）
+#
+# 与 HANDOFF.json（机读交接）、.data/harness-runtime.json（hook 轨迹）分工见 harness/README.md
+
+active_feature: ""
+completed_steps: []
+next_steps: []
+blocked_on: ""
+recent_notes: ""

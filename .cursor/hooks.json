@@ -45,6 +45,18 @@
         "matcher": "Write",
         "timeout": 300
       }
+    ],
+    "postToolUse": [
+      {
+        "command": "node harness/hooks/post-tool-runtime.mjs",
+        "timeout": 15
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "command": "node harness/hooks/post-tool-failure-runtime.mjs",
+        "timeout": 15
+      }
     ]
   }
 }
