@@ -38,3 +38,12 @@
 - **说明**: chore: post-commit 跨平台（Node 入口 + LF gitattributes）
 - **正文**: - scripts/run-post-commit.mjs 替代 shell 中冗长逻辑 - .gitattributes 保证 hook 为 LF - 文档与 package.json 补充 Win/Mac 说明 Co-authored-by: Cursor <cursoragent@cursor.com>
 
+
+## 2026-05-08 16:10:50
+
+<!-- commit 5d31d53d7840a7a73fd853c6d4f264eb86513bdb -->
+- **来源**: `git post-commit`
+- **提交**: `5d31d53`
+- **说明**: feat(agent-harness): HANDOFF.json + sessionStart 注入
+- **正文**: - 收尾时写入结构化 HANDOFF.json（git/TODOLIST/改动路径） - sessionStart 注入 HANDOFF 全文（有长度上限） - handoff 与 SESSION_LOG 同次 commit；post-commit 同步 HANDOFF Co-authored-by: Cursor <cursoragent@cursor.com>
+
