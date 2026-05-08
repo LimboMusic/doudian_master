@@ -9,3 +9,12 @@
 - **原话**: 完成
 - **提交**: `d74a911`
 - **说明**: 已执行 git add -A 并提交。
+
+## 2026-05-08 15:55:52
+
+<!-- commit fe6382e9e083b33e7a2828a6a4dd319d9c7f76c8 -->
+- **来源**: `git post-commit`
+- **提交**: `fe6382e`
+- **说明**: feat: git post-commit 自动维护 UPDATE_LOG
+- **正文**: - .githooks/post-commit + scripts/update-log-append-commit.mjs\n- npm run setup:hooks 配置 core.hooksPath\n- Cursor 收尾 Hook 成功提交后不再重复写日志\n- 同步提交后自动 chore: sync UPDATE_LOG（跳过该条的日志）  Co-authored-by: Cursor <cursoragent@cursor.com>
+
