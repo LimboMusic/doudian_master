@@ -21,6 +21,8 @@
 | **现场（机器测量）** | **`.data/harness-runtime.json`** | 工具成功/失败轨迹、`tool_failure_total`；由 **`postToolUse` / `postToolUseFailure`** hooks **自动追加**，gitignore。 |
 | **机读摘要** | **`HANDOFF.json`** | 收尾时的结构化交接；含 **`git_digest_markdown`**（原 SESSION_LOG 中的 git 摘要迁入此字段）、可选 **`last_agent_turn`**（`stop` hook）。 |
 
+**`harness:auto` 何时写入：** 仅在 **`beforeSubmitPrompt` 命中收尾词** 或 **`npm run harness:end`** 时更新；**`stop` hook 不会写 YAML**。若 Cursor 未传 **`workspace_roots`**，hooks 用 **`git rev-parse --show-toplevel`**（基于 payload 的 **`cwd`**）解析仓库根（**`resolveHarnessRepoRoot`**），避免把文件写到错误的当前工作目录。
+
 已 **废弃** 维护 **`AGENT_SESSION_LOG.md`**、**`AGENT_UPDATE_LOG.md`**（不再写入；历史叙事依赖 **git log** + **`HANDOFF.git_digest_markdown`**）。
 
 ### 向量 / RAG 边界（防污染）

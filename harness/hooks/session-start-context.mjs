@@ -4,8 +4,7 @@
  */
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { execFileSync } from "node:child_process";
-import { pickWorkspaceRoot } from "../lib/workspace-root.mjs";
+import { resolveHarnessRepoRoot } from "../lib/workspace-root.mjs";
 
 const MAX_CTX = 14_000;
 
@@ -14,17 +13,6 @@ function readStdin() {
     return readFileSync(0, "utf8");
   } catch {
     return "";
-  }
-}
-
-function repoRoot() {
-  try {
-    return execFileSync("git", ["rev-parse", "--show-toplevel"], {
-      cwd: process.cwd(),
-      encoding: "utf8",
-    }).trim();
-  } catch {
-    return process.cwd();
   }
 }
 
@@ -58,8 +46,7 @@ function main() {
   }
 
   const roots = Array.isArray(input.workspace_roots) ? input.workspace_roots : [];
-  const root =
-    roots.length > 0 ? pickWorkspaceRoot(roots, input.cwd || process.cwd()) : repoRoot();
+  const root = resolveHarnessRepoRoot(roots, input.cwd || process.cwd());
 
   const handoffPath = join(root, "HANDOFF.json");
   const protocolPath = join(root, "AGENT_TASK_PROTOCOL.yaml");

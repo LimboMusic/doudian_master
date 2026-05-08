@@ -5,7 +5,7 @@
  * stdout: { "continue": true }
  */
 import { readFileSync } from "node:fs";
-import { pickWorkspaceRoot } from "../lib/workspace-root.mjs";
+import { resolveHarnessRepoRoot } from "../lib/workspace-root.mjs";
 import { runUserTriggeredSessionEnd, shouldTriggerCommit } from "../lib/session-end-core.mjs";
 import { getVerifyBlockReason } from "../lib/verify-evidence.mjs";
 import { recordUserPromptSignal } from "../lib/cognitive-modes.mjs";
@@ -28,7 +28,7 @@ function main() {
 
   const prompt = typeof data.prompt === "string" ? data.prompt : "";
   const roots = Array.isArray(data.workspace_roots) ? data.workspace_roots : [];
-  const root = pickWorkspaceRoot(roots, data.cwd || process.cwd());
+  const root = resolveHarnessRepoRoot(roots, data.cwd || process.cwd());
   const conversationId = typeof data.conversation_id === "string" ? data.conversation_id : "";
   const generationId =
     typeof data.generation_id === "string"

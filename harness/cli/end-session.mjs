@@ -7,7 +7,7 @@
  * 仓库默认环境：../harness.env（见 load-harness-env.mjs）
  */
 import "../lib/load-harness-env.mjs";
-import { pickWorkspaceRoot } from "../lib/workspace-root.mjs";
+import { resolveHarnessRepoRoot } from "../lib/workspace-root.mjs";
 import { runUserTriggeredSessionEnd } from "../lib/session-end-core.mjs";
 
 function parseArgs(argv) {
@@ -25,7 +25,7 @@ function parseArgs(argv) {
 function main() {
   const { message, rootOverride, handoffTier } = parseArgs(process.argv.slice(2));
   const roots = rootOverride ? [rootOverride] : [];
-  const root = pickWorkspaceRoot(roots, rootOverride || process.cwd());
+  const root = resolveHarnessRepoRoot(roots, rootOverride || process.cwd());
   const generationId = process.env.HARNESS_GENERATION_ID || "";
 
   const r = runUserTriggeredSessionEnd({

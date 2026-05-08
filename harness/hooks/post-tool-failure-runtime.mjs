@@ -3,7 +3,7 @@
  * postToolUseFailure：累计失败与错误摘要
  */
 import { readFileSync } from "node:fs";
-import { pickWorkspaceRoot } from "../lib/workspace-root.mjs";
+import { resolveHarnessRepoRoot } from "../lib/workspace-root.mjs";
 import { recordToolFailure } from "../lib/runtime-state.mjs";
 
 function readStdin() {
@@ -23,7 +23,7 @@ function main() {
   }
 
   const cwd = typeof data.cwd === "string" ? data.cwd : process.cwd();
-  const root = pickWorkspaceRoot([], cwd);
+  const root = resolveHarnessRepoRoot([], cwd);
   recordToolFailure(root, {
     tool_name: data.tool_name,
     failure_type: data.failure_type,

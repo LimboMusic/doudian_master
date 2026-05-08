@@ -5,7 +5,7 @@
  * stdout: {}（勿用 followup_message 做交接循环）
  */
 import { readFileSync } from "node:fs";
-import { pickWorkspaceRoot } from "../lib/workspace-root.mjs";
+import { resolveHarnessRepoRoot } from "../lib/workspace-root.mjs";
 import { shouldThrottleAgentStop, recordAgentStop } from "../lib/debounce.mjs";
 import {
   getAgentStopFingerprint,
@@ -30,7 +30,7 @@ function main() {
   }
 
   const roots = Array.isArray(data.workspace_roots) ? data.workspace_roots : [];
-  const root = pickWorkspaceRoot(roots, data.cwd || process.cwd());
+  const root = resolveHarnessRepoRoot(roots, data.cwd || process.cwd());
   const status = data.status ?? "unknown";
   const loopCount = data.loop_count;
 

@@ -5,7 +5,7 @@
  * stdout: 无必需字段；输出空对象即可
  */
 import { readFileSync } from "node:fs";
-import { pickWorkspaceRoot } from "../lib/workspace-root.mjs";
+import { resolveHarnessRepoRoot } from "../lib/workspace-root.mjs";
 import { writeLastAgentResponseCache } from "../lib/session-end-core.mjs";
 
 function readStdin() {
@@ -26,7 +26,7 @@ function main() {
 
   const text = typeof data.text === "string" ? data.text : "";
   const roots = Array.isArray(data.workspace_roots) ? data.workspace_roots : [];
-  const root = pickWorkspaceRoot(roots, data.cwd || process.cwd());
+  const root = resolveHarnessRepoRoot(roots, data.cwd || process.cwd());
 
   if (text) writeLastAgentResponseCache(root, text);
 

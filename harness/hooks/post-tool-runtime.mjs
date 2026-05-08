@@ -3,7 +3,7 @@
  * postToolUse：追加运行时轨迹（不外泄大块 tool_output）
  */
 import { readFileSync } from "node:fs";
-import { pickWorkspaceRoot } from "../lib/workspace-root.mjs";
+import { resolveHarnessRepoRoot } from "../lib/workspace-root.mjs";
 import { recordToolSuccess } from "../lib/runtime-state.mjs";
 
 function readStdin() {
@@ -23,7 +23,7 @@ function main() {
   }
 
   const cwd = typeof data.cwd === "string" ? data.cwd : process.cwd();
-  const root = pickWorkspaceRoot([], cwd);
+  const root = resolveHarnessRepoRoot([], cwd);
   recordToolSuccess(root, {
     tool_name: data.tool_name,
     tool_input: data.tool_input,
