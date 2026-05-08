@@ -1,0 +1,27 @@
+{
+  "name": "doudian-master",
+  "version": "0.1.0",
+  "private": true,
+  "description": "抖店后台自动化运营（Node.js + Playwright）",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx src/cli.ts",
+    "build": "tsc",
+    "start": "node dist/cli.js",
+    "browser:install": "playwright install chromium",
+    "codegen": "playwright codegen"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "playwright": "^1.49.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

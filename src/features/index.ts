@@ -1,0 +1,18 @@
+import type { FeatureModule } from "./types.js";
+import { dashboardFeature } from "./dashboard/index.js";
+import { loginFeature } from "./login/index.js";
+
+/** 所有页面功能注册表：新增页面时在数组中追加一项即可 */
+export const features: FeatureModule[] = [loginFeature, dashboardFeature];
+
+const byId = new Map(features.map((f) => [f.id, f]));
+
+export function getFeature(id: string): FeatureModule | undefined {
+  return byId.get(id);
+}
+
+export function listFeatures(): FeatureModule[] {
+  return [...features];
+}
+
+export type { FeatureModule, FeatureRunContext } from "./types.js";

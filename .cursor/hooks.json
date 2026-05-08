@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeSubmitPrompt": [
+      {
+        "command": "node .cursor/hooks/prompt-session-end.mjs",
+        "timeout": 120
+      }
+    ]
+  }
+}
