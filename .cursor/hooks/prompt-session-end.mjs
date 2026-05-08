@@ -291,6 +291,7 @@ function appendSessionLogEntry(root, params) {
 ### 给后续 Session / AI 的摘要
 - **收尾提示**: ${String(prompt).replace(/\s+/g, " ").trim().slice(0, 800)}${convLine}${todoLine}
 - **本段结束时的 HEAD**: \`${headShort || "(无)"}\`${anchorLine}
+- **机读交接**: 根目录 \`HANDOFF.json\`（与本节同时写入）
 
 ### Hook / 流程说明
 ${String(note).replace(/\r?\n/g, " ").trim()}
@@ -310,6 +311,69 @@ ${summaryMd}
     );
   }
   appendFileSync(path, block, "utf8");
+}
+
+/** 自 anchor..HEAD 的提交涉及文件 + 当前工作区/暂存区变更路径（posix） */
+function collectTouchedFiles(root, anchorBefore, headFull) {
+  const files = new Set();
+  if (!isGitRepo(root) || !headFull) return [];
+  const addChunk = (chunk) => {
+    for (const line of String(chunk).split("\n")) {
+      const t = line.trim().replace(/\\/g, "/");
+      if (t) files.add(t);
+    }
+  };
+  if (anchorBefore && anchorBefore !== headFull) {
+    addChunk(git(root, ["diff", "--name-only", `${anchorBefore}..HEAD`], true));
+  }
+  addChunk(git(root, ["diff", "--name-only"], true));
+  addChunk(git(root, ["diff", "--cached", "--name-only"], true));
+  return [...files].sort();
+}
+
+function writeHandoffJson(
+  root,
+  {
+    timeStr,
+    prompt,
+    conversationId,
+    note,
+    headShort,
+    headFull,
+    anchorBefore,
+    taskIds,
+    todolistResult,
+    filesTouched,
+  },
+) {
+  const path = join(root, "HANDOFF.json");
+  const iso = new Date().toISOString();
+  const payload = {
+    version: 1,
+    schema: "doudian-master-handoff",
+    updated_at: iso,
+    updated_at_local: timeStr,
+    session_end_prompt: String(prompt).replace(/\s+/g, " ").trim().slice(0, 2000),
+    conversation_id: conversationId || null,
+    hook_note: String(note).replace(/\s+/g, " ").trim().slice(0, 4000),
+    git: {
+      head: headFull || null,
+      head_short: headShort || null,
+      anchor_before: anchorBefore || null,
+    },
+    todolist: {
+      task_ids_in_prompt: taskIds,
+      updated: todolistResult.updated,
+      skipped: todolistResult.skipped,
+    },
+    files_touched: filesTouched,
+    next_suggested: [
+      "Read HANDOFF.json (this file) for structured state.",
+      "Skim SESSION_LOG.md (latest \"Session 结束\" section) for human-readable context.",
+      "Run npm run build (or project checks) if code changed.",
+    ],
+  };
+  writeFileSync(path, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
 }
 
 function main() {
@@ -336,14 +400,15 @@ function main() {
   const anchorBefore = readSessionAnchor(root);
   const timeStr = formatLocalTime();
   const taskIds = extractTaskIds(prompt);
+  let todolistResult = { updated: [], skipped: [] };
   let todolistSummary = "";
   if (taskIds.length) {
-    const { updated, skipped } = applyTodolistProgress(root, taskIds, timeStr);
-    if (updated.length) todolistSummary = `已勾选 ${updated.join("、")}（${timeStr}）`;
-    if (skipped.length) {
-      todolistSummary = [todolistSummary, skipped.length ? `未改：${skipped.join("；")}` : ""]
-        .filter(Boolean)
-        .join(" ");
+    todolistResult = applyTodolistProgress(root, taskIds, timeStr);
+    if (todolistResult.updated.length) {
+      todolistSummary = `已勾选 ${todolistResult.updated.join("、")}（${timeStr}）`;
+    }
+    if (todolistResult.skipped.length) {
+      todolistSummary = [todolistSummary, `未改：${todolistResult.skipped.join("；")}`].filter(Boolean).join(" ");
     }
   }
 
@@ -409,7 +474,23 @@ function main() {
 
   const gitOk = isGitRepo(root);
   const headShort = gitOk ? git(root, ["rev-parse", "--short", "HEAD"], true) : "";
+  const headFull = gitOk ? git(root, ["rev-parse", "HEAD"], true) : "";
   const summaryMd = gitOk ? buildGitSummaryMarkdown(root, anchorBefore) : "_当前目录不是 git 仓库。_";
+  const filesFromGit = collectTouchedFiles(root, anchorBefore, headFull);
+  const filesTouched = [...new Set([...filesFromGit, "HANDOFF.json", "SESSION_LOG.md"])].sort();
+
+  writeHandoffJson(root, {
+    timeStr,
+    prompt,
+    conversationId,
+    note,
+    headShort,
+    headFull,
+    anchorBefore,
+    taskIds,
+    todolistResult,
+    filesTouched,
+  });
 
   appendSessionLogEntry(root, {
     timeStr,
@@ -424,10 +505,15 @@ function main() {
 
   if (isGitRepo(root)) {
     try {
-      const porc = git(root, ["status", "--porcelain", "SESSION_LOG.md"], true);
-      if (porc.trim()) {
-        git(root, ["add", "SESSION_LOG.md"]);
-        git(root, ["commit", "-m", "chore: SESSION_LOG 会话小节 (cursor hook)"]);
+      const toAdd = [];
+      for (const f of ["HANDOFF.json", "SESSION_LOG.md"]) {
+        const p = join(root, f);
+        if (!existsSync(p)) continue;
+        if (git(root, ["status", "--porcelain", "--", f], true).trim()) toAdd.push(f);
+      }
+      if (toAdd.length) {
+        git(root, ["add", ...toAdd]);
+        git(root, ["commit", "-m", "chore: handoff & session log (cursor hook)"]);
       }
     } catch {
       // 无变更或提交失败时忽略

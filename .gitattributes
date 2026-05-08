@@ -1,4 +1,5 @@
 # Hook / 脚本在 Windows 上若用 CRLF，可能导致 sh 解析异常；统一 LF
 .githooks/post-commit text eol=lf
 .cursor/hooks/*.mjs text eol=lf
+HANDOFF.json text eol=lf
 scripts/*.mjs text eol=lf

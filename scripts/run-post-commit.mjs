@@ -48,7 +48,7 @@ if (existsSync(logScript)) {
   });
 }
 
-const watch = ["UPDATE_LOG.md", "SESSION_LOG.md"];
+const watch = ["UPDATE_LOG.md", "SESSION_LOG.md", "HANDOFF.json"];
 const dirty = watch.filter((f) => isFileDirty(root, f));
 if (dirty.length === 0) process.exit(0);
 
