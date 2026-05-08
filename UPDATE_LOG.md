@@ -29,3 +29,12 @@
 - **说明**: feat: SESSION_LOG 会话摘要与 Hook/post-commit 联动
 - **正文**: - 收尾时追加 SESSION_LOG（git 摘要、TODOLIST、conversation_id）- .data/session-log-anchor 记录 HEAD 供跨 Session diff- post-commit 同步 UPDATE_LOG + SESSION_LOG；扩展跳过 chore: sync log files 记条 Co-authored-by: Cursor <cursoragent@cursor.com>
 
+
+## 2026-05-08 16:05:33
+
+<!-- commit c965a1cb27035dfc98ea34b51bd0edaa783ec33f -->
+- **来源**: `git post-commit`
+- **提交**: `c965a1c`
+- **说明**: chore: post-commit 跨平台（Node 入口 + LF gitattributes）
+- **正文**: - scripts/run-post-commit.mjs 替代 shell 中冗长逻辑 - .gitattributes 保证 hook 为 LF - 文档与 package.json 补充 Win/Mac 说明 Co-authored-by: Cursor <cursoragent@cursor.com>
+
