@@ -82,3 +82,12 @@
 - **提交**: `30fca3c`
 - **说明**: chore: handoff & session log (cursor hook)
 
+
+## 2026-05-08 21:01:13
+
+<!-- commit 3ddfa7f69e1c276a052a2de89f15982a7911374e -->
+- **来源**: `git post-commit`
+- **提交**: `3ddfa7f`
+- **说明**: feat(harness): add verification evidence gate and auto reasoning-mode switch
+- **正文**: Add verifiable build evidence and an optional end-of-turn followup that switches reasoning frameworks when the user is stuck. Co-authored-by: Cursor <cursoragent@cursor.com>
+
