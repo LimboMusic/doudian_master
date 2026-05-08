@@ -56,3 +56,12 @@
 - **说明**: refactor: 集中 harness/ 目录并新增 harness/README.md
 - **正文**: - Cursor/Git 脚本迁至 harness/hooks 与 harness/git - .cursor 仅保留 hooks.json；scripts/ 留 .gitkeep - SESSION_LOG / UPDATE_LOG / TODOLIST 更新链接与说明 Co-authored-by: Cursor <cursoragent@cursor.com>
 
+
+## 2026-05-08 16:20:36
+
+<!-- commit b93d14a7682e9a4018eafbba3e0e7d9bd5ded9ba -->
+- **来源**: `git post-commit`
+- **提交**: `b93d14a`
+- **说明**: refactor: Harness 产物统一 AGENT_ 前缀
+- **正文**: - AGENT_SESSION_LOG.md / AGENT_UPDATE_LOG.md / AGENT_TODOLIST.md - HANDOFF.json 保持原名；脚本与 harness/README 已对齐 - .gitattributes 增加 AGENT_*.md LF Co-authored-by: Cursor <cursoragent@cursor.com>
+
