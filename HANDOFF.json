@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "schema": "doudian-master-handoff",
+  "updated_at": "2026-05-08T08:37:37.094Z",
+  "updated_at_local": "2026-05-08 16:37",
+  "session_end_prompt": "完成",
+  "conversation_id": null,
+  "hook_note": "CLI harness:end。 已执行 git add -A 并提交（AGENT_UPDATE_LOG 由 git post-commit 写入）。",
+  "git": {
+    "head": "70383e365596d9dd17da4f986df186372e66a0f5",
+    "head_short": "70383e3",
+    "anchor_before": null
+  },
+  "todolist": {
+    "task_ids_in_prompt": [],
+    "updated": [],
+    "skipped": []
+  },
+  "files_touched": [
+    "AGENT_SESSION_LOG.md",
+    "HANDOFF.json"
+  ],
+  "next_suggested": [
+    "Read HANDOFF.json (this file) for structured state.",
+    "Read harness/README.md for the full agent-harness design.",
+    "Skim AGENT_SESSION_LOG.md (latest \"Session 结束\" section) for human-readable context.",
+    "Run npm run build (or project checks) if code changed."
+  ]
+}
