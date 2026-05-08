@@ -4,12 +4,13 @@
  * stdin: Cursor 注入的 JSON（含 prompt、workspace_roots 等）
  * stdout: { "continue": true } 始终放行提交
  */
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
 /** 手动追加收尾用语：整句为这些词之一（后面可有逗号、句号、空格等）即触发 commit */
 const SESSION_END_PHRASES = [
+  "完成",
   "完成了",
   "结束",
   "结束了",
@@ -28,8 +29,9 @@ const SESSION_END_PHRASES = [
   "commit",
 ];
 
-/** 超过该长度一般不视为「收尾短句」，避免误触 */
+/** 超过该长度一般不视为「收尾短句」，避免误触；若含 TODOLIST 序号 (如 1.1) 可放宽 */
 const MAX_PROMPT_LEN = 48;
+const MAX_PROMPT_LEN_WITH_TASK_ID = 120;
 /** 很短时：只要包含上面列表中某词也触发（防止多打一个前缀字） */
 const SHORT_PROMPT_MAX_LEN = 12;
 
@@ -45,9 +47,100 @@ function readStdin() {
   }
 }
 
+/** 与 TODOLIST.md 表格中的序号一致，如 1.1、4.9（避免匹配版本号 1.0.0 取前两个数字） */
+function extractTaskIds(text) {
+  const re = /\b([1-9]\d*)\.(\d{1,2})\b/g;
+  const seen = new Set();
+  const ids = [];
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const major = Number(m[1], 10);
+    const minor = Number(m[2], 10);
+    if (major < 1 || major > 9 || minor < 1 || minor > 99) continue;
+    const id = `${major}.${minor}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    ids.push(id);
+  }
+  return ids;
+}
+
+function formatLocalTime(d = new Date()) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/**
+ * 将 TODOLIST.md 中 | [ ] | X.Y ... | 匹配 id 的行改为 [x] 并写入完成时间
+ * @returns {{ updated: string[], skipped: string[] }}
+ */
+function applyTodolistProgress(root, ids, timeStr) {
+  const path = join(root, "TODOLIST.md");
+  const result = { updated: [], skipped: [] };
+  if (!ids.length) return result;
+  if (!existsSync(path)) {
+    for (const id of ids) result.skipped.push(`${id}(无TODOLIST.md)`);
+    return result;
+  }
+
+  let content = readFileSync(path, "utf8");
+  const lines = content.split(/\r?\n/);
+  const idSet = new Set(ids);
+
+  /** 任务列：序号 + 正文，与完成时间列以 ` | ` 分隔（正文不含 |） */
+  const rowOpenRe = /^\| \[ \] \| (\d+)\.(\d+)\s(.+?) \| ([^|]*)\|\s*$/;
+
+  const out = lines.map((line) => {
+    const m = line.match(rowOpenRe);
+    if (!m) return line;
+    const id = `${m[1]}.${m[2]}`;
+    if (!idSet.has(id)) return line;
+    const taskBody = m[3];
+    result.updated.push(id);
+    return `| [x] | ${id} ${taskBody} | ${timeStr} |`;
+  });
+
+  const updatedSet = new Set(result.updated);
+  for (const id of ids) {
+    if (updatedSet.has(id)) continue;
+    const hasOpen = lines.some((line) => {
+      const mm = line.match(/^\| \[ \] \| (\d+)\.(\d+)\s/);
+      return mm && `${mm[1]}.${mm[2]}` === id;
+    });
+    const hasDone = lines.some((line) => {
+      const mm = line.match(/^\| \[x\] \| (\d+)\.(\d+)\s/);
+      return mm && `${mm[1]}.${mm[2]}` === id;
+    });
+    if (hasDone) result.skipped.push(`${id}(已是[x])`);
+    else if (!hasOpen) result.skipped.push(`${id}(无匹配行)`);
+  }
+
+  content = out.join("\n");
+  const hookNote = result.updated.length
+    ? `Hook 勾选 TODOLIST：${result.updated.join("、")}`
+    : ids.length
+      ? `Hook：未勾选（序号无匹配行或已为 [x]）：${ids.join("、")}`
+      : "";
+  if (hookNote) {
+    content = content.replace(
+      /\*最后整体更新：[^*]*\*/,
+      `*最后整体更新：${timeStr}（${hookNote}）*`,
+    );
+    if (!content.includes("*最后整体更新：")) {
+      content = content.trimEnd() + `\n\n*最后整体更新：${timeStr}（${hookNote}）*\n`;
+    }
+  }
+
+  writeFileSync(path, content, "utf8");
+  return result;
+}
+
 function shouldTriggerCommit(text) {
   const t = text.trim();
-  if (!t || t.length > MAX_PROMPT_LEN) return false;
+  if (!t) return false;
+  const hasTaskId = extractTaskIds(t).length > 0;
+  const maxLen = hasTaskId ? MAX_PROMPT_LEN_WITH_TASK_ID : MAX_PROMPT_LEN;
+  if (t.length > maxLen) return false;
 
   for (const phrase of SESSION_END_PHRASES) {
     const re = new RegExp(`^${escapeRegExp(phrase)}[，,。.!！\\s…]*$`, "iu");
@@ -91,17 +184,18 @@ function hasChanges(cwd) {
   return p.length > 0;
 }
 
-function appendUpdateLog(root, { prompt, commitHash, commitMsg, note }) {
+function appendUpdateLog(root, { prompt, commitHash, commitMsg, note, todolistLine }) {
   const path = join(root, "UPDATE_LOG.md");
   const now = new Date();
   const iso = now.toISOString().replace("T", " ").slice(0, 19);
+  const todoBlock = todolistLine ? `\n- **TODOLIST**: ${todolistLine}` : "";
   const block = `
 ## ${iso}
 
 - **触发**: 提示词收尾关键词自动归档
 - **原话**: ${prompt.replace(/\r?\n/g, " ").slice(0, 200)}
 - **提交**: \`${commitHash || "(无变更或提交失败)"}\`
-- **说明**: ${note}
+- **说明**: ${note}${todoBlock}
 
 `;
   appendFileSync(path, block, "utf8");
@@ -127,24 +221,44 @@ function main() {
     return;
   }
 
-  let note = "已检测收尾关键词。";
+  const timeStr = formatLocalTime();
+  const taskIds = extractTaskIds(prompt);
+  let todolistSummary = "";
+  if (taskIds.length) {
+    const { updated, skipped } = applyTodolistProgress(root, taskIds, timeStr);
+    if (updated.length) todolistSummary = `已勾选 ${updated.join("、")}（${timeStr}）`;
+    if (skipped.length) {
+      todolistSummary = [todolistSummary, skipped.length ? `未改：${skipped.join("；")}` : ""]
+        .filter(Boolean)
+        .join(" ");
+    }
+  }
+
+  let note = todolistSummary ? `已检测收尾关键词。${todolistSummary}` : "已检测收尾关键词。";
   let hash = "";
 
   try {
     if (!isGitRepo(root)) {
-      note = "当前目录不是 git 仓库，已跳过 commit。";
-      appendUpdateLog(root, { prompt, commitHash: "", commitMsg: "", note });
+      note = `${note} 当前目录不是 git 仓库，已跳过 commit。`;
+      appendUpdateLog(root, {
+        prompt,
+        commitHash: "",
+        commitMsg: "",
+        note,
+        todolistLine: todolistSummary || undefined,
+      });
       console.log(JSON.stringify(out));
       return;
     }
 
     if (!hasChanges(root)) {
-      note = "工作区无变更，已跳过 commit。";
+      note = `${note} 工作区无变更，已跳过 commit。`;
       appendUpdateLog(root, {
         prompt,
         commitHash: git(root, ["rev-parse", "--short", "HEAD"], true),
         commitMsg: "",
         note,
+        todolistLine: todolistSummary || undefined,
       });
       console.log(JSON.stringify(out));
       return;
@@ -156,29 +270,37 @@ function main() {
     try {
       git(root, ["commit", "-m", subject, "-m", body || "（无附加说明）"]);
     } catch (commitErr) {
-      note = `git commit 失败: ${commitErr.message || commitErr}`;
+      note = `${note} git commit 失败: ${commitErr.message || commitErr}`;
       appendUpdateLog(root, {
         prompt,
         commitHash: "",
         commitMsg: subject,
         note,
+        todolistLine: todolistSummary || undefined,
       });
       console.log(JSON.stringify(out));
       return;
     }
 
     hash = git(root, ["rev-parse", "--short", "HEAD"], true);
-    note = "已执行 git add -A 并提交。";
+    note = `${note} 已执行 git add -A 并提交。`;
     appendUpdateLog(root, {
       prompt,
       commitHash: hash,
       commitMsg: subject,
       note,
+      todolistLine: todolistSummary || undefined,
     });
   } catch (e) {
-    note = `执行失败: ${e.message || e}`;
+    note = `${note} 执行失败: ${e.message || e}`;
     try {
-      appendUpdateLog(root, { prompt, commitHash: hash, commitMsg: "", note });
+      appendUpdateLog(root, {
+        prompt,
+        commitHash: hash,
+        commitMsg: "",
+        note,
+        todolistLine: todolistSummary || undefined,
+      });
     } catch {
       // ignore
     }
