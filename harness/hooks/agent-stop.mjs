@@ -1,0 +1,54 @@
+#!/usr/bin/env node
+/**
+ * stop：Agent 一轮结束（用户未发收尾词）时追加轻量 SESSION_LOG + HANDOFF.last_agent_turn
+ * stdin: { status, loop_count, workspace_roots?, cwd? }
+ * stdout: {}（勿用 followup_message 做交接循环）
+ */
+import { readFileSync } from "node:fs";
+import { pickWorkspaceRoot } from "../lib/workspace-root.mjs";
+import { shouldThrottleAgentStop, recordAgentStop } from "../lib/debounce.mjs";
+import {
+  getAgentStopFingerprint,
+  runAgentStopHandoff,
+} from "../lib/session-end-core.mjs";
+
+function readStdin() {
+  try {
+    return readFileSync(0, "utf8");
+  } catch {
+    return "";
+  }
+}
+
+function main() {
+  let data = {};
+  try {
+    data = JSON.parse(readStdin() || "{}");
+  } catch {
+    /* ignore */
+  }
+
+  const roots = Array.isArray(data.workspace_roots) ? data.workspace_roots : [];
+  const root = pickWorkspaceRoot(roots, data.cwd || process.cwd());
+  const status = data.status ?? "unknown";
+  const loopCount = data.loop_count;
+
+  const terminal = new Set(["completed", "error", "aborted"]);
+  if (!terminal.has(String(status))) {
+    console.log(JSON.stringify({}));
+    return;
+  }
+
+  const fp = getAgentStopFingerprint(root, status, loopCount);
+  if (shouldThrottleAgentStop(root, fp)) {
+    console.log(JSON.stringify({}));
+    return;
+  }
+
+  runAgentStopHandoff(root, { status, loopCount });
+  recordAgentStop(root, fp);
+
+  console.log(JSON.stringify({}));
+}
+
+main();

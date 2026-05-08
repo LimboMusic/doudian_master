@@ -12,6 +12,31 @@
         "command": "node harness/hooks/session-start-context.mjs",
         "timeout": 30
       }
+    ],
+    "afterAgentResponse": [
+      {
+        "command": "node harness/hooks/after-agent-response.mjs",
+        "timeout": 30
+      }
+    ],
+    "stop": [
+      {
+        "command": "node harness/hooks/agent-stop.mjs",
+        "timeout": 120
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "node harness/hooks/before-shell-safety.mjs",
+        "timeout": 30
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "node harness/hooks/pre-tool-safety.mjs",
+        "matcher": "Shell",
+        "timeout": 30
+      }
     ]
   }
 }

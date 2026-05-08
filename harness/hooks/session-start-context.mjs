@@ -7,6 +7,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
+import { pickWorkspaceRoot } from "../lib/workspace-root.mjs";
 
 const MAX_CTX = 12_000;
 
@@ -37,7 +38,9 @@ function main() {
     // ignore
   }
 
-  const root = repoRoot();
+  const roots = Array.isArray(input.workspace_roots) ? input.workspace_roots : [];
+  const root =
+    roots.length > 0 ? pickWorkspaceRoot(roots, input.cwd || process.cwd()) : repoRoot();
   const handoffPath = join(root, "HANDOFF.json");
 
   const lines = [

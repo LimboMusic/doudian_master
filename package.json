@@ -14,7 +14,8 @@
     "browser:install": "playwright install chromium",
     "codegen": "playwright codegen",
     "setup:hooks": "git config core.hooksPath .githooks",
-    "post-commit:run": "node harness/git/run-post-commit.mjs"
+    "post-commit:run": "node harness/git/run-post-commit.mjs",
+    "harness:end": "node harness/cli/end-session.mjs"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
