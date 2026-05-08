@@ -12,3 +12,64 @@ completed_steps: []
 next_steps: []
 blocked_on: ""
 recent_notes: ""
+# --- harness:auto
+# （以下由 harness 收尾覆盖；勿手工依赖此处长期决策）
+harness_last_handoff:
+  local_time: "2026-05-08 22:15"
+  handoff_tier: "fast"
+  session_prompt: "完成"
+  hook_note: "CLI harness:end（tier=fast）。 工作区无变更，已跳过 commit。"
+  head_short: "caefa92"
+  conversation_id: ""
+  git_digest_excerpt: |-
+    #### `git status -sb`
+    
+    ```text
+    ## main...origin/main [ahead 14]
+    ```
+    
+    #### 自上一 Session 起的新提交（`4d18ce2…→caefa92`）
+    
+    ```text
+    caefa92 feat(harness): repo env defaults and protocol YAML sync
+    e9ed936 refactor(harness): dual-track protocol + runtime; drop session/update logs
+    3f3ad80 chore: sync log files
+    3ddfa7f feat(harness): add verification evidence gate and auto reasoning-mode switch
+    ```
+    
+    #### 上述提交的累计 `diff --stat`
+    
+    ```text
+    .cursor/hooks.json                          |  34 +++-
+     .cursor/rules/harness-skills.mdc            |   6 +
+     .env.example                                |   2 +
+     .gitattributes                              |   3 +
+     .gitignore                                  |   1 +
+     AGENT_SESSION_LOG.md                        |  51 ------
+     AGENT_TASK_PROTOCOL.yaml                    |  14 ++
+     AGENT_UPDATE_LOG.md                         |  84 ----------
+     HANDOFF.json                                |  28 ++--
+     harness/README.md                           | 139 +++++++---------
+     harness/cli/end-session.mjs                 |  20 ++-
+     harness/git/run-post-commit.mjs             |  19 +--
+     harness/git/update-log-append-commit.mjs    |  64 -------
+     harness/harness.env                         |  36 ++++
+     harness/hooks/after-file-verify.mjs         |  64 +++++++
+     harness/hooks/agent-stop.mjs                |   9 +
+     harness/hooks/post-tool-failure-runtime.mjs |  36 ++++
+     harness/hooks/post-tool-runtime.mjs         |  36 ++++
+     harness/hooks/prompt-session-end.mjs        |  21 ++-
+     harness/hooks/session-start-context.mjs     |  59 +++++--
+     harness/lib/cognitive-modes.mjs             | 238 ++++++++++++++++++++++++++
+     harness/lib/load-harness-env.mjs            |  51 ++++++
+     harness/lib/protocol-sync.mjs               |  88 ++++++++++
+     harness/lib/runtime-state.mjs               |  99 +++++++++++
+     harness/lib/session-end-core.mjs            | 249 +++++++---------------------
+     harness/lib/verify-evidence.mjs             | 221 ++++++++++++++++++++++++
+     harness/skills/README.md                    |  11 ++
+     harness/skills/commit.md                    |  36 ++++
+     harness/skills/handoff.md                   |  87 ++++++++++
+     harness/skills/start.md                     |  38 +++++
+     package.json                                |   3 +-
+     31 files changed, 1330 insertions(+), 517 deletions(-)
+    ```
