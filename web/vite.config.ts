@@ -6,6 +6,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.join(dir, "..");
 
 /** 3847 未启动时避免把 /api 落到 SPA 的 index.html（否则会 JSON.parse 崩） */
 function apiProxyOnError(res: ServerResponse | undefined) {
@@ -29,6 +30,9 @@ export default defineConfig({
     },
   },
   server: {
+    fs: {
+      allow: [dir, repoRoot],
+    },
     host: "127.0.0.1",
     port: 5173,
     proxy: {

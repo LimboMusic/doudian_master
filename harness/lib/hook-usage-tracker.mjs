@@ -4,6 +4,21 @@
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+/** @type {Record<string, string>} */
+let HOOK_SCRIPT_DESCRIPTIONS = {};
+try {
+  HOOK_SCRIPT_DESCRIPTIONS = JSON.parse(readFileSync(join(__dirname, "hook-script-descriptions.json"), "utf8"));
+} catch {
+  HOOK_SCRIPT_DESCRIPTIONS = {};
+}
+
+function hookScriptDescription(scriptBasename) {
+  return HOOK_SCRIPT_DESCRIPTIONS[scriptBasename] ?? "—";
+}
 
 const DATA_FILE = "hook-usage.json";
 const MAX_RUNS = 300;
@@ -59,9 +74,32 @@ function aggKey(event, scriptBasename) {
   return `${event}::${scriptBasename}`;
 }
 
+const MAX_TRIGGER_DETAIL_JSON = 900;
+
+/**
+ * @param {unknown} detail
+ */
+function sanitizeTriggerDetail(detail) {
+  if (!detail || typeof detail !== "object") return undefined;
+  try {
+    const s = JSON.stringify(detail);
+    if (s.length <= MAX_TRIGGER_DETAIL_JSON) return /** @type {Record<string, unknown>} */ (detail);
+    const d = /** @type {Record<string, unknown>} */ (detail);
+    return {
+      origin: d.origin,
+      pipeline: d.pipeline,
+      hook_event_arg: d.hook_event_arg,
+      stdin_top_keys: d.stdin_top_keys,
+      note: "trigger_detail 过长已裁剪；完整 stdin 仅存在于 Cursor 触发该 hook 时",
+    };
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * @param {string} root - 仓库根
- * @param {{ event: string, scriptRel: string, durationMs: number, exitCode: number, stderrTail?: string }} run
+ * @param {{ event: string, scriptRel: string, durationMs: number, exitCode: number, stderrTail?: string, triggerSummary?: string, triggerDetail?: Record<string, unknown> }} run
  */
 export function recordHookRun(root, run) {
   if (!shouldTrackHookUsage()) return;
@@ -78,6 +116,10 @@ export function recordHookRun(root, run) {
     exit_code: run.exitCode,
     ok: run.exitCode === 0,
   };
+  const trig = run.triggerSummary != null ? String(run.triggerSummary).trim() : "";
+  if (trig) row.trigger_summary = trig.slice(0, 400);
+  const td = sanitizeTriggerDetail(run.triggerDetail);
+  if (td) row.trigger_detail = td;
   if (run.stderrTail && run.exitCode !== 0) {
     row.stderr_tail = run.stderrTail.slice(0, 400);
   }
@@ -114,6 +156,28 @@ function esc(s) {
   return String(s).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 }
 
+/** ISO → Asia/Shanghai（UTC+8）可读字符串 */
+function formatAsiaShanghai(iso) {
+  try {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    return new Intl.DateTimeFormat("zh-CN", {
+      timeZone: "Asia/Shanghai",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    })
+      .format(d)
+      .replace(/\//g, "-");
+  } catch {
+    return String(iso);
+  }
+}
+
 /**
  * @param {string} root
  * @param {ReturnType<typeof loadState>} state
@@ -129,29 +193,30 @@ export function writeHookUsageMarkdown(root, state) {
   });
 
   const summaryLines = [
-    "| Cursor 事件 | Hook 脚本 | 调用次数 | 失败次数 | 平均耗时 (ms) | 最近退出码 | 最近调用 (UTC) |",
-    "| --- | --- | ---: | ---: | ---: | ---: | --- |",
+    "| Cursor 事件 | Hook 脚本 | 说明 | 调用次数 | 失败次数 | 平均耗时 (ms) | 最近退出码 | 最近调用 (UTC+8) |",
+    "| --- | --- | --- | ---: | ---: | ---: | ---: | --- |",
   ];
 
   for (const k of keys) {
     const a = state.aggregates[k];
     const avg = a.invocations ? Math.round(a.total_duration_ms / a.invocations) : 0;
     summaryLines.push(
-      `| ${esc(a.event)} | \`${esc(a.script)}\` | ${a.invocations} | ${a.failures} | ${avg} | ${a.last_exit_code ?? ""} | ${esc(a.last_at ?? "")} |`,
+      `| ${esc(a.event)} | \`${esc(a.script)}\` | ${esc(hookScriptDescription(a.script))} | ${a.invocations} | ${a.failures} | ${avg} | ${a.last_exit_code ?? ""} | ${esc(a.last_at ? formatAsiaShanghai(a.last_at) : "")} |`,
     );
   }
 
-  const recent = [...state.runs].reverse().slice(0, 40);
+  const recent = [...state.runs].reverse().slice(0, MAX_RUNS);
   const recentLines = [
     "",
-    "## 最近调用（最多 40 条，新在上）",
+    "## 最近调用（最多 300 条，新在上）",
     "",
-    "| 时间 (UTC) | 事件 | 脚本 | 耗时 ms | 退出码 |",
-    "| --- | --- | --- | ---: | ---: |",
+    "| 时间 (UTC+8) | 事件 | 触发 | 脚本 | 说明 | 耗时 ms | 退出码 |",
+    "| --- | --- | --- | --- | --- | ---: | ---: |",
   ];
   for (const r of recent) {
+    const trig = typeof r.trigger_summary === "string" ? r.trigger_summary : "";
     recentLines.push(
-      `| ${esc(r.at)} | ${esc(r.event)} | \`${esc(r.script)}\` | ${r.duration_ms} | ${r.exit_code} |`,
+      `| ${esc(formatAsiaShanghai(r.at))} | ${esc(r.event)} | ${esc(trig || "—")} | \`${esc(r.script)}\` | ${esc(hookScriptDescription(r.script))} | ${r.duration_ms} | ${r.exit_code} |`,
     );
   }
 
@@ -160,7 +225,7 @@ export function writeHookUsageMarkdown(root, state) {
     "",
     "> **自动生成**：由 `harness/lib/run-hook.mjs` 包装各 hook 写入；关闭追踪：`HARNESS_HOOK_USAGE_TRACK=0`；仅 JSON 不写此文：`HARNESS_HOOK_USAGE_MD=0`。路径：`HARNESS_HOOK_USAGE_MD_PATH`。",
     "",
-    `- **更新时间**：${new Date().toISOString()}`,
+    `- **更新时间（UTC+8）**：${formatAsiaShanghai(new Date().toISOString())}`,
     `- **数据文件**：\`.data/hook-usage.json\`（不计入 git）`,
     "",
     "## 汇总（按调用次数降序）",

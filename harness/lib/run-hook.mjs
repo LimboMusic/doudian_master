@@ -12,12 +12,24 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { recordHookRun, shouldTrackHookUsage } from "./hook-usage-tracker.mjs";
+import { buildHookTriggerRecord } from "./hook-trigger-summary.mjs";
+import { resolveHarnessRepoRoot } from "./workspace-root.mjs";
 
 function readStdin() {
   try {
     return readFileSync(0, "utf8");
   } catch {
     return "";
+  }
+}
+
+function resolveRepoRootFromStdin(stdinStr) {
+  try {
+    const data = JSON.parse(stdinStr || "{}");
+    const roots = Array.isArray(data.workspace_roots) ? data.workspace_roots : [];
+    return resolveHarnessRepoRoot(roots, data.cwd || process.cwd());
+  } catch {
+    return resolveHarnessRepoRoot([], process.cwd());
   }
 }
 
@@ -29,15 +41,15 @@ function main() {
     process.exit(2);
   }
 
-  const root = process.cwd();
+  const stdinStr = readStdin();
+  const root = resolveRepoRootFromStdin(stdinStr);
   const hookAbs = join(root, hookRel);
   const envImportUrl = pathToFileURL(join(root, "harness/lib/load-harness-env.mjs")).href;
-  const stdin = readStdin();
 
   const t0 = Date.now();
   const r = spawnSync(process.execPath, ["--import", envImportUrl, hookAbs], {
     cwd: root,
-    input: stdin,
+    input: stdinStr,
     encoding: "utf8",
     maxBuffer: 50 * 1024 * 1024,
     windowsHide: true,
@@ -47,12 +59,15 @@ function main() {
 
   if (shouldTrackHookUsage()) {
     const stderrTail = r.stderr ? String(r.stderr).slice(-600) : "";
+    const trig = buildHookTriggerRecord(event, stdinStr);
     recordHookRun(root, {
       event,
       scriptRel: hookRel,
       durationMs,
       exitCode,
       stderrTail: exitCode !== 0 ? stderrTail : "",
+      triggerSummary: trig.summary,
+      triggerDetail: trig.detail,
     });
   }
 

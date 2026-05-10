@@ -18,6 +18,19 @@ export type HookAgg = {
   last_exit_code: number | null;
 };
 
+/** 与 harness 写入的 `trigger_detail` 对齐：可追溯 stdin 里的关键字段 */
+export type HookTriggerDetail = {
+  origin?: string;
+  pipeline?: string;
+  hook_event_arg?: string;
+  stdin_top_keys?: string[];
+  facets?: Record<string, string>;
+  stdin_preview?: string;
+  note?: string;
+  /** stdin 非完整 JSON 时的说明（与 harness `parse_note` 对齐） */
+  parse_note?: string;
+};
+
 export type HookRunRow = {
   at: string;
   event: string;
@@ -25,6 +38,10 @@ export type HookRunRow = {
   duration_ms: number;
   exit_code: number;
   ok?: boolean;
+  /** 提示词 / Shell / 工具名与参数摘要等（run-hook 从 stdin 解析） */
+  trigger_summary?: string;
+  /** 结构化来源：Cursor stdin JSON 中的字段，便于对照「摘要 ← 原始载荷」 */
+  trigger_detail?: HookTriggerDetail;
 };
 
 export type HookUsageResponse =
