@@ -52,9 +52,17 @@ export async function openFeigeWorkspaceAndAssertLoggedIn(
 }
 
 function assertFxgLoggedIn(finalUrl: string, title: string): void {
-  const onWorkbench = /homepage|ffa\/mshop\/homepage/i.test(finalUrl);
+  let pathname = "";
+  try {
+    pathname = new URL(finalUrl).pathname;
+  } catch {
+    pathname = finalUrl;
+  }
+  /** 仅用 pathname，避免 `/login/common?target_url=.../homepage...` 查询串误匹配「工作台」 */
+  const onWorkbench = /\/ffa\/mshop\/homepage/i.test(pathname);
   const loginWall =
-    /login|passport|signin|sso|binding|扫码|账号登录/i.test(finalUrl) ||
+    /\/(?:login|passport|signin|sso|binding)(?:\/|$)/i.test(pathname) ||
+    /扫码|账号登录/i.test(finalUrl) ||
     /登录|扫码|账号密码/i.test(title);
   if (loginWall && !onWorkbench) {
     throw new Error(
@@ -64,11 +72,21 @@ function assertFxgLoggedIn(finalUrl: string, title: string): void {
 }
 
 function assertImLoggedIn(finalUrl: string, title: string): void {
+  let pathname = "";
+  let host = "";
+  try {
+    const u = new URL(finalUrl);
+    pathname = u.pathname;
+    host = u.hostname;
+  } catch {
+    pathname = finalUrl;
+  }
   const onWorkspace =
-    /im\.jinritemai\.com\/pc_seller/i.test(finalUrl) ||
-    /\/pc_seller_v2\/main\/workspace/i.test(finalUrl);
+    (/im\.jinritemai\.com$/i.test(host) && /\/pc_seller/i.test(pathname)) ||
+    /\/pc_seller_v2\/main\/workspace/i.test(pathname);
   const loginWall =
-    /login|passport|signin|sso|binding|扫码|账号登录/i.test(finalUrl) ||
+    /\/(?:login|passport|signin|sso|binding)(?:\/|$)/i.test(pathname) ||
+    /扫码|账号登录/i.test(finalUrl) ||
     /登录|扫码|账号密码/.test(title);
   if (loginWall && !onWorkspace) {
     throw new Error(

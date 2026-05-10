@@ -1,4 +1,9 @@
-export { appConfig, storageStateExists } from "./config.js";
+export { appConfig, DEFAULT_DOUDIAN_BASE_URL, storageStateExists } from "./config.js";
+export {
+  isLikelyFxgLoginWall,
+  isPasswordLoginConfigured,
+  performPasswordLogin,
+} from "./doudian-password-login.js";
 export {
   openFeigeWorkspaceAndAssertLoggedIn,
   openWorkbenchAndAssertLoggedIn,
