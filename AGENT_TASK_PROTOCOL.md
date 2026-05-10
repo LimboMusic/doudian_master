@@ -81,9 +81,12 @@
 
 
 
+
+
 - **2026-05-10T21:37:16+08:00** · `bf18e9b` · feat: web console, API server, feige & xf features
 - **2026-05-10T21:54:08+08:00** · `b9a2656` · feat(harness): optional stop-triggered code review followup
 - **2026-05-10T22:06:55+08:00** · `8b8026c` · feat: hook usage tracking wrapper and dashboard charts
+- **2026-05-10T23:58:36+08:00** · `8b4e182` · feat(web): Tailwind admin shell, shadcn UI, router pages
 
 <!-- harness:commit-log:end -->
 
@@ -94,6 +97,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -207,6 +212,52 @@ Date:   Sun May 10 22:06:55 2026 +0800
  web/src/App.tsx                    | 230 +++++++++++++++++++++++++++++++++++++
  web/src/index.css                  | 151 ++++++++++++++++++++++++
  10 files changed, 689 insertions(+), 14 deletions(-)
+
+~~~
+
+---
+
+#### `8b4e182` · 2026-05-10 23:58:36 +0800 · feat(web): Tailwind admin shell, shadcn UI, router pages
+
+_medium + stat_
+
+~~~text
+commit 8b4e1824e850317a7fac5c0968eee86d9378b8b4
+Author: Cursor Hook <hook@local>
+Date:   Sun May 10 23:58:36 2026 +0800
+
+    feat(web): Tailwind admin shell, shadcn UI, router pages
+    
+    - Add web/README.md architecture; Tailwind v4 + @ alias + ui primitives\n- AdminShell sidebar + Hooks / Session / Features routes\n- Extract api client, HookUsageCharts; Express SPA fallback for ui:start\n- Deps: react-router-dom, radix, tailwind, lucide, cva/clsx/tw-merge
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ README.md                                    |    8 +-
+ package-lock.json                            | 1137 +++++++++++++++++++++++++-
+ package.json                                 |   16 +-
+ src/server/main.ts                           |   10 +-
+ web/README.md                                |   81 ++
+ web/components.json                          |   21 +
+ web/src/App.tsx                              |  436 +---------
+ web/src/api/client.ts                        |   65 ++
+ web/src/api/types.ts                         |   32 +
+ web/src/components/hooks/HookUsageCharts.tsx |  228 ++++++
+ web/src/components/ui/badge.tsx              |   31 +
+ web/src/components/ui/button.tsx             |   47 ++
+ web/src/components/ui/card.tsx               |   43 +
+ web/src/components/ui/scroll-area.tsx        |   38 +
+ web/src/components/ui/separator.tsx          |   24 +
+ web/src/components/ui/table.tsx              |   56 ++
+ web/src/components/ui/tabs.tsx               |   53 ++
+ web/src/index.css                            |  325 ++------
+ web/src/layouts/AdminShell.tsx               |   64 ++
+ web/src/lib/utils.ts                         |    6 +
+ web/src/pages/FeaturesPage.tsx               |  167 ++++
+ web/src/pages/HooksPage.tsx                  |   24 +
+ web/src/pages/SessionPage.tsx                |  104 +++
+ web/tsconfig.json                            |    6 +-
+ web/vite.config.ts                           |   29 +-
+ 25 files changed, 2358 insertions(+), 693 deletions(-)
 
 ~~~
 
