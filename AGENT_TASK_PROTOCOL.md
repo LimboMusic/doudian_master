@@ -36,8 +36,7 @@
 
 每条对应一次 **git commit**（按时间顺序追加）。禁用：`HARNESS_SKIP_COMMIT_PROTOCOL_LOG=1` 或内部同步提交。
 
-
-
+- **2026-05-11T02:40:00+08:00** · `755a155` · docs: add coding standards and automatic reminder hook
 - **2026-05-08T22:21:45+08:00** · `6ea8d01` · refactor(harness): task protocol as Markdown + commit log on post-commit
 - **2026-05-08T22:30:05+08:00** · `aa6c1f9` · feat(harness): sync protocol intent from assistant reply and user phrases
 - **2026-05-10T13:53:41+08:00** · `01d63fb` · feat: smoke and session-verify features, MCP login workflow rule
@@ -497,6 +496,25 @@ Date:   Mon May 11 02:40:38 2026 +0800
 
 ~~~
 
+*人类可读总结：*
+
+**新增代码规范体系** - 共 42 个文件，3894 行内容
+
+1. **根目录合订版** (`CODING_STANDARDS.md`) - 完整的代码规范文档，包含所有模块的规范
+
+2. **细分规范目录** (`docs/`)：
+   - `general/` - 通用规范（命名、导入、注释、提交等）
+   - `script/` - Playwright 脚本规范（FeatureModule、选择器、日志等）
+   - `backend/` - Express API 规范（响应格式、路由、SSE 等）
+   - `frontend/` - React + Tailwind 规范（组件、样式、状态管理等）
+   - `test/` - Playwright 测试规范（结构、断言、标签等）
+
+3. **自动提醒机制**：
+   - 新增 `after-file-standards.mjs` hook
+   - AI 修改代码时自动提醒遵循对应模块规范
+   - 显示关键规范文件位置
+
+入口文档：`docs/CODING_GUIDE.md`
 
 <!-- harness:commit-detail:end -->
 
