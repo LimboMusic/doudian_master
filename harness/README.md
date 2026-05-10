@@ -49,14 +49,14 @@
 | **`hooks/prompt-session-end.mjs`** | **`beforeSubmitPrompt`**：收尾词 → …；**「更新协议」类口令** → 刷新 **`AGENT_TASK_PROTOCOL.md`** 意图锚点；**`generation_id` 防抖**。 |
 | **`hooks/session-start-context.mjs`** | **`sessionStart`**：注入 **HANDOFF + 任务协议 Markdown + runtime 摘录**。 |
 | **`hooks/after-agent-response.mjs`** | 缓存助手回复；可选解析 **`<agent_protocol_intent>`** → 刷新协议 **意图锚点**。 |
-| **`hooks/agent-stop.mjs`** | **`stop`**：合并 **`HANDOFF.last_agent_turn`**；可选提交 handoff。 |
+| **`hooks/agent-stop.mjs`** | **`stop`**：合并 **`HANDOFF.last_agent_turn`**；可选提交 handoff；可选 **`followup_message`**（认知切换或代码评审）。 |
 | **`hooks/post-tool-runtime.mjs`** | **`postToolUse`**：追加工具成功轨迹。 |
 | **`hooks/post-tool-failure-runtime.mjs`** | **`postToolUseFailure`**：失败计数 + 事件。 |
 | **`hooks/before-shell-safety.mjs`** / **`pre-tool-safety.mjs`** | Shell 安全审计。 |
 | **`hooks/after-file-verify.mjs`** | 可选编辑后验证（`HARNESS_AFTER_EDIT_VERIFY`）。 |
 | **`skills/`** | `start.md`、`commit.md`、`handoff.md`。 |
 | **`cli/end-session.mjs`** | `npm run harness:end` / `--full`。 |
-| **`lib/`** | `session-end-core.mjs`、`todolist-auto-add.mjs`、`protocol-sync.mjs`、`protocol-intent-from-response.mjs`、`protocol-intent-user-prompt.mjs`、`agent-protocol-md.mjs`、`runtime-state.mjs`、`verify-evidence.mjs`、`cognitive-modes.mjs`、`workspace-root.mjs`、`debounce.mjs`、`shell-safety.mjs`、`git-utils.mjs`。 |
+| **`lib/`** | `session-end-core.mjs`、`stop-code-review-followup.mjs`、`todolist-auto-add.mjs`、`protocol-sync.mjs`、`protocol-intent-from-response.mjs`、`protocol-intent-user-prompt.mjs`、`agent-protocol-md.mjs`、`runtime-state.mjs`、`verify-evidence.mjs`、`cognitive-modes.mjs`、`workspace-root.mjs`、`debounce.mjs`、`shell-safety.mjs`、`git-utils.mjs`。 |
 | **`git/run-post-commit.mjs`** | 每次提交向 **`AGENT_TASK_PROTOCOL.md`** 追加单行提交记录 + **提交改动明细（commit session，`git show`）**；**`HANDOFF.json`** / 协议若仍有未提交改动则 **`chore: sync handoff files`**。 |
 | **`git/append-commit-protocol-log.mjs`** | 由 post-commit 调用：写入当前 HEAD 的一行摘要 + **明细区 `git show`（默认 `--stat`，可选 patch）**。 |
 ## 根目录产物
@@ -94,6 +94,16 @@ npm run setup:hooks
 ### 认知层切换（可选）
 
 **`HARNESS_AUTO_MODE_SWITCH`**（**`harness/lib/cognitive-modes.mjs`**）。
+
+### stop 后自动代码评审（可选）
+
+启用 **`HARNESS_STOP_CODE_REVIEW=1`**（**`harness/harness.env`** 或环境变量）后，在 **`stop`** 事件完成 handoff 且工作区在指定路径上仍有 **`git diff HEAD`** 时，**`agent-stop.mjs`** 会向 Cursor 输出 **`followup_message`**，等价于自动追加一条用户消息，让**同一对话**再跑一轮去做评审并把结果写入 **`docs/agent-reviews/`**。
+
+- **不是**再拉起第二个独立 Agent 进程；若要「另一个 Agent / 另一模型」或 CI 无人值守，请用 **Cursor SDK**（`@cursor/sdk`）脚本串两次 `Agent.prompt`。
+- **与认知层互斥**：若本轮触发了挫败 **`followup_message`**，则不再发评审 followup。
+- **去重**：对 **`HARNESS_STOP_CODE_REVIEW_PATHSPEC`**（默认含 `src`、`package.json`、`tsconfig.json`、`web` 等）内 diff 做哈希，同一 diff 不重复提示；状态在 **`.data/harness-stop-review-state.json`**（gitignore）。
+- **`HARNESS_STOP_CODE_REVIEW_ON_STATUS`**：默认仅 **`completed`**；可改成逗号列表（如包含 **`error`**）。
+- 若评审轮常被截断：调高 **`.cursor/hooks.json`** → **`stop`** → **`loop_limit`**。
 
 ## 调试
 

@@ -2,7 +2,7 @@
 /**
  * stop：Agent 一轮结束（用户未发收尾词）时追加轻量 SESSION_LOG + HANDOFF.last_agent_turn
  * stdin: { status, loop_count, workspace_roots?, cwd? }
- * stdout: {}（勿用 followup_message 做交接循环）
+ * stdout: {} 或 { followup_message }（认知层切换 / 可选代码评审，见 harness/README.md）
  */
 import { readFileSync } from "node:fs";
 import { resolveHarnessRepoRoot } from "../lib/workspace-root.mjs";
@@ -12,6 +12,7 @@ import {
   runAgentStopHandoff,
 } from "../lib/session-end-core.mjs";
 import { buildAutoModeSwitchFollowup } from "../lib/cognitive-modes.mjs";
+import { buildCodeReviewFollowupMessage } from "../lib/stop-code-review-followup.mjs";
 
 function readStdin() {
   try {
@@ -56,6 +57,12 @@ function main() {
 
   runAgentStopHandoff(root, { status, loopCount });
   recordAgentStop(root, fp);
+
+  const reviewFollowup = buildCodeReviewFollowupMessage(root, { status });
+  if (reviewFollowup) {
+    console.log(JSON.stringify({ followup_message: reviewFollowup }));
+    return;
+  }
 
   console.log(JSON.stringify({}));
 }

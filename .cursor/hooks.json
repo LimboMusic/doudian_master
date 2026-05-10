@@ -23,7 +23,7 @@
       {
         "command": "node --import ./harness/lib/load-harness-env.mjs harness/hooks/agent-stop.mjs",
         "timeout": 120,
-        "loop_limit": 2
+        "loop_limit": 5
       }
     ],
     "beforeShellExecution": [
