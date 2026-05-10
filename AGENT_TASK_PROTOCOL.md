@@ -40,9 +40,12 @@
 
 
 
+
+
 - **2026-05-08T22:21:45+08:00** · `6ea8d01` · refactor(harness): task protocol as Markdown + commit log on post-commit
 - **2026-05-08T22:30:05+08:00** · `aa6c1f9` · feat(harness): sync protocol intent from assistant reply and user phrases
 - **2026-05-10T13:53:41+08:00** · `01d63fb` · feat: smoke and session-verify features, MCP login workflow rule
+- **2026-05-10T15:07:27+08:00** · `da16676` · feat(harness): commit-detail sessions in AGENT_TASK_PROTOCOL
 
 <!-- harness:commit-log:end -->
 
@@ -53,6 +56,38 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：提交说明 + **`git show --stat`**）。需要 **完整 unified diff** 时：提交前设置 **`HARNESS_COMMIT_PROTOCOL_PATCH=1`**。仅关掉本节（保留上方单行提交记录）：**`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`**。
 
 <!-- harness:commit-detail:start -->
+
+#### `da16676` · 2026-05-10 15:07:27 +0800 · feat(harness): commit-detail sessions in AGENT_TASK_PROTOCOL
+
+_medium + stat_
+
+~~~text
+commit da1667606852526c58240ce67add624f9a7f803b
+Author: Cursor Hook <hook@local>
+Date:   Sun May 10 15:07:27 2026 +0800
+
+    feat(harness): commit-detail sessions in AGENT_TASK_PROTOCOL
+    
+    - Append git show blocks (medium + stat; optional patch via HARNESS_COMMIT_PROTOCOL_PATCH) after each commit.
+    
+    - Add harness:commit-detail anchors, migration, and size cap; skip on sync/handoff commits.
+    
+    - Document env vars and update README, harness.env comments, commit/handoff skills.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ AGENT_TASK_PROTOCOL.md                     | 10 ++++++
+ harness/README.md                          | 12 +++----
+ harness/git/append-commit-protocol-log.mjs | 40 ++++++++++++++++++++++-
+ harness/git/run-post-commit.mjs            |  6 ++++
+ harness/harness.env                        |  2 ++
+ harness/lib/agent-protocol-md.mjs          | 52 ++++++++++++++++++++++++++++++
+ harness/skills/commit.md                   |  2 +-
+ harness/skills/handoff.md                  |  2 +-
+ 8 files changed, 117 insertions(+), 9 deletions(-)
+
+~~~
+
 
 <!-- harness:commit-detail:end -->
 
