@@ -77,7 +77,10 @@
 
 <!-- harness:commit-log:start -->
 
+
+
 - **2026-05-10T21:37:16+08:00** · `bf18e9b` · feat: web console, API server, feige & xf features
+- **2026-05-10T21:54:08+08:00** · `b9a2656` · feat(harness): optional stop-triggered code review followup
 
 <!-- harness:commit-log:end -->
 
@@ -88,6 +91,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 #### `bf18e9b` · 2026-05-10 21:37:16 +0800 · feat: web console, API server, feige & xf features
 
@@ -137,6 +142,35 @@ Date:   Sun May 10 21:37:16 2026 +0800
  web/tsconfig.json                            |   16 +
  web/vite.config.ts                           |   25 +
  32 files changed, 4954 insertions(+), 251 deletions(-)
+
+~~~
+
+---
+
+#### `b9a2656` · 2026-05-10 21:54:08 +0800 · feat(harness): optional stop-triggered code review followup
+
+_medium + stat_
+
+~~~text
+commit b9a265697d2a2aa975572bb8072a1a5dab5a25e0
+Author: Cursor Hook <hook@local>
+Date:   Sun May 10 21:54:08 2026 +0800
+
+    feat(harness): optional stop-triggered code review followup
+    
+    - Add HARNESS_STOP_CODE_REVIEW pathspec diff hash dedupe (stop-code-review-followup.mjs)\n- Wire agent-stop.mjs followup_message after handoff; bump stop loop_limit\n- Document env knobs and docs/agent-reviews output dir\n- Include docs AI session handbooks and agent-reviews placeholder
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ .cursor/hooks.json                        |   2 +-
+ docs/AI-handbook-doudian-login-session.md | 179 ++++++++++++++++++++++++++++++
+ docs/AI-handbook-xianyu-login-session.md  | 156 ++++++++++++++++++++++++++
+ docs/agent-reviews/.gitkeep               |   0
+ harness/README.md                         |  14 ++-
+ harness/harness.env                       |   6 +
+ harness/hooks/agent-stop.mjs              |   9 +-
+ harness/lib/stop-code-review-followup.mjs | 100 +++++++++++++++++
+ 8 files changed, 462 insertions(+), 4 deletions(-)
 
 ~~~
 
