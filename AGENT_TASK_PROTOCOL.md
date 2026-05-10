@@ -83,10 +83,13 @@
 
 
 
+
+
 - **2026-05-10T21:37:16+08:00** · `bf18e9b` · feat: web console, API server, feige & xf features
 - **2026-05-10T21:54:08+08:00** · `b9a2656` · feat(harness): optional stop-triggered code review followup
 - **2026-05-10T22:06:55+08:00** · `8b8026c` · feat: hook usage tracking wrapper and dashboard charts
 - **2026-05-10T23:58:36+08:00** · `8b4e182` · feat(web): Tailwind admin shell, shadcn UI, router pages
+- **2026-05-11T01:20:17+08:00** · `859a2ef` · feat(harness,web): hook trigger summaries and provenance UI
 
 <!-- harness:commit-log:end -->
 
@@ -97,6 +100,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -258,6 +263,36 @@ Date:   Sun May 10 23:58:36 2026 +0800
  web/tsconfig.json                            |    6 +-
  web/vite.config.ts                           |   29 +-
  25 files changed, 2358 insertions(+), 693 deletions(-)
+
+~~~
+
+---
+
+#### `859a2ef` · 2026-05-11 01:20:17 +0800 · feat(harness,web): hook trigger summaries and provenance UI
+
+_medium + stat_
+
+~~~text
+commit 859a2ef7456fee3958af94cf816677444b0f1549
+Author: Cursor Hook <hook@local>
+Date:   Mon May 11 01:20:17 2026 +0800
+
+    feat(harness,web): hook trigger summaries and provenance UI
+    
+    - Add hook-trigger-summary.mjs: human summaries, structured trigger_detail, regex fallback when Cursor stdin JSON is truncated or invalid\n- run-hook: resolve repo root from stdin workspace_roots; record triggerSummary + triggerDetail\n- hook-usage-tracker: persist trigger_detail with size cap\n- Web: HookUsageCharts provenance details, Asia/Shanghai formatting, script descriptions JSON\n- Vite server.fs.allow repo root for dev imports
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ harness/lib/hook-script-descriptions.json    |  13 +
+ harness/lib/hook-trigger-summary.mjs         | 432 +++++++++++++++++++++++++++
+ harness/lib/hook-usage-tracker.mjs           |  85 +++++-
+ harness/lib/run-hook.mjs                     |  21 +-
+ web/src/api/types.ts                         |  17 ++
+ web/src/components/hooks/HookUsageCharts.tsx | 210 ++++++++++---
+ web/src/lib/format-time.ts                   |  17 ++
+ web/src/lib/hook-script-description.ts       |   9 +
+ web/vite.config.ts                           |   4 +
+ 9 files changed, 757 insertions(+), 51 deletions(-)
 
 ~~~
 
