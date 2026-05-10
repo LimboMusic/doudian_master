@@ -79,8 +79,11 @@
 
 
 
+
+
 - **2026-05-10T21:37:16+08:00** · `bf18e9b` · feat: web console, API server, feige & xf features
 - **2026-05-10T21:54:08+08:00** · `b9a2656` · feat(harness): optional stop-triggered code review followup
+- **2026-05-10T22:06:55+08:00** · `8b8026c` · feat: hook usage tracking wrapper and dashboard charts
 
 <!-- harness:commit-log:end -->
 
@@ -91,6 +94,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -171,6 +176,37 @@ Date:   Sun May 10 21:54:08 2026 +0800
  harness/hooks/agent-stop.mjs              |   9 +-
  harness/lib/stop-code-review-followup.mjs | 100 +++++++++++++++++
  8 files changed, 462 insertions(+), 4 deletions(-)
+
+~~~
+
+---
+
+#### `8b8026c` · 2026-05-10 22:06:55 +0800 · feat: hook usage tracking wrapper and dashboard charts
+
+_medium + stat_
+
+~~~text
+commit 8b8026ce1bd0226954aa680c82207317eb9dab5e
+Author: Cursor Hook <hook@local>
+Date:   Sun May 10 22:06:55 2026 +0800
+
+    feat: hook usage tracking wrapper and dashboard charts
+    
+    - Wrap hooks via run-hook.mjs; persist .data/hook-usage.json + optional MD report\n- Add GET /api/hook-usage; Web UI donut/bar charts and recent runs table\n- gitignore auto-generated docs/hook-usage-report.md
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ .cursor/hooks.json                 |  24 ++--
+ .gitignore                         |   1 +
+ README.md                          |   1 +
+ harness/README.md                  |  12 +-
+ harness/harness.env                |   6 +
+ harness/lib/hook-usage-tracker.mjs | 174 ++++++++++++++++++++++++++++
+ harness/lib/run-hook.mjs           |  64 +++++++++++
+ src/server/main.ts                 |  40 +++++++
+ web/src/App.tsx                    | 230 +++++++++++++++++++++++++++++++++++++
+ web/src/index.css                  | 151 ++++++++++++++++++++++++
+ 10 files changed, 689 insertions(+), 14 deletions(-)
 
 ~~~
 
