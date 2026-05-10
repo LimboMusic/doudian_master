@@ -3,6 +3,19 @@ import path from "node:path";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { appConfig, storageStateExists } from "./config.js";
 import { log } from "./logger.js";
+import { getStorageStateMeta } from "./storage-state-meta.js";
+
+/** 校验文件内容为合法 JSON；损坏时勿传给 Playwright（否则会抛 SyntaxError）。 */
+function usableStorageStatePath(): string | undefined {
+  const meta = getStorageStateMeta();
+  if (!meta.exists) return undefined;
+  if (meta.validJson) return meta.path;
+  log.warn(
+    "登录态文件 JSON 无效，已跳过注入（请重新执行 npm run dev -- --save-session 或恢复备份）:",
+    (meta.parseError || "").slice(0, 200),
+  );
+  return undefined;
+}
 
 export type LaunchResult = {
   browser: Browser;
@@ -15,9 +28,11 @@ export type LaunchResult = {
  * 启动 Chromium。若存在 STORAGE_STATE 则注入登录态。
  */
 export async function launchContext(): Promise<LaunchResult> {
-  const hasState = storageStateExists();
-  if (hasState) {
-    log.info("使用登录态文件:", appConfig.storageStatePath);
+  const statePath = usableStorageStatePath();
+  if (statePath) {
+    log.info("使用登录态文件:", statePath);
+  } else if (storageStateExists()) {
+    /* 文件存在但不可用：usableStorageStatePath 已打 warn */
   } else {
     log.warn("未找到登录态文件，登录后可执行 save-session 保存 Cookie");
   }
@@ -28,7 +43,7 @@ export async function launchContext(): Promise<LaunchResult> {
   });
 
   const context = await browser.newContext({
-    ...(hasState ? { storageState: appConfig.storageStatePath } : {}),
+    ...(statePath ? { storageState: statePath } : {}),
   });
 
   const page = await context.newPage();

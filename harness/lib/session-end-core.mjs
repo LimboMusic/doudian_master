@@ -4,8 +4,15 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { git, isGitRepo, hasChanges, formatLocalTime } from "./git-utils.mjs";
-import { shouldThrottleUserSessionEnd, recordUserSessionEnd } from "./debounce.mjs";
-import { getVerifyBlockReason, readVerifyEvidence } from "./verify-evidence.mjs";
+import {
+  shouldThrottleUserSessionEnd,
+  recordUserSessionEnd,
+} from "./debounce.mjs";
+import { ensureMissingTodolistRows } from "./todolist-auto-add.mjs";
+import {
+  getVerifyBlockReason,
+  readVerifyEvidence,
+} from "./verify-evidence.mjs";
 import { syncTaskProtocolMarkdown } from "./protocol-sync.mjs";
 
 export { formatLocalTime };
@@ -59,7 +66,7 @@ export function extractTaskIds(text) {
   return ids;
 }
 
-export function applyTodolistProgress(root, ids, timeStr) {
+export function applyTodolistProgress(root, ids, timeStr, opts = {}) {
   const path = join(root, "AGENT_TODOLIST.md");
   const result = { updated: [], skipped: [] };
   if (!ids.length) return result;
@@ -99,18 +106,20 @@ export function applyTodolistProgress(root, ids, timeStr) {
   }
 
   content = out.join("\n");
+  const footerPrefix = String(opts?.footerPrefix || "").trim();
   const hookNote = result.updated.length
     ? `Hook 勾选 TODOLIST：${result.updated.join("、")}`
     : ids.length
       ? `Hook：未勾选（序号无匹配行或已为 [x]）：${ids.join("、")}`
       : "";
-  if (hookNote) {
+  const combined = [footerPrefix, hookNote].filter(Boolean).join("；");
+  if (combined) {
     content = content.replace(
       /\*最后整体更新：[^*]*\*/,
-      `*最后整体更新：${timeStr}（${hookNote}）*`,
+      `*最后整体更新：${timeStr}（${combined}）*`,
     );
     if (!content.includes("*最后整体更新：")) {
-      content = `${content.trimEnd()}\n\n*最后整体更新：${timeStr}（${hookNote}）*\n`;
+      content = `${content.trimEnd()}\n\n*最后整体更新：${timeStr}（${combined}）*\n`;
     }
   }
 
@@ -142,7 +151,10 @@ export function shouldTriggerCommit(text) {
 
 function readSessionAnchor(root) {
   try {
-    return readFileSync(join(root, ".data", "session-log-anchor"), "utf8").trim();
+    return readFileSync(
+      join(root, ".data", "session-log-anchor"),
+      "utf8",
+    ).trim();
   } catch {
     return "";
   }
@@ -151,7 +163,11 @@ function readSessionAnchor(root) {
 function writeSessionAnchor(root, fullHead) {
   if (!fullHead) return;
   mkdirSync(join(root, ".data"), { recursive: true });
-  writeFileSync(join(root, ".data", "session-log-anchor"), `${fullHead}\n`, "utf8");
+  writeFileSync(
+    join(root, ".data", "session-log-anchor"),
+    `${fullHead}\n`,
+    "utf8",
+  );
 }
 
 function buildGitSummaryMarkdown(root, anchorBefore) {
@@ -168,7 +184,14 @@ function buildGitSummaryMarkdown(root, anchorBefore) {
   if (anchorBefore && anchorBefore !== head) {
     const rlog = git(
       root,
-      ["log", `${anchorBefore}..HEAD`, "--oneline", "--no-decorate", "-n", "100"],
+      [
+        "log",
+        `${anchorBefore}..HEAD`,
+        "--oneline",
+        "--no-decorate",
+        "-n",
+        "100",
+      ],
       true,
     );
     parts.push(
@@ -181,19 +204,44 @@ function buildGitSummaryMarkdown(root, anchorBefore) {
     );
     const stat = git(root, ["diff", `${anchorBefore}..HEAD`, "--stat"], true);
     if (stat) {
-      parts.push("", "#### 上述提交的累计 `diff --stat`", "", "```text", stat, "```");
+      parts.push(
+        "",
+        "#### 上述提交的累计 `diff --stat`",
+        "",
+        "```text",
+        stat,
+        "```",
+      );
     }
   } else {
-    const recent = git(root, ["log", "-15", "--oneline", "--no-decorate"], true);
+    const recent = git(
+      root,
+      ["log", "-15", "--oneline", "--no-decorate"],
+      true,
+    );
     const hint = anchorBefore
       ? "*锚点与 HEAD 一致（自上次记录以来尚未产生新提交）*"
       : "*无本地锚点（首次在本机收尾，或已删除 .data/session-log-anchor）*";
-    parts.push("", `${hint} **最近 15 条提交：**`, "", "```text", recent || "(空)", "```");
+    parts.push(
+      "",
+      `${hint} **最近 15 条提交：**`,
+      "",
+      "```text",
+      recent || "(空)",
+      "```",
+    );
   }
 
   const unstaged = git(root, ["diff", "--stat"], true);
   if (unstaged) {
-    parts.push("", "#### 收尾后仍有「未暂存」变更", "", "```text", unstaged, "```");
+    parts.push(
+      "",
+      "#### 收尾后仍有「未暂存」变更",
+      "",
+      "```text",
+      unstaged,
+      "```",
+    );
   }
   const staged = git(root, ["diff", "--cached", "--stat"], true);
   if (staged) {
@@ -257,7 +305,10 @@ export function writeHandoffJson(
     handoff_tier: handoffTier === "full" ? "full" : "fast",
     updated_at: iso,
     updated_at_local: timeStr,
-    session_end_prompt: String(prompt).replace(/\s+/g, " ").trim().slice(0, 2000),
+    session_end_prompt: String(prompt)
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 2000),
     conversation_id: conversationId || null,
     hook_note: String(note).replace(/\r?\n/g, " ").trim().slice(0, 4000),
     git: {
@@ -286,7 +337,9 @@ export function writeHandoffJson(
   if (ver?.ok === true) {
     payload.last_verification = {
       verified_at: ver.verified_at,
-      tree_signature_short: ver.tree_signature ? String(ver.tree_signature).slice(0, 12) : null,
+      tree_signature_short: ver.tree_signature
+        ? String(ver.tree_signature).slice(0, 12)
+        : null,
       command: ver.command || null,
     };
   }
@@ -322,7 +375,11 @@ export function writeLastAgentResponseCache(root, text) {
     text: body,
     saved_at: new Date().toISOString(),
   };
-  writeFileSync(join(dir, LAST_RESPONSE_FILE), `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+  writeFileSync(
+    join(dir, LAST_RESPONSE_FILE),
+    `${JSON.stringify(payload, null, 2)}\n`,
+    "utf8",
+  );
 }
 
 export function readLastAgentResponseCache(root) {
@@ -343,7 +400,8 @@ function commitHandoffArtifacts(root, message) {
     for (const f of ["HANDOFF.json", "AGENT_TASK_PROTOCOL.md"]) {
       const p = join(root, f);
       if (!existsSync(p)) continue;
-      if (git(root, ["status", "--porcelain", "--", f], true).trim()) toAdd.push(f);
+      if (git(root, ["status", "--porcelain", "--", f], true).trim())
+        toAdd.push(f);
     }
     if (toAdd.length) {
       git(root, ["add", ...toAdd]);
@@ -384,12 +442,43 @@ export function runUserTriggeredSessionEnd({
   let todolistResult = { updated: [], skipped: [] };
   let todolistSummary = "";
   if (taskIds.length) {
-    todolistResult = applyTodolistProgress(root, taskIds, timeStr);
+    const ensureResult = ensureMissingTodolistRows(root, prompt, taskIds, timeStr);
+    const footerPrefix =
+      ensureResult.added.length > 0
+        ? `自动新增 TODOLIST：${ensureResult.added.join("、")}`
+        : "";
+    todolistResult = applyTodolistProgress(root, taskIds, timeStr, {
+      footerPrefix,
+    });
+    if (ensureResult.added.length) {
+      todolistSummary = [
+        `已新增 ${ensureResult.added.join("、")}`,
+        todolistSummary,
+      ]
+        .filter(Boolean)
+        .join(" ");
+    }
+    if (ensureResult.skipped.length) {
+      todolistSummary = [
+        todolistSummary,
+        `新增跳过：${ensureResult.skipped.join("；")}`,
+      ]
+        .filter(Boolean)
+        .join(" ");
+    }
     if (todolistResult.updated.length) {
-      todolistSummary = `已勾选 ${todolistResult.updated.join("、")}（${timeStr}）`;
+      todolistSummary = [
+        todolistSummary,
+        `已勾选 ${todolistResult.updated.join("、")}（${timeStr}）`,
+      ]
+        .filter(Boolean)
+        .join(" ");
     }
     if (todolistResult.skipped.length) {
-      todolistSummary = [todolistSummary, `未改：${todolistResult.skipped.join("；")}`]
+      todolistSummary = [
+        todolistSummary,
+        `未改：${todolistResult.skipped.join("；")}`,
+      ]
         .filter(Boolean)
         .join(" ");
     }
@@ -434,11 +523,17 @@ export function runUserTriggeredSessionEnd({
   }
 
   const gitOk = isGitRepo(root);
-  const headShort = gitOk ? git(root, ["rev-parse", "--short", "HEAD"], true) : "";
+  const headShort = gitOk
+    ? git(root, ["rev-parse", "--short", "HEAD"], true)
+    : "";
   const headFull = gitOk ? git(root, ["rev-parse", "HEAD"], true) : "";
-  const summaryMd = gitOk ? buildGitSummaryMarkdown(root, anchorBefore) : "_当前目录不是 git 仓库。_";
+  const summaryMd = gitOk
+    ? buildGitSummaryMarkdown(root, anchorBefore)
+    : "_当前目录不是 git 仓库。_";
   const filesFromGit = collectTouchedFiles(root, anchorBefore, headFull);
-  const filesTouched = [...new Set([...filesFromGit, "HANDOFF.json", "AGENT_TASK_PROTOCOL.md"])].sort();
+  const filesTouched = [
+    ...new Set([...filesFromGit, "HANDOFF.json", "AGENT_TASK_PROTOCOL.md"]),
+  ].sort();
 
   writeHandoffJson(root, {
     timeStr,
@@ -490,7 +585,9 @@ function quickFingerprint(parts) {
 export function getAgentStopFingerprint(root, status, loopCount) {
   const { text } = readLastAgentResponseCache(root);
   const gitOk = isGitRepo(root);
-  const headShort = gitOk ? git(root, ["rev-parse", "--short", "HEAD"], true) : "";
+  const headShort = gitOk
+    ? git(root, ["rev-parse", "--short", "HEAD"], true)
+    : "";
   const diffStat = gitOk ? git(root, ["diff", "--stat"], true) : "";
   return quickFingerprint([
     String(status),
@@ -508,7 +605,9 @@ export function runAgentStopHandoff(root, { status, loopCount }) {
   const timeStr = formatLocalTime();
   const { text, saved_at: responseSavedAt } = readLastAgentResponseCache(root);
   const gitOk = isGitRepo(root);
-  const headShort = gitOk ? git(root, ["rev-parse", "--short", "HEAD"], true) : "";
+  const headShort = gitOk
+    ? git(root, ["rev-parse", "--short", "HEAD"], true)
+    : "";
   const diffStat = gitOk ? git(root, ["diff", "--stat"], true) : "";
 
   mergeHandoffLastAgentTurn(root, {

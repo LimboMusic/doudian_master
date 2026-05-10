@@ -2,7 +2,7 @@
 
 约定：子任务完成后，将 `[ ]` 改为 `[x]`，并在行末补上完成时间（本地时间，格式 `YYYY-MM-DD HH:mm`）。
 
-**与 Cursor Hook 联动**：在 Agent 里发送收尾词（如 `完成`、`commit`、`好了` 等，见 `harness/hooks/prompt-session-end.mjs` 的 `SESSION_END_PHRASES`）时，若同一条消息里带有 **与上表一致的序号**（如 `1.1`、`2.3`），Hook 会自动把对应行改为 `[x]` 并写入**当前完成时间**。示例：`完成 1.1`、`commit 2.2 3.3`。Harness 总览见 [`harness/README.md`](./harness/README.md)。
+**与 Cursor Hook 联动**：在 Agent 里发送收尾词（如 `完成`、`commit`、`好了` 等，见 `harness/hooks/prompt-session-end.mjs` 的 `SESSION_END_PHRASES`）时，若同一条消息里带有 **任务序号**（如 `1.1`、`2.3`），Hook 会先把 **表中尚不存在的序号** 自动插入对应章节表格（如 `1.5` 插入「一、」下；**五章及以上**尚无标题时会插入 `## 五、扩展任务` 等），再尝试把对应行改为 `[x]` 并写入**当前完成时间**。标题写在序号后同一消息内即可，例如：`完成 1.5 晓风导出 SKU`。禁用自动插入：`HARNESS_SKIP_TODOLIST_AUTO_ADD=1`。Harness 总览见 [`harness/README.md`](./harness/README.md)。
 
 ---
 

@@ -1,0 +1,237 @@
+/**
+ * 本地控制台 API：默认仅监听 127.0.0.1（可用 UI_HOST / UI_PORT 覆盖）。
+ */
+import express from "express";
+import fs from "node:fs";
+import path from "node:path";
+import { spawn, type ChildProcess } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import type { Response } from "express";
+import { listFeatures, getFeature } from "../features/index.js";
+import { getStorageStateMeta } from "../utils/storage-state-meta.js";
+
+const UI_HOST = process.env.UI_HOST ?? "127.0.0.1";
+const UI_PORT = Number(process.env.UI_PORT ?? "3847");
+const repoRoot = process.cwd();
+
+function tsxCliPath(): string {
+  return path.join(repoRoot, "node_modules", "tsx", "dist", "cli.mjs");
+}
+
+function cliTsPath(): string {
+  return path.join(repoRoot, "src", "cli.ts");
+}
+
+type JobKind = "run" | "save";
+
+type JobRecord = {
+  kind: JobKind;
+  proc: ChildProcess;
+  chunks: string[];
+  sse: Set<Response>;
+  ended: boolean;
+  exitCode: number | null;
+};
+
+const jobs = new Map<string, JobRecord>();
+
+function broadcast(job: JobRecord, payload: Record<string, unknown>): void {
+  const line = `data: ${JSON.stringify(payload)}\n\n`;
+  for (const res of job.sse) {
+    try {
+      res.write(line);
+    } catch {
+      job.sse.delete(res);
+    }
+  }
+}
+
+function appendLog(job: JobRecord, text: string): void {
+  job.chunks.push(text);
+  broadcast(job, { type: "log", text });
+}
+
+function spawnCli(
+  args: string[],
+  opts: { env?: NodeJS.ProcessEnv; stdio: ["ignore" | "pipe", "pipe", "pipe"] },
+): ChildProcess {
+  const tsx = tsxCliPath();
+  if (!fs.existsSync(tsx)) {
+    throw new Error("未找到 tsx，请先 npm install");
+  }
+  return spawn(process.execPath, [tsx, cliTsPath(), "--", ...args], {
+    cwd: repoRoot,
+    env: { ...process.env, ...opts.env },
+    stdio: opts.stdio,
+  });
+}
+
+function attachIo(jobId: string, job: JobRecord): void {
+  const { proc } = job;
+  proc.stdout?.setEncoding("utf8");
+  proc.stderr?.setEncoding("utf8");
+  proc.stdout?.on("data", (d: string) => appendLog(job, d));
+  proc.stderr?.on("data", (d: string) => appendLog(job, d));
+  proc.on("close", (code) => {
+    job.ended = true;
+    job.exitCode = code ?? null;
+    broadcast(job, { type: "end", exitCode: job.exitCode });
+    for (const res of job.sse) {
+      try {
+        res.end();
+      } catch {
+        /* ignore */
+      }
+    }
+    job.sse.clear();
+    setTimeout(() => jobs.delete(jobId), 120_000);
+  });
+}
+
+function killAllJobs(): void {
+  for (const [, job] of jobs) {
+    try {
+      job.proc.kill("SIGTERM");
+    } catch {
+      /* ignore */
+    }
+  }
+  jobs.clear();
+}
+
+async function main(): Promise<void> {
+  const app = express();
+  app.use(express.json());
+
+  app.get("/api/features", (_req, res) => {
+    const rows = listFeatures().map((f) => ({ id: f.id, displayName: f.displayName }));
+    res.json(rows);
+  });
+
+  app.get("/api/session", (_req, res) => {
+    res.json(getStorageStateMeta());
+  });
+
+  app.post("/api/jobs/run", (req, res) => {
+    const featureId = String(req.body?.featureId ?? "").trim();
+    const headed = Boolean(req.body?.headed);
+    if (!featureId || !getFeature(featureId)) {
+      res.status(400).json({ error: "unknown or missing featureId" });
+      return;
+    }
+    let proc: ChildProcess;
+    try {
+      proc = spawnCli([`--feature=${featureId}`], {
+        env: { PLAYWRIGHT_HEADED: headed ? "1" : "0" },
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    } catch (e) {
+      res.status(500).json({ error: String(e) });
+      return;
+    }
+    const jobId = randomUUID();
+    const job: JobRecord = {
+      kind: "run",
+      proc,
+      chunks: [],
+      sse: new Set(),
+      ended: false,
+      exitCode: null,
+    };
+    jobs.set(jobId, job);
+    attachIo(jobId, job);
+    res.json({ jobId });
+  });
+
+  app.post("/api/jobs/save-session", (_req, res) => {
+    let proc: ChildProcess;
+    try {
+      proc = spawnCli(["--save-session"], {
+        env: { PLAYWRIGHT_HEADED: "1" },
+        stdio: ["pipe", "pipe", "pipe"],
+      });
+    } catch (e) {
+      res.status(500).json({ error: String(e) });
+      return;
+    }
+    const jobId = randomUUID();
+    const job: JobRecord = {
+      kind: "save",
+      proc,
+      chunks: [],
+      sse: new Set(),
+      ended: false,
+      exitCode: null,
+    };
+    jobs.set(jobId, job);
+    attachIo(jobId, job);
+    res.json({ jobId });
+  });
+
+  app.post("/api/jobs/:jobId/save-session/confirm", (req, res) => {
+    const jobId = req.params.jobId;
+    const job = jobs.get(jobId);
+    if (!job || job.kind !== "save") {
+      res.status(404).json({ error: "job not found or not save-session" });
+      return;
+    }
+    if (job.ended) {
+      res.status(400).json({ error: "job already ended" });
+      return;
+    }
+    try {
+      job.proc.stdin?.write("\n");
+      res.json({ ok: true });
+    } catch (e) {
+      res.status(500).json({ error: String(e) });
+    }
+  });
+
+  app.get("/api/jobs/:jobId/logs", (req, res) => {
+    const job = jobs.get(req.params.jobId);
+    if (!job) {
+      res.status(404).json({ error: "job not found" });
+      return;
+    }
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders?.();
+
+    for (const text of job.chunks) {
+      res.write(`data: ${JSON.stringify({ type: "log", text })}\n\n`);
+    }
+    if (job.ended) {
+      res.write(`data: ${JSON.stringify({ type: "end", exitCode: job.exitCode })}\n\n`);
+      res.end();
+      return;
+    }
+    job.sse.add(res);
+    req.on("close", () => {
+      job.sse.delete(res);
+    });
+  });
+
+  const webDist = path.join(repoRoot, "web", "dist");
+  if (fs.existsSync(webDist) && fs.existsSync(path.join(webDist, "index.html"))) {
+    app.use(express.static(webDist));
+  }
+
+  app.listen(UI_PORT, UI_HOST, () => {
+    console.log(`[doudian-ui] http://${UI_HOST}:${UI_PORT}`);
+  });
+
+  process.on("SIGINT", () => {
+    killAllJobs();
+    process.exit(0);
+  });
+  process.on("SIGTERM", () => {
+    killAllJobs();
+    process.exit(0);
+  });
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});

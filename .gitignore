@@ -7,3 +7,4 @@ harness/harness.local.env
 playwright-report/
 test-results/
 .playwright/
+web/dist/

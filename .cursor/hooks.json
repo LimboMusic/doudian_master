@@ -44,6 +44,11 @@
         "command": "node --import ./harness/lib/load-harness-env.mjs harness/hooks/after-file-verify.mjs",
         "matcher": "Write",
         "timeout": 300
+      },
+      {
+        "command": "node --import ./harness/lib/load-harness-env.mjs harness/hooks/after-file-readme-features.mjs",
+        "matcher": "Write",
+        "timeout": 60
       }
     ],
     "postToolUse": [

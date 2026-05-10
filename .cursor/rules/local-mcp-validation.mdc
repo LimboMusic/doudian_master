@@ -7,9 +7,12 @@ alwaysApply: true
 
 ```bash
 npm run build   # TypeScript 编译
+npm run ui:dev  # 本地控制台：前端 http://127.0.0.1:5173 ，API http://127.0.0.1:3847 （Features + 登录态）
 ```
 
 业务脚本仍用 **`npm run dev`** 等（见 `package.json`）。安装 Playwright 浏览器（跑 CLI 自动化时）：`npm run browser:install` 或 `npx playwright install chromium`。
+
+晓风低价好物（任务 1.1）：**`npm run xf:low-goods`**（可选 **`XF_NAV_VIA_DOUYIN=1`** + **`XF_SERVICE_MARKET_URL`**）；校准 DOM 用 **`npm run codegen -- <页面URL>`**。验证筛选/入池交互时可用 **浏览器 MCP**（快照 → 操作 → 快照）对照 `src/features/xf-ali-find-low-goods/index.ts` 中文案与按钮。
 
 ## 抖店登录态与仓库边界（本地）
 

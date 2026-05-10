@@ -1,0 +1,78 @@
+import type { Page } from "playwright";
+
+export type SessionNavigateOptions = {
+  settleMs?: number;
+  gotoTimeoutMs?: number;
+};
+
+/**
+ * 打开抖店工作台首页路径，并根据落地 URL / 标题判断是否被拦在登录页。
+ */
+export async function openWorkbenchAndAssertLoggedIn(
+  page: Page,
+  baseUrl: string,
+  opts?: SessionNavigateOptions,
+): Promise<{ finalUrl: string; title: string; httpStatus: number | undefined }> {
+  const settleMs = opts?.settleMs ?? 3000;
+  const gotoTimeoutMs = opts?.gotoTimeoutMs ?? 120_000;
+  const origin = baseUrl.replace(/\/$/, "");
+  const target = `${origin}/ffa/mshop/homepage/index`;
+  const res = await page.goto(target, {
+    waitUntil: "domcontentloaded",
+    timeout: gotoTimeoutMs,
+  });
+  await new Promise((r) => setTimeout(r, settleMs));
+  const finalUrl = page.url();
+  const title = await page.title().catch(() => "");
+  assertFxgLoggedIn(finalUrl, title);
+  return { finalUrl, title, httpStatus: res?.status() };
+}
+
+/**
+ * 打开飞鸽客服工作台（常见路径），断言未落在登录墙。
+ */
+export async function openFeigeWorkspaceAndAssertLoggedIn(
+  page: Page,
+  imBaseUrl: string,
+  opts?: SessionNavigateOptions,
+): Promise<{ finalUrl: string; title: string; httpStatus: number | undefined }> {
+  const settleMs = opts?.settleMs ?? 4000;
+  const gotoTimeoutMs = opts?.gotoTimeoutMs ?? 120_000;
+  const origin = imBaseUrl.replace(/\/$/, "");
+  const target = `${origin}/pc_seller_v2/main/workspace`;
+  const res = await page.goto(target, {
+    waitUntil: "domcontentloaded",
+    timeout: gotoTimeoutMs,
+  });
+  await new Promise((r) => setTimeout(r, settleMs));
+  const finalUrl = page.url();
+  const title = await page.title().catch(() => "");
+  assertImLoggedIn(finalUrl, title);
+  return { finalUrl, title, httpStatus: res?.status() };
+}
+
+function assertFxgLoggedIn(finalUrl: string, title: string): void {
+  const onWorkbench = /homepage|ffa\/mshop\/homepage/i.test(finalUrl);
+  const loginWall =
+    /login|passport|signin|sso|binding|扫码|账号登录/i.test(finalUrl) ||
+    /登录|扫码|账号密码/i.test(title);
+  if (loginWall && !onWorkbench) {
+    throw new Error(
+      "[抖店后台] 仍在登录相关页，请先执行 npm run dev -- --save-session 或检查 storageState",
+    );
+  }
+}
+
+function assertImLoggedIn(finalUrl: string, title: string): void {
+  const onWorkspace =
+    /im\.jinritemai\.com\/pc_seller/i.test(finalUrl) ||
+    /\/pc_seller_v2\/main\/workspace/i.test(finalUrl);
+  const loginWall =
+    /login|passport|signin|sso|binding|扫码|账号登录/i.test(finalUrl) ||
+    /登录|扫码|账号密码/.test(title);
+  if (loginWall && !onWorkspace) {
+    throw new Error(
+      "[飞鸽] 仍在登录相关页；保存登录态时请在同一 Chromium 会话内打开飞鸽或从后台跳转完成 SSO",
+    );
+  }
+}

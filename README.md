@@ -1,0 +1,78 @@
+# doudian-master
+
+抖店后台自动化运营：**Node.js + Playwright** 驱动浏览器完成登录态持久化与各页面功能脚本；可选 **Express + React（Vite）** 本地控制台触发 CLI。
+
+## 架构概览
+
+```mermaid
+flowchart LR
+  subgraph cli [CLI]
+    cliEntry[src/cli.ts]
+    registry[src/features/index.ts]
+    feat[src/features/*/index.ts]
+    cliEntry --> registry
+    registry --> feat
+  end
+  subgraph runtime [运行时]
+    pw[Playwright Chromium]
+    ss[storage-state.json]
+    cfg[src/utils/config.ts]
+    feat --> pw
+    cfg --> pw
+    ss --> pw
+  end
+  subgraph ui [可选 Web UI]
+    srv[src/server/main.ts]
+    web[web/ Vite React]
+    srv --> cliEntry
+    web --> srv
+  end
+```
+
+## 目录结构（摘要）
+
+| 路径 | 角色 |
+| --- | --- |
+| `src/cli.ts` | CLI 入口：`--feature`、`--save-session`、`--list` |
+| `src/features/` | 业务功能模块；在 `index.ts` 注册 |
+| `src/features/types.ts` | `FeatureModule`（`id`、`displayName`、`run`） |
+| `src/utils/` | 浏览器启动、`storageState`、配置、日志等 |
+| `src/server/main.ts` | 本地 HTTP API，复用 `listFeatures` / 子进程跑 CLI |
+| `web/` | Vite + React 控制台前端 |
+| `harness/` | Cursor / 收尾脚本、环境默认值（`harness.env`） |
+| `.cursor/hooks.json` | Cursor Agent hooks（含保存 feature 后刷新本文档功能表） |
+
+## CLI 与登录态
+
+- **执行功能**：`npm run dev -- --feature=<id>`；列出：`npm run dev -- --list`。
+- **持久登录**：`npm run dev -- --save-session`，在浏览器完成登录后于终端按 Enter，写入默认路径 `.data/storage-state.json`（可用环境变量 `STORAGE_STATE_PATH` 覆盖）。
+- **常用脚本**：见仓库根目录 `package.json`（如 `npm run smoke`、`npm run xf:low-goods`、`npm run browser:install`）。
+
+## Feature 扩展方式
+
+1. 在 `src/features/<slug>/` 新增模块，导出满足 `FeatureModule` 的对象（含 `id`、`displayName`、`run`）。
+2. 在 `src/features/index.ts` 中 `import` 并加入 `features` 数组。
+3. 保存上述文件后，Cursor **`afterFileEdit` hook** 会调用 `harness/hooks/after-file-readme-features.mjs`，刷新下方「已注册 CLI 功能」表格（亦可手动执行：`node harness/lib/sync-readme-features.mjs`）。
+4. 若需关闭自动同步：在环境或 `harness/harness.env` 中设置 `HARNESS_SKIP_README_FEATURES_SYNC=1`。
+
+## Web 控制台（可选）
+
+- **开发**：`npm run ui:dev`（Express + Vite 热更新）。
+- **构建**：`npm run ui:build`；与 `dist/` 下服务端一同部署时可参考 `package.json` 中 `ui:start`。
+
+## 已注册 CLI 功能
+
+<!-- AUTO:FEATURES:start -->
+
+以下表格由脚本根据 `src/features/index.ts` 与各 feature 模块自动生成；**勿手工编辑表格本体**（可改标题外的说明段落）。
+
+| id | 说明 |
+| --- | --- |
+| `chain-smoke` | 链路冒烟（公网示例页） |
+| `login` | 登录 |
+| `dashboard` | 工作台 |
+| `session-verify` | 登录态校验（工作台） |
+| `feige-workspace` | 飞鸽工作台 |
+| `xf-ali-find-low-goods` | 晓风上货·低价好物筛选（1.1） |
+
+<!-- AUTO:FEATURES:end -->

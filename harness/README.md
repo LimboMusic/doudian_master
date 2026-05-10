@@ -11,7 +11,7 @@
 
 加载方式：**Cursor hooks** 使用 `node --import ./harness/lib/load-harness-env.mjs ...`（见 `.cursor/hooks.json`）；**`npm run harness:end`** 与 **`post-commit`** 经 **`import "../lib/load-harness-env.mjs"`** 加载。
 
-修改 **`HARNESS_SKIP_PROTOCOL_SYNC`**、**`HARNESS_SKIP_PROTOCOL_INTENT_SYNC`**、**`HARNESS_SKIP_PROTOCOL_USER_INTENT`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_LOG`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL`**、**`HARNESS_COMMIT_PROTOCOL_PATCH`** 等：编辑 **`harness/harness.env`**（或本地 **`harness/harness.local.env`**）即可。
+修改 **`HARNESS_SKIP_PROTOCOL_SYNC`**、**`HARNESS_SKIP_PROTOCOL_INTENT_SYNC`**、**`HARNESS_SKIP_PROTOCOL_USER_INTENT`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_LOG`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL`**、**`HARNESS_COMMIT_PROTOCOL_PATCH`**、**`HARNESS_SKIP_TODOLIST_AUTO_ADD`** 等：编辑 **`harness/harness.env`**（或本地 **`harness/harness.local.env`**）即可。
 
 ## 双轨交接（最小方案）
 
@@ -56,7 +56,7 @@
 | **`hooks/after-file-verify.mjs`** | 可选编辑后验证（`HARNESS_AFTER_EDIT_VERIFY`）。 |
 | **`skills/`** | `start.md`、`commit.md`、`handoff.md`。 |
 | **`cli/end-session.mjs`** | `npm run harness:end` / `--full`。 |
-| **`lib/`** | `session-end-core.mjs`、`protocol-sync.mjs`、`protocol-intent-from-response.mjs`、`protocol-intent-user-prompt.mjs`、`agent-protocol-md.mjs`、`runtime-state.mjs`、`verify-evidence.mjs`、`cognitive-modes.mjs`、`workspace-root.mjs`、`debounce.mjs`、`shell-safety.mjs`、`git-utils.mjs`。 |
+| **`lib/`** | `session-end-core.mjs`、`todolist-auto-add.mjs`、`protocol-sync.mjs`、`protocol-intent-from-response.mjs`、`protocol-intent-user-prompt.mjs`、`agent-protocol-md.mjs`、`runtime-state.mjs`、`verify-evidence.mjs`、`cognitive-modes.mjs`、`workspace-root.mjs`、`debounce.mjs`、`shell-safety.mjs`、`git-utils.mjs`。 |
 | **`git/run-post-commit.mjs`** | 每次提交向 **`AGENT_TASK_PROTOCOL.md`** 追加单行提交记录 + **提交改动明细（commit session，`git show`）**；**`HANDOFF.json`** / 协议若仍有未提交改动则 **`chore: sync handoff files`**。 |
 | **`git/append-commit-protocol-log.mjs`** | 由 post-commit 调用：写入当前 HEAD 的一行摘要 + **明细区 `git show`（默认 `--stat`，可选 patch）**。 |
 ## 根目录产物
@@ -65,7 +65,7 @@
 |------|------|
 | `HANDOFF.json` | 机读交接；`handoff_tier`、`git_digest_markdown`、`last_verification`（若启用验证）等。 |
 | `AGENT_TASK_PROTOCOL.md` | 任务协议（热状态，勿进 RAG）；含自动提交记录、**提交改动明细（commit session）**与收尾摘要锚点。 |
-| `AGENT_TODOLIST.md` | 可选；收尾词中带 `1.1` 等可勾选。 |
+| `AGENT_TODOLIST.md` | 可选；收尾词中带 `1.1` 等可勾选；**表中无该行时自动插入**（章五及以上会先建 `## N、扩展任务`）。 |
 | `.data/session-log-anchor` | 本地 HEAD 锚点（gitignore）。 |
 | `.data/harness-runtime.json` | 运行时轨迹（gitignore）。 |
 | `.data/harness-verify.json` | 验证证据（gitignore）。 |
