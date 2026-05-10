@@ -89,6 +89,8 @@
 
 
 
+
+
 - **2026-05-10T21:37:16+08:00** · `bf18e9b` · feat: web console, API server, feige & xf features
 - **2026-05-10T21:54:08+08:00** · `b9a2656` · feat(harness): optional stop-triggered code review followup
 - **2026-05-10T22:06:55+08:00** · `8b8026c` · feat: hook usage tracking wrapper and dashboard charts
@@ -96,6 +98,7 @@
 - **2026-05-11T01:20:17+08:00** · `859a2ef` · feat(harness,web): hook trigger summaries and provenance UI
 - **2026-05-11T02:28:36+08:00** · `5274cdb` · feat(tests,login): Playwright E2E tests and password login module
 - **2026-05-11T02:28:55+08:00** · `c5c7b9c` · feat(config,session,login): auto-login support and env loading fixes
+- **2026-05-11T02:29:11+08:00** · `807aef2` · feat(cli,web): feature run history and admin UI improvements
 
 <!-- harness:commit-log:end -->
 
@@ -106,6 +109,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -370,6 +375,52 @@ Date:   Mon May 11 02:28:55 2026 +0800
  src/utils/doudian-session.ts | 28 ++++++++++++++++++----
  src/utils/index.ts           |  7 +++++-
  5 files changed, 134 insertions(+), 19 deletions(-)
+
+~~~
+
+---
+
+#### `807aef2` · 2026-05-11 02:29:11 +0800 · feat(cli,web): feature run history and admin UI improvements
+
+_medium + stat_
+
+~~~text
+commit 807aef23ec72cdc9e47d05559b6b22e76e2c2778
+Author: Cursor Hook <hook@local>
+Date:   Mon May 11 02:29:11 2026 +0800
+
+    feat(cli,web): feature run history and admin UI improvements
+    
+    - cli.ts: add --feature and --save-session args handling
+    - server/main.ts: add feature-run-history endpoints and job streaming
+    - web: add FeatureDetailPage, FeaturesOverviewPage with routing
+    - web: add job-log-stream and feature-routes utilities
+    - web: update AdminShell layout and API types
+    - README.md: document npm scripts and usage
+    - Remove placeholder docs/AI-handbook files
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ .cursor/rules/local-mcp-validation.mdc    |   2 +-
+ README.md                                 |   3 +
+ docs/AI-handbook-doudian-login-session.md | 179 ----------------
+ docs/AI-handbook-xianyu-login-session.md  | 156 --------------
+ package-lock.json                         |  17 ++
+ package.json                              |   3 +
+ src/cli.ts                                |  15 +-
+ src/features/types.ts                     |   4 +-
+ src/server/feature-run-history.ts         |  90 ++++++++
+ src/server/main.ts                        |  57 +++++
+ web/src/App.tsx                           |  10 +-
+ web/src/api/client.ts                     |  48 ++++-
+ web/src/api/types.ts                      |  30 +++
+ web/src/layouts/AdminShell.tsx            |  48 ++++-
+ web/src/lib/feature-routes.ts             |   2 +
+ web/src/lib/job-log-stream.ts             |  26 +++
+ web/src/pages/FeatureDetailPage.tsx       | 335 ++++++++++++++++++++++++++++++
+ web/src/pages/FeaturesOverviewPage.tsx    | 144 +++++++++++++
+ web/src/pages/FeaturesPage.tsx            | 167 ---------------
+ 19 files changed, 822 insertions(+), 514 deletions(-)
 
 ~~~
 
