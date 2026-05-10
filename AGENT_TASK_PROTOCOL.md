@@ -4,7 +4,7 @@
 
 与 **HANDOFF.json**、**.data/harness-runtime.json** 分工见 **harness/README.md**。
 
-
+<!-- harness:intent:start -->
 
 ## 当前功能
 
@@ -29,8 +29,7 @@
 
 环境变量：`DOUDIAN_BASE_URL`、`DOUDIAN_IM_BASE_URL`、`STORAGE_STATE_PATH`、`PLAYWRIGHT_HEADED`。
 
-
-
+<!-- harness:intent:end -->
 ---
 
 ## 提交记录（自动生成）
@@ -70,3 +69,88 @@
 
 *尚无收尾记录。*
 
+---
+
+## 提交记录（自动生成）
+
+每条对应一次 **git commit**（按时间顺序追加）。禁用：`HARNESS_SKIP_COMMIT_PROTOCOL_LOG=1` 或内部同步提交。
+
+<!-- harness:commit-log:start -->
+
+- **2026-05-10T21:37:16+08:00** · `bf18e9b` · feat: web console, API server, feige & xf features
+
+<!-- harness:commit-log:end -->
+
+---
+
+## 提交改动明细（自动生成 · commit session）
+
+每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
+
+<!-- harness:commit-detail:start -->
+
+#### `bf18e9b` · 2026-05-10 21:37:16 +0800 · feat: web console, API server, feige & xf features
+
+_medium + stat_
+
+~~~text
+commit bf18e9b9784d3b1cd3cfc4d669d90da189fd195f
+Author: Cursor Hook <hook@local>
+Date:   Sun May 10 21:37:16 2026 +0800
+
+    feat: web console, API server, feige & xf features
+    
+    - Add Vite web UI and server wiring for feature control\n- Add feige-workspace and xf-ali-find-low-goods Playwright flows\n- Share doudian-session and storage-state-meta; refine login/session-verify\n- Harness hooks for README/features sync; session-end-core updates\n- Root README, agent protocol/todolist, package scripts/deps
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ .cursor/hooks.json                           |    5 +
+ .cursor/rules/local-mcp-validation.mdc       |    3 +
+ .gitignore                                   |    1 +
+ AGENT_TASK_PROTOCOL.md                       |   66 +-
+ AGENT_TODOLIST.md                            |    2 +-
+ README.md                                    |   78 +
+ harness/README.md                            |    6 +-
+ harness/harness.env                          |    6 +
+ harness/hooks/after-file-readme-features.mjs |   89 +
+ harness/lib/session-end-core.mjs             |  149 +-
+ harness/lib/sync-readme-features.mjs         |  163 ++
+ harness/lib/todolist-auto-add.mjs            |  143 ++
+ package-lock.json                            | 3347 ++++++++++++++++++++++++--
+ package.json                                 |   20 +-
+ src/features/feige-workspace/index.ts        |   17 +
+ src/features/index.ts                        |    4 +
+ src/features/login/index.ts                  |   16 +-
+ src/features/session-verify/index.ts         |   28 +-
+ src/features/xf-ali-find-low-goods/index.ts  |  304 +++
+ src/server/main.ts                           |  237 ++
+ src/utils/browser.ts                         |   23 +-
+ src/utils/config.ts                          |    3 +
+ src/utils/doudian-session.ts                 |   78 +
+ src/utils/index.ts                           |    4 +
+ src/utils/storage-state-meta.ts              |   37 +
+ web/index.html                               |   12 +
+ web/src/App.tsx                              |  197 ++
+ web/src/index.css                            |  112 +
+ web/src/main.tsx                             |   13 +
+ web/src/vite-env.d.ts                        |    1 +
+ web/tsconfig.json                            |   16 +
+ web/vite.config.ts                           |   25 +
+ 32 files changed, 4954 insertions(+), 251 deletions(-)
+
+~~~
+
+
+<!-- harness:commit-detail:end -->
+
+---
+
+## 最后一次收尾（自动生成）
+
+由 **npm run harness:end** 或收尾关键词触发；禁用本节：`harness/harness.env` 中 `HARNESS_SKIP_PROTOCOL_SYNC=1`。
+
+<!-- harness:auto:start -->
+
+_尚无收尾记录。_
+
+<!-- harness:auto:end -->
