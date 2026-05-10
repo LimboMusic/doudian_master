@@ -87,12 +87,15 @@
 
 
 
+
+
 - **2026-05-10T21:37:16+08:00** · `bf18e9b` · feat: web console, API server, feige & xf features
 - **2026-05-10T21:54:08+08:00** · `b9a2656` · feat(harness): optional stop-triggered code review followup
 - **2026-05-10T22:06:55+08:00** · `8b8026c` · feat: hook usage tracking wrapper and dashboard charts
 - **2026-05-10T23:58:36+08:00** · `8b4e182` · feat(web): Tailwind admin shell, shadcn UI, router pages
 - **2026-05-11T01:20:17+08:00** · `859a2ef` · feat(harness,web): hook trigger summaries and provenance UI
 - **2026-05-11T02:28:36+08:00** · `5274cdb` · feat(tests,login): Playwright E2E tests and password login module
+- **2026-05-11T02:28:55+08:00** · `c5c7b9c` · feat(config,session,login): auto-login support and env loading fixes
 
 <!-- harness:commit-log:end -->
 
@@ -103,6 +106,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -332,6 +337,39 @@ Date:   Mon May 11 02:28:36 2026 +0800
  tests/login-wall-url.spec.ts        |  25 ++++
  tests/password-login-config.spec.ts |  80 ++++++++++
  6 files changed, 505 insertions(+)
+
+~~~
+
+---
+
+#### `c5c7b9c` · 2026-05-11 02:28:55 +0800 · feat(config,session,login): auto-login support and env loading fixes
+
+_medium + stat_
+
+~~~text
+commit c5c7b9cdc517ca1e8ed44668a676d4a26b3d58b9
+Author: Cursor Hook <hook@local>
+Date:   Mon May 11 02:28:55 2026 +0800
+
+    feat(config,session,login): auto-login support and env loading fixes
+    
+    - config.ts: load .env from repo root (not cwd) to support subdir launches
+      - Add DOUDIAN_SKIP_REPO_DOTENV flag for test isolation
+      - Add truthyEnv helper for consistent boolean parsing
+    - doudian-session.ts: use URL pathname for login wall detection
+      - Fix: ignore query params like target_url=/homepage in /login/common
+    - login/index.ts: integrate performPasswordLogin with post-login save
+      - Support DOUDIAN_SAVE_SESSION_AFTER_LOGIN to write storage-state
+    - .env.example: document all new env vars for password login
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ .env.example                 | 17 ++++++++++++++
+ src/features/login/index.ts  | 46 +++++++++++++++++++++++++++++-------
+ src/utils/config.ts          | 55 ++++++++++++++++++++++++++++++++++++++++----
+ src/utils/doudian-session.ts | 28 ++++++++++++++++++----
+ src/utils/index.ts           |  7 +++++-
+ 5 files changed, 134 insertions(+), 19 deletions(-)
 
 ~~~
 
