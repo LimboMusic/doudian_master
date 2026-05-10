@@ -48,6 +48,16 @@
 
 ---
 
+## 提交改动明细（自动生成 · commit session）
+
+每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：提交说明 + **`git show --stat`**）。需要 **完整 unified diff** 时：提交前设置 **`HARNESS_COMMIT_PROTOCOL_PATCH=1`**。仅关掉本节（保留上方单行提交记录）：**`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`**。
+
+<!-- harness:commit-detail:start -->
+
+<!-- harness:commit-detail:end -->
+
+---
+
 ## 最后一次收尾（自动生成）
 
 由 **npm run harness:end** 或收尾关键词触发；禁用本节：`harness/harness.env` 中 `HARNESS_SKIP_PROTOCOL_SYNC=1`。

@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import {
+  recordCommitDetailSessionInProtocol,
   recordCurrentCommitInProtocol,
   shouldSkipCommitProtocolLog,
 } from "./append-commit-protocol-log.mjs";
@@ -49,6 +50,11 @@ if (!shouldSkipCommitProtocolLog(root)) {
   } catch (e) {
     console.warn("harness post-commit: protocol commit log:", e.message || e);
   }
+}
+try {
+  recordCommitDetailSessionInProtocol(root);
+} catch (e) {
+  console.warn("harness post-commit: protocol commit detail:", e.message || e);
 }
 
 const watch = ["HANDOFF.json", "AGENT_TASK_PROTOCOL.md"];

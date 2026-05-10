@@ -35,7 +35,7 @@ description: >
 
 ### Step 3 — 确定性落盘（必须）
 
-收尾脚本会 **自动覆盖 `AGENT_TASK_PROTOCOL.md` 中「最后一次收尾」锚点区**（摘要 + git digest 摘录）。**「当前功能 / 已完成 / 下一步 / 阻塞 / 备注」**：可在 Step 2 后 **手动 Edit**；或在任意助手回复文末输出 **`<agent_protocol_intent>`** JSON 块（由 **`afterAgentResponse`** hook 写入意图锚点，见 **`harness/README.md`**）。**每次 git commit** 会在「提交记录」区追加一行，见 **`harness/git/run-post-commit.mjs`**。
+收尾脚本会 **自动覆盖 `AGENT_TASK_PROTOCOL.md` 中「最后一次收尾」锚点区**（摘要 + git digest 摘录）。**「当前功能 / 已完成 / 下一步 / 阻塞 / 备注」**：可在 Step 2 后 **手动 Edit**；或在任意助手回复文末输出 **`<agent_protocol_intent>`** JSON 块（由 **`afterAgentResponse`** hook 写入意图锚点，见 **`harness/README.md`**）。**每次 git commit** 会在「提交记录」区追加一行，并在「提交改动明细（commit session）」区追加 **`git show`** 摘要（默认含 `--stat`，可选 patch），见 **`harness/git/run-post-commit.mjs`**。
 
 **`<agent_protocol_intent>` 示例（放在回复最后即可，用户可见）**：
 

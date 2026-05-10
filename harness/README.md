@@ -11,13 +11,13 @@
 
 加载方式：**Cursor hooks** 使用 `node --import ./harness/lib/load-harness-env.mjs ...`（见 `.cursor/hooks.json`）；**`npm run harness:end`** 与 **`post-commit`** 经 **`import "../lib/load-harness-env.mjs"`** 加载。
 
-修改 **`HARNESS_SKIP_PROTOCOL_SYNC`**、**`HARNESS_SKIP_PROTOCOL_INTENT_SYNC`**、**`HARNESS_SKIP_PROTOCOL_USER_INTENT`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_LOG`** 等：编辑 **`harness/harness.env`**（或本地 **`harness/harness.local.env`**）即可。
+修改 **`HARNESS_SKIP_PROTOCOL_SYNC`**、**`HARNESS_SKIP_PROTOCOL_INTENT_SYNC`**、**`HARNESS_SKIP_PROTOCOL_USER_INTENT`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_LOG`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL`**、**`HARNESS_COMMIT_PROTOCOL_PATCH`** 等：编辑 **`harness/harness.env`**（或本地 **`harness/harness.local.env`**）即可。
 
 ## 双轨交接（最小方案）
 
 | 轨道 | 文件 | 含义 |
 |------|------|------|
-| **意图（人类协议）** | 根目录 **`AGENT_TASK_PROTOCOL.md`** | **`harness:intent` 锚点**：用户 **`更新协议`** / **`/protocol`** 等口令（**`beforeSubmitPrompt`**）或助手 **`<agent_protocol_intent>`**（**`afterAgentResponse`**）自动写入；关闭分别见 **`HARNESS_SKIP_PROTOCOL_USER_INTENT`** / **`HARNESS_SKIP_PROTOCOL_INTENT_SYNC`**。亦可手工 Edit。**「最后一次收尾」** / **「提交记录」** 仍由收尾脚本与 post-commit 维护。 |
+| **意图（人类协议）** | 根目录 **`AGENT_TASK_PROTOCOL.md`** | **`harness:intent` 锚点**：用户 **`更新协议`** / **`/protocol`** 等口令（**`beforeSubmitPrompt`**）或助手 **`<agent_protocol_intent>`**（**`afterAgentResponse`**）自动写入；关闭分别见 **`HARNESS_SKIP_PROTOCOL_USER_INTENT`** / **`HARNESS_SKIP_PROTOCOL_INTENT_SYNC`**。亦可手工 Edit。**「最后一次收尾」** / **「提交记录」** / **「提交改动明细（commit session）」** 仍由收尾脚本与 post-commit 维护。 |
 | **现场（机器测量）** | **`.data/harness-runtime.json`** | 工具成功/失败轨迹、`tool_failure_total`；由 **`postToolUse` / `postToolUseFailure`** hooks **自动追加**，gitignore。 |
 | **机读摘要** | **`HANDOFF.json`** | 收尾时的结构化交接；含 **`git_digest_markdown`**（原 SESSION_LOG 中的 git 摘要迁入此字段）、可选 **`last_agent_turn`**（`stop` hook）。 |
 
@@ -57,14 +57,14 @@
 | **`skills/`** | `start.md`、`commit.md`、`handoff.md`。 |
 | **`cli/end-session.mjs`** | `npm run harness:end` / `--full`。 |
 | **`lib/`** | `session-end-core.mjs`、`protocol-sync.mjs`、`protocol-intent-from-response.mjs`、`protocol-intent-user-prompt.mjs`、`agent-protocol-md.mjs`、`runtime-state.mjs`、`verify-evidence.mjs`、`cognitive-modes.mjs`、`workspace-root.mjs`、`debounce.mjs`、`shell-safety.mjs`、`git-utils.mjs`。 |
-| **`git/run-post-commit.mjs`** | 每次提交向 **`AGENT_TASK_PROTOCOL.md`** 追加提交记录；**`HANDOFF.json`** / 协议若仍有未提交改动则 **`chore: sync handoff files`**。 |
-| **`git/append-commit-protocol-log.mjs`** | 由 post-commit 调用：写入当前 HEAD 的时间戳 + hash + subject。 |
+| **`git/run-post-commit.mjs`** | 每次提交向 **`AGENT_TASK_PROTOCOL.md`** 追加单行提交记录 + **提交改动明细（commit session，`git show`）**；**`HANDOFF.json`** / 协议若仍有未提交改动则 **`chore: sync handoff files`**。 |
+| **`git/append-commit-protocol-log.mjs`** | 由 post-commit 调用：写入当前 HEAD 的一行摘要 + **明细区 `git show`（默认 `--stat`，可选 patch）**。 |
 ## 根目录产物
 
 | 文件 | 说明 |
 |------|------|
 | `HANDOFF.json` | 机读交接；`handoff_tier`、`git_digest_markdown`、`last_verification`（若启用验证）等。 |
-| `AGENT_TASK_PROTOCOL.md` | 任务协议（热状态，勿进 RAG）；含自动提交记录与收尾摘要锚点。 |
+| `AGENT_TASK_PROTOCOL.md` | 任务协议（热状态，勿进 RAG）；含自动提交记录、**提交改动明细（commit session）**与收尾摘要锚点。 |
 | `AGENT_TODOLIST.md` | 可选；收尾词中带 `1.1` 等可勾选。 |
 | `.data/session-log-anchor` | 本地 HEAD 锚点（gitignore）。 |
 | `.data/harness-runtime.json` | 运行时轨迹（gitignore）。 |
@@ -84,7 +84,7 @@ npm run setup:hooks
 
 1. **收尾**：短收尾词或 **`npm run harness:end`** → 写 **`HANDOFF`**（含 git 摘要 markdown）、可选 commit → **`chore: handoff (cursor hook)`** 同步提交 HANDOFF/协议。
 2. **`stop`**：轻量更新 **`last_agent_turn`**，不更新 session 锚点。
-3. **post-commit**：向 **`AGENT_TASK_PROTOCOL.md`** 追加本次 commit 一行；若 **HANDOFF / 协议** 仍有工作区改动则再 **`chore: sync handoff files`**（内部提交带 **`SKIP_PROTOCOL_COMMIT_LOG`**，避免无限追加）。
+3. **post-commit**：向 **`AGENT_TASK_PROTOCOL.md`** 追加本次 commit **一行记录** + **`git show` 改动明细块**（可选完整 patch）；若 **HANDOFF / 协议** 仍有工作区改动则再 **`chore: sync handoff files`**（内部提交带 **`SKIP_PROTOCOL_COMMIT_LOG`**，单行与明细均跳过，避免无限追加）。
 4. **开场**：`sessionStart` 注入 HANDOFF + 协议 + runtime 摘录。
 
 ### 验证门禁（可选）

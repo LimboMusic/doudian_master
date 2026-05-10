@@ -29,7 +29,7 @@ git add -A   # 或按文件精选
 git commit -m "subject" -m "body..."
 ```
 
-> **说明**：本仓库不再维护 `AGENT_UPDATE_LOG.md`；提交记录以 **git log** 为准。
+> **说明**：本仓库不再维护 `AGENT_UPDATE_LOG.md`；提交记录以 **git log** 为准。**post-commit** 还会在 **`AGENT_TASK_PROTOCOL.md`** 的「提交记录」追加一行，并在「提交改动明细（commit session）」追加 **`git show`**（默认 `--stat`）；需要全文 diff 时提交前设置 **`HARNESS_COMMIT_PROTOCOL_PATCH=1`**（见 **`harness/harness.env`**）。
 
 ## Full（可选）
 
