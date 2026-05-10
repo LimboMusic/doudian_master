@@ -92,6 +92,8 @@
 
 
 
+
+
 - **2026-05-10T21:37:16+08:00** · `bf18e9b` · feat: web console, API server, feige & xf features
 - **2026-05-10T21:54:08+08:00** · `b9a2656` · feat(harness): optional stop-triggered code review followup
 - **2026-05-10T22:06:55+08:00** · `8b8026c` · feat: hook usage tracking wrapper and dashboard charts
@@ -101,6 +103,7 @@
 - **2026-05-11T02:28:55+08:00** · `c5c7b9c` · feat(config,session,login): auto-login support and env loading fixes
 - **2026-05-11T02:29:11+08:00** · `807aef2` · feat(cli,web): feature run history and admin UI improvements
 - **2026-05-11T02:40:38+08:00** · `755a155` · docs: add coding standards and automatic reminder hook
+- **2026-05-11T02:43:22+08:00** · `ef40f88` · docs: add human-readable summary to coding standards commit
 
 <!-- harness:commit-log:end -->
 
@@ -111,6 +114,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -515,6 +520,32 @@ Date:   Mon May 11 02:40:38 2026 +0800
    - 显示关键规范文件位置
 
 入口文档：`docs/CODING_GUIDE.md`
+
+---
+
+#### `ef40f88` · 2026-05-11 02:43:22 +0800 · docs: add human-readable summary to coding standards commit
+
+_medium + stat_
+
+~~~text
+commit ef40f88f6bf1355bf2cfbf0d7e556993a5f889ad
+Author: Cursor Hook <hook@local>
+Date:   Mon May 11 02:43:22 2026 +0800
+
+    docs: add human-readable summary to coding standards commit
+    
+    - Add Chinese summary of the coding standards commit (755a155)
+    - Document the 5 module-specific standard directories
+    - Explain the automatic reminder hook functionality
+    - Point to CODING_GUIDE.md as entry point
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ AGENT_TASK_PROTOCOL.md | 22 ++++++++++++++++++++--
+ 1 file changed, 20 insertions(+), 2 deletions(-)
+
+~~~
+
 
 <!-- harness:commit-detail:end -->
 
