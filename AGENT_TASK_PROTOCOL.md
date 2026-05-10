@@ -91,6 +91,8 @@
 
 
 
+
+
 - **2026-05-10T21:37:16+08:00** · `bf18e9b` · feat: web console, API server, feige & xf features
 - **2026-05-10T21:54:08+08:00** · `b9a2656` · feat(harness): optional stop-triggered code review followup
 - **2026-05-10T22:06:55+08:00** · `8b8026c` · feat: hook usage tracking wrapper and dashboard charts
@@ -99,6 +101,7 @@
 - **2026-05-11T02:28:36+08:00** · `5274cdb` · feat(tests,login): Playwright E2E tests and password login module
 - **2026-05-11T02:28:55+08:00** · `c5c7b9c` · feat(config,session,login): auto-login support and env loading fixes
 - **2026-05-11T02:29:11+08:00** · `807aef2` · feat(cli,web): feature run history and admin UI improvements
+- **2026-05-11T02:40:38+08:00** · `755a155` · docs: add coding standards and automatic reminder hook
 
 <!-- harness:commit-log:end -->
 
@@ -109,6 +112,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -421,6 +426,74 @@ Date:   Mon May 11 02:29:11 2026 +0800
  web/src/pages/FeaturesOverviewPage.tsx    | 144 +++++++++++++
  web/src/pages/FeaturesPage.tsx            | 167 ---------------
  19 files changed, 822 insertions(+), 514 deletions(-)
+
+~~~
+
+---
+
+#### `755a155` · 2026-05-11 02:40:38 +0800 · docs: add coding standards and automatic reminder hook
+
+_medium + stat_
+
+~~~text
+commit 755a1558b72e95b80ad1667e2f60aaf3073c38ee
+Author: Cursor Hook <hook@local>
+Date:   Mon May 11 02:40:38 2026 +0800
+
+    docs: add coding standards and automatic reminder hook
+    
+    - Add CODING_STANDARDS.md with comprehensive coding guidelines
+    - Split standards into docs/general/, docs/script/, docs/backend/,
+      docs/frontend/, docs/test/ for detailed module-specific rules
+    - Add docs/CODING_GUIDE.md as entry point with file index
+    - Add after-file-standards.mjs hook to remind AI of applicable standards
+    - Update .cursor/hooks.json to trigger standards reminder on file edits
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ .cursor/hooks.json                     |   5 +
+ CODING_STANDARDS.md                    | 583 +++++++++++++++++++++++++++++++++
+ docs/CODING_GUIDE.md                   | 126 +++++++
+ docs/backend/README.md                 |  14 +
+ docs/backend/api-response.md           |  80 +++++
+ docs/backend/process.md                | 101 ++++++
+ docs/backend/routes.md                 |  64 ++++
+ docs/backend/sse.md                    |  91 +++++
+ docs/backend/static-spa.md             |  69 ++++
+ docs/backend/types.md                  |  72 ++++
+ docs/frontend/README.md                |  16 +
+ docs/frontend/api-client.md            | 104 ++++++
+ docs/frontend/imports.md               |  76 +++++
+ docs/frontend/layout.md                | 115 +++++++
+ docs/frontend/react-components.md      | 132 ++++++++
+ docs/frontend/routing.md               | 102 ++++++
+ docs/frontend/state.md                 | 119 +++++++
+ docs/frontend/tailwind-css.md          |  91 +++++
+ docs/frontend/ui-components.md         | 133 ++++++++
+ docs/general/README.md                 |  13 +
+ docs/general/comments.md               |  80 +++++
+ docs/general/commits.md                |  77 +++++
+ docs/general/imports.md                |  72 ++++
+ docs/general/naming.md                 |  52 +++
+ docs/general/typescript.md             |  67 ++++
+ docs/script/README.md                  |  15 +
+ docs/script/async-error.md             |  98 ++++++
+ docs/script/browser.md                 |  93 ++++++
+ docs/script/config.md                  | 107 ++++++
+ docs/script/feature-module.md          |  77 +++++
+ docs/script/logging.md                 |  79 +++++
+ docs/script/selectors.md               |  91 +++++
+ docs/script/session.md                 | 101 ++++++
+ docs/test/README.md                    |  15 +
+ docs/test/assertions.md                | 102 ++++++
+ docs/test/config.md                    | 110 +++++++
+ docs/test/environment.md               |  81 +++++
+ docs/test/import.md                    |  76 +++++
+ docs/test/naming.md                    |  46 +++
+ docs/test/structure.md                 | 105 ++++++
+ docs/test/tags.md                      |  76 +++++
+ harness/hooks/after-file-standards.mjs | 168 ++++++++++
+ 42 files changed, 3894 insertions(+)
 
 ~~~
 
