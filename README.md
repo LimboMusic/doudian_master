@@ -59,6 +59,7 @@ flowchart LR
 
 - **开发**：`npm run ui:dev`（Express + Vite 热更新）。
 - **构建**：`npm run ui:build`；与 `dist/` 下服务端一同部署时可参考 `package.json` 中 `ui:start`。
+- 首页展示 **Cursor Hooks** 调用环形图 / 条形图（数据 `GET /api/hook-usage` ← `.data/hook-usage.json`）。
 
 ## 已注册 CLI 功能
 

@@ -11,7 +11,7 @@
 
 加载方式：**Cursor hooks** 使用 `node --import ./harness/lib/load-harness-env.mjs ...`（见 `.cursor/hooks.json`）；**`npm run harness:end`** 与 **`post-commit`** 经 **`import "../lib/load-harness-env.mjs"`** 加载。
 
-修改 **`HARNESS_SKIP_PROTOCOL_SYNC`**、**`HARNESS_SKIP_PROTOCOL_INTENT_SYNC`**、**`HARNESS_SKIP_PROTOCOL_USER_INTENT`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_LOG`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL`**、**`HARNESS_COMMIT_PROTOCOL_PATCH`**、**`HARNESS_SKIP_TODOLIST_AUTO_ADD`** 等：编辑 **`harness/harness.env`**（或本地 **`harness/harness.local.env`**）即可。
+修改 **`HARNESS_SKIP_PROTOCOL_SYNC`**、**`HARNESS_SKIP_PROTOCOL_INTENT_SYNC`**、**`HARNESS_SKIP_PROTOCOL_USER_INTENT`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_LOG`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL`**、**`HARNESS_COMMIT_PROTOCOL_PATCH`**、**`HARNESS_SKIP_TODOLIST_AUTO_ADD`**、**`HARNESS_HOOK_USAGE_*`** 等：编辑 **`harness/harness.env`**（或本地 **`harness/harness.local.env`**）即可。
 
 ## 双轨交接（最小方案）
 
@@ -56,7 +56,7 @@
 | **`hooks/after-file-verify.mjs`** | 可选编辑后验证（`HARNESS_AFTER_EDIT_VERIFY`）。 |
 | **`skills/`** | `start.md`、`commit.md`、`handoff.md`。 |
 | **`cli/end-session.mjs`** | `npm run harness:end` / `--full`。 |
-| **`lib/`** | `session-end-core.mjs`、`stop-code-review-followup.mjs`、`todolist-auto-add.mjs`、`protocol-sync.mjs`、`protocol-intent-from-response.mjs`、`protocol-intent-user-prompt.mjs`、`agent-protocol-md.mjs`、`runtime-state.mjs`、`verify-evidence.mjs`、`cognitive-modes.mjs`、`workspace-root.mjs`、`debounce.mjs`、`shell-safety.mjs`、`git-utils.mjs`。 |
+| **`lib/`** | `run-hook.mjs`（包装各 hook 并记次数）、`hook-usage-tracker.mjs`、`session-end-core.mjs`、`stop-code-review-followup.mjs`、`todolist-auto-add.mjs`、`protocol-sync.mjs`、`protocol-intent-from-response.mjs`、`protocol-intent-user-prompt.mjs`、`agent-protocol-md.mjs`、`runtime-state.mjs`、`verify-evidence.mjs`、`cognitive-modes.mjs`、`workspace-root.mjs`、`debounce.mjs`、`shell-safety.mjs`、`git-utils.mjs`。 |
 | **`git/run-post-commit.mjs`** | 每次提交向 **`AGENT_TASK_PROTOCOL.md`** 追加单行提交记录 + **提交改动明细（commit session，`git show`）**；**`HANDOFF.json`** / 协议若仍有未提交改动则 **`chore: sync handoff files`**。 |
 | **`git/append-commit-protocol-log.mjs`** | 由 post-commit 调用：写入当前 HEAD 的一行摘要 + **明细区 `git show`（默认 `--stat`，可选 patch）**。 |
 ## 根目录产物
@@ -94,6 +94,14 @@ npm run setup:hooks
 ### 认知层切换（可选）
 
 **`HARNESS_AUTO_MODE_SWITCH`**（**`harness/lib/cognitive-modes.mjs`**）。
+
+### Hooks 调用统计与 Markdown 报告（可选）
+
+**`.cursor/hooks.json`** 中各 command hook 经 **`harness/lib/run-hook.mjs <事件名> <脚本路径>`** 包装：每次执行写入 **`.data/hook-usage.json`**（汇总 + 最近若干条明细），并按 **`HARNESS_HOOK_USAGE_MD`**（默认开）刷新 **`HARNESS_HOOK_USAGE_MD_PATH`**（默认 **`docs/hook-usage-report.md`**）。
+
+- **`HARNESS_HOOK_USAGE_TRACK=0`**：关闭统计（包装器仍透传子进程，仅不写 JSON）。
+- **`HARNESS_HOOK_USAGE_MD=0`**：只写 JSON，不生成 / 更新 Markdown。
+- 报告含：**Cursor 事件名**、**脚本文件名**、**调用次数 / 失败次数 / 平均耗时**、**最近调用列表**。
 
 ### stop 后自动代码评审（可选）
 

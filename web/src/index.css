@@ -110,3 +110,154 @@ label.headed {
   font-size: 0.88rem;
   margin-right: 0.5rem;
 }
+
+/* --- Cursor hooks 统计 --- */
+.hooks-visual {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 720px) {
+  .hooks-visual {
+    grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.hooks-donut-wrap {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  margin: 0 auto;
+}
+
+.hooks-donut {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 6%);
+}
+
+.hooks-donut-hole {
+  position: absolute;
+  inset: 26%;
+  background: #fff;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  color: #444;
+  text-align: center;
+  line-height: 1.25;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 5%);
+}
+
+.hooks-donut-hole strong {
+  font-size: 1rem;
+  color: #111;
+}
+
+.hooks-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.78rem;
+  margin-top: 0.65rem;
+  justify-content: center;
+}
+
+.hooks-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.hooks-swatch {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.hooks-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.hooks-bar-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  margin-bottom: 0.2rem;
+}
+
+.hooks-bar-label code {
+  font-size: 0.72rem;
+  background: #f4f4f5;
+  padding: 0.08rem 0.28rem;
+  border-radius: 4px;
+}
+
+.hooks-bar-meta {
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.hooks-bar-track {
+  height: 10px;
+  background: #e5e7eb;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.hooks-bar-fill {
+  height: 100%;
+  display: flex;
+  border-radius: 6px;
+  overflow: hidden;
+  min-width: 2px;
+  transition: width 0.25s ease;
+}
+
+.hooks-bar-ok {
+  background: linear-gradient(180deg, #22c55e, #16a34a);
+  min-width: 0;
+}
+
+.hooks-bar-fail {
+  background: linear-gradient(180deg, #f87171, #dc2626);
+  min-width: 0;
+}
+
+.hooks-recent {
+  margin-top: 1rem;
+  font-size: 0.78rem;
+}
+
+.hooks-recent table {
+  font-size: 0.76rem;
+}
+
+.hooks-recent th:nth-child(4),
+.hooks-recent td:nth-child(4) {
+  text-align: right;
+}
+
+.hooks-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.hooks-empty {
+  font-size: 0.85rem;
+  color: #64748b;
+  padding: 0.5rem 0;
+}

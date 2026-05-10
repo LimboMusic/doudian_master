@@ -24,6 +24,17 @@ function cliTsPath(): string {
 
 type JobKind = "run" | "save";
 
+/** `.data/hook-usage.json` 汇总项（与 harness/lib/hook-usage-tracker.mjs 一致） */
+type HookAgg = {
+  event: string;
+  script: string;
+  invocations: number;
+  failures: number;
+  total_duration_ms: number;
+  last_at: string | null;
+  last_exit_code: number | null;
+};
+
 type JobRecord = {
   kind: JobKind;
   proc: ChildProcess;
@@ -110,6 +121,35 @@ async function main(): Promise<void> {
 
   app.get("/api/session", (_req, res) => {
     res.json(getStorageStateMeta());
+  });
+
+  app.get("/api/hook-usage", (_req, res) => {
+    const p = path.join(repoRoot, ".data", "hook-usage.json");
+    try {
+      if (!fs.existsSync(p)) {
+        res.json({ ok: true as const, version: 1, runs: [], aggregates: {} });
+        return;
+      }
+      const raw = fs.readFileSync(p, "utf8");
+      const parsed = JSON.parse(raw) as {
+        version?: number;
+        runs?: unknown[];
+        aggregates?: Record<string, unknown>;
+      };
+      const runs = Array.isArray(parsed.runs) ? parsed.runs : [];
+      const aggregates =
+        parsed.aggregates && typeof parsed.aggregates === "object"
+          ? (parsed.aggregates as Record<string, HookAgg>)
+          : {};
+      res.json({
+        ok: true as const,
+        version: typeof parsed.version === "number" ? parsed.version : 1,
+        runs,
+        aggregates,
+      });
+    } catch (e) {
+      res.status(500).json({ ok: false as const, error: String(e) });
+    }
   });
 
   app.post("/api/jobs/run", (req, res) => {
