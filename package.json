@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "tsx src/cli.ts",
+    "smoke": "tsx src/cli.ts -- --feature=chain-smoke",
     "build": "tsc",
     "start": "node dist/cli.js",
     "browser:install": "playwright install chromium",
@@ -23,7 +24,6 @@
     "playwright": "^1.49.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.49.0",
     "@types/node": "^22.10.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
