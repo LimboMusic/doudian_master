@@ -85,11 +85,14 @@
 
 
 
+
+
 - **2026-05-10T21:37:16+08:00** · `bf18e9b` · feat: web console, API server, feige & xf features
 - **2026-05-10T21:54:08+08:00** · `b9a2656` · feat(harness): optional stop-triggered code review followup
 - **2026-05-10T22:06:55+08:00** · `8b8026c` · feat: hook usage tracking wrapper and dashboard charts
 - **2026-05-10T23:58:36+08:00** · `8b4e182` · feat(web): Tailwind admin shell, shadcn UI, router pages
 - **2026-05-11T01:20:17+08:00** · `859a2ef` · feat(harness,web): hook trigger summaries and provenance UI
+- **2026-05-11T02:28:36+08:00** · `5274cdb` · feat(tests,login): Playwright E2E tests and password login module
 
 <!-- harness:commit-log:end -->
 
@@ -100,6 +103,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -293,6 +298,40 @@ Date:   Mon May 11 01:20:17 2026 +0800
  web/src/lib/hook-script-description.ts       |   9 +
  web/vite.config.ts                           |   4 +
  9 files changed, 757 insertions(+), 51 deletions(-)
+
+~~~
+
+---
+
+#### `5274cdb` · 2026-05-11 02:28:36 +0800 · feat(tests,login): Playwright E2E tests and password login module
+
+_medium + stat_
+
+~~~text
+commit 5274cdb34a2d7b51172de5eb7d357eae00d22edf
+Author: Cursor Hook <hook@local>
+Date:   Mon May 11 02:28:36 2026 +0800
+
+    feat(tests,login): Playwright E2E tests and password login module
+    
+    - Add @playwright/test with playwright.config.ts loading .env from repo root
+    - Add doudian-password-login.ts with complete email/password flow:
+      - Direct navigation to /login/common when not on login wall
+      - Precise email input selector (avoid mobile phone input conflict)
+      - Auto-check terms agreement checkbox before submit
+      - Captcha/slider detection with headed manual wait
+    - Add test specs: login-wall-url, password-login-config, login-password.e2e
+    - Add tests/README.md documenting env vars and storage-state path
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ playwright.config.ts                |  28 ++++
+ src/utils/doudian-password-login.ts | 285 ++++++++++++++++++++++++++++++++++++
+ tests/README.md                     |  36 +++++
+ tests/login-password.e2e.spec.ts    |  51 +++++++
+ tests/login-wall-url.spec.ts        |  25 ++++
+ tests/password-login-config.spec.ts |  80 ++++++++++
+ 6 files changed, 505 insertions(+)
 
 ~~~
 
