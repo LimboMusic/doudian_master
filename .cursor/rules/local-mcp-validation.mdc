@@ -18,7 +18,7 @@ npm run ui:dev  # 本地控制台：前端 http://127.0.0.1:5173 ，API http://1
 
 - 持久登录态（供 CLI / Playwright 使用）：项目使用 **`storage-state.json`**（默认 `.data/storage-state.json`，可用环境变量 `STORAGE_STATE_PATH` 覆盖），由 **`npm run dev -- --save-session`** 写入。
 - **Cursor 浏览器 MCP**（如 `cursor-ide-browser`）与上述 Playwright 启动的 Chromium **不是同一浏览器配置**：MCP 里登录成功 **不会** 自动出现在 `storage-state.json`；反过来，仅有 `storage-state.json` 也 **不会** 让 MCP 标签页带上同一 Cookie。
-- **勿将** `storageState`、`.env` 或任何凭证提交进 git。
+- **勿将** `storageState`、`.env` 或任何凭证提交进 git（含 `DOUDIAN_LOGIN_EMAIL` / `DOUDIAN_LOGIN_PASSWORD` 等自动登录变量）。
 
 ## 初始化：获取登录 session 的 MCP 流程（Agent 执行顺序）
 

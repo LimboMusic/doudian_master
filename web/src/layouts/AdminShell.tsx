@@ -1,16 +1,34 @@
+import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { BarChart3, KeyRound, Zap } from "lucide-react";
+import { BarChart3, KeyRound, LayoutGrid, Zap } from "lucide-react";
 
+import { fetchFeatures } from "@/api/client";
+import type { FeatureRow } from "@/api/types";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
+import { SAVE_SESSION_FEATURE_ID } from "@/lib/feature-routes";
 
-const navItems = [
+const primaryNav = [
   { to: "/hooks", label: "Hooks 统计", icon: BarChart3 },
   { to: "/session", label: "登录态", icon: KeyRound },
-  { to: "/features", label: "Features", icon: Zap },
 ] as const;
 
+function subNavClass(active: boolean) {
+  return cn(
+    "flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+    active
+      ? "bg-sidebar-accent text-sidebar-foreground shadow-sm"
+      : "text-sidebar-muted hover:bg-sidebar-accent/70 hover:text-sidebar-foreground",
+  );
+}
+
 export function AdminShell() {
+  const [features, setFeatures] = useState<FeatureRow[]>([]);
+
+  useEffect(() => {
+    void fetchFeatures().then(setFeatures);
+  }, []);
+
   return (
     <div className="flex min-h-svh w-full">
       <aside className="flex w-56 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:w-60">
@@ -18,8 +36,8 @@ export function AdminShell() {
           <div className="text-base font-semibold tracking-tight text-sidebar-foreground">doudian</div>
           <div className="mt-0.5 text-xs text-sidebar-muted">本地控制台</div>
         </div>
-        <nav className="flex flex-1 flex-col gap-0.5 p-2">
-          {navItems.map(({ to, label, icon: Icon }) => (
+        <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-2">
+          {primaryNav.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
@@ -34,6 +52,26 @@ export function AdminShell() {
             >
               <Icon className="size-4 shrink-0 opacity-90" aria-hidden />
               {label}
+            </NavLink>
+          ))}
+
+          <div className="mt-3 px-2 pb-1 pt-2">
+            <div className="flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-wide text-sidebar-muted">
+              <Zap className="size-3.5 opacity-80" aria-hidden />
+              Features
+            </div>
+          </div>
+          <NavLink to="/features" end className={({ isActive }) => subNavClass(isActive)}>
+            <LayoutGrid className="size-3.5 shrink-0 opacity-90" aria-hidden />
+            总览
+          </NavLink>
+          <NavLink to={`/features/${SAVE_SESSION_FEATURE_ID}`} className={({ isActive }) => subNavClass(isActive)}>
+            <span className="truncate">保存登录态</span>
+          </NavLink>
+          <div className="mx-2 border-t border-sidebar-border/80 pt-1" />
+          {features.map((f) => (
+            <NavLink key={f.id} to={`/features/${f.id}`} className={({ isActive }) => subNavClass(isActive)} title={f.id}>
+              <span className="truncate">{f.displayName}</span>
             </NavLink>
           ))}
         </nav>

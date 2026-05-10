@@ -9,6 +9,11 @@ import { randomUUID } from "node:crypto";
 import type { Response } from "express";
 import { listFeatures, getFeature } from "../features/index.js";
 import { getStorageStateMeta } from "../utils/storage-state-meta.js";
+import {
+  appendFeatureJobRun,
+  getFeatureJobRun,
+  listFeatureJobRuns,
+} from "./feature-run-history.js";
 
 const UI_HOST = process.env.UI_HOST ?? "127.0.0.1";
 const UI_PORT = Number(process.env.UI_PORT ?? "3847");
@@ -37,6 +42,10 @@ type HookAgg = {
 
 type JobRecord = {
   kind: JobKind;
+  jobId: string;
+  featureId: string | null;
+  headed: boolean;
+  startedAt: string;
   proc: ChildProcess;
   chunks: string[];
   sse: Set<Response>;
@@ -87,6 +96,21 @@ function attachIo(jobId: string, job: JobRecord): void {
     job.ended = true;
     job.exitCode = code ?? null;
     broadcast(job, { type: "end", exitCode: job.exitCode });
+    try {
+      const logText = job.chunks.join("");
+      appendFeatureJobRun(repoRoot, {
+        id: job.jobId,
+        featureId: job.featureId ?? "save-session",
+        kind: job.kind === "save" ? "save" : "run",
+        headed: job.kind === "run" ? job.headed : undefined,
+        startedAt: job.startedAt,
+        endedAt: new Date().toISOString(),
+        exitCode: job.exitCode,
+        log: logText,
+      });
+    } catch (e) {
+      console.error("[doudian-ui] feature-run-history append failed:", e);
+    }
     for (const res of job.sse) {
       try {
         res.end();
@@ -121,6 +145,29 @@ async function main(): Promise<void> {
 
   app.get("/api/session", (_req, res) => {
     res.json(getStorageStateMeta());
+  });
+
+  app.get("/api/feature-runs", (req, res) => {
+    try {
+      const q = String(req.query.featureId ?? "").trim();
+      const rows = listFeatureJobRuns(repoRoot, q || undefined);
+      res.json({ ok: true as const, runs: rows });
+    } catch (e) {
+      res.status(500).json({ ok: false as const, error: String(e) });
+    }
+  });
+
+  app.get("/api/feature-runs/:id", (req, res) => {
+    try {
+      const row = getFeatureJobRun(repoRoot, req.params.id);
+      if (!row) {
+        res.status(404).json({ ok: false as const, error: "not found" });
+        return;
+      }
+      res.json({ ok: true as const, run: row });
+    } catch (e) {
+      res.status(500).json({ ok: false as const, error: String(e) });
+    }
   });
 
   app.get("/api/hook-usage", (_req, res) => {
@@ -170,8 +217,13 @@ async function main(): Promise<void> {
       return;
     }
     const jobId = randomUUID();
+    const startedAt = new Date().toISOString();
     const job: JobRecord = {
       kind: "run",
+      jobId,
+      featureId: featureId,
+      headed,
+      startedAt,
       proc,
       chunks: [],
       sse: new Set(),
@@ -195,8 +247,13 @@ async function main(): Promise<void> {
       return;
     }
     const jobId = randomUUID();
+    const startedAt = new Date().toISOString();
     const job: JobRecord = {
       kind: "save",
+      jobId,
+      featureId: null,
+      headed: true,
+      startedAt,
       proc,
       chunks: [],
       sse: new Set(),

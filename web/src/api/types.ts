@@ -47,3 +47,33 @@ export type HookRunRow = {
 export type HookUsageResponse =
   | { ok: true; version?: number; aggregates?: Record<string, HookAgg>; runs?: HookRunRow[] }
   | { ok: false; error?: string };
+
+export type FeatureJobKind = "run" | "save";
+
+/** 列表接口不含完整 log，仅有预览段 */
+export type FeatureJobRunSummary = {
+  id: string;
+  featureId: string;
+  kind: FeatureJobKind;
+  headed?: boolean;
+  startedAt: string;
+  endedAt: string;
+  exitCode: number | null;
+  logChars: number;
+  logPreview: string;
+};
+
+export type FeatureJobRunDetail = {
+  id: string;
+  featureId: string;
+  kind: FeatureJobKind;
+  headed?: boolean;
+  startedAt: string;
+  endedAt: string;
+  exitCode: number | null;
+  log: string;
+};
+
+export type FeatureRunsListResponse = { ok: true; runs: FeatureJobRunSummary[] } | { ok: false; error?: string };
+
+export type FeatureRunDetailResponse = { ok: true; run: FeatureJobRunDetail } | { ok: false; error?: string };

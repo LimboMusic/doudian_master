@@ -1,7 +1,8 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 
 import { AdminShell } from "@/layouts/AdminShell";
-import { FeaturesPage } from "@/pages/FeaturesPage";
+import { FeatureDetailPage } from "@/pages/FeatureDetailPage";
+import { FeaturesOverviewPage } from "@/pages/FeaturesOverviewPage";
 import { HooksPage } from "@/pages/HooksPage";
 import { SessionPage } from "@/pages/SessionPage";
 
@@ -13,7 +14,10 @@ export default function App() {
           <Route index element={<Navigate to="/hooks" replace />} />
           <Route path="hooks" element={<HooksPage />} />
           <Route path="session" element={<SessionPage />} />
-          <Route path="features" element={<FeaturesPage />} />
+          <Route path="features" element={<Outlet />}>
+            <Route index element={<FeaturesOverviewPage />} />
+            <Route path=":featureId" element={<FeatureDetailPage />} />
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>

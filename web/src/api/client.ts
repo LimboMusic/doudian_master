@@ -1,4 +1,14 @@
-import type { FeatureRow, HookAgg, HookRunRow, HookUsageResponse, SessionMeta } from "@/api/types";
+import type {
+  FeatureJobRunDetail,
+  FeatureJobRunSummary,
+  FeatureRow,
+  FeatureRunDetailResponse,
+  FeatureRunsListResponse,
+  HookAgg,
+  HookRunRow,
+  HookUsageResponse,
+  SessionMeta,
+} from "@/api/types";
 
 export async function fetchFeatures(): Promise<FeatureRow[]> {
   const r = await fetch("/api/features");
@@ -62,4 +72,40 @@ export async function postSaveSessionConfirm(jobId: string): Promise<{ ok: boole
   const j = (await r.json()) as { ok?: boolean; error?: string };
   if (!r.ok) return { ok: false, error: j.error ?? String(r.status) };
   return { ok: true };
+}
+
+async function parseJsonResponse<T>(r: Response): Promise<T | null> {
+  const ct = r.headers.get("content-type") ?? "";
+  if (!ct.includes("application/json")) return null;
+  try {
+    return (await r.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchFeatureRuns(featureId?: string): Promise<
+  { ok: true; runs: FeatureJobRunSummary[] } | { ok: false; error: string }
+> {
+  const q = featureId ? `?featureId=${encodeURIComponent(featureId)}` : "";
+  const r = await fetch(`/api/feature-runs${q}`);
+  const j = await parseJsonResponse<FeatureRunsListResponse>(r);
+  if (!j || typeof j !== "object") {
+    return { ok: false, error: `非 JSON 或解析失败（HTTP ${r.status}）` };
+  }
+  if (!("ok" in j) || !j.ok) return { ok: false, error: ("error" in j && j.error) || `HTTP ${r.status}` };
+  return { ok: true, runs: Array.isArray(j.runs) ? j.runs : [] };
+}
+
+export async function fetchFeatureRunDetail(
+  id: string,
+): Promise<{ ok: true; run: FeatureJobRunDetail } | { ok: false; error: string }> {
+  const r = await fetch(`/api/feature-runs/${encodeURIComponent(id)}`);
+  const j = await parseJsonResponse<FeatureRunDetailResponse>(r);
+  if (!j || typeof j !== "object") {
+    return { ok: false, error: `非 JSON 或解析失败（HTTP ${r.status}）` };
+  }
+  if (!("ok" in j) || !j.ok) return { ok: false, error: ("error" in j && j.error) || `HTTP ${r.status}` };
+  if (!j.run || typeof j.run !== "object") return { ok: false, error: "missing run" };
+  return { ok: true, run: j.run };
 }

@@ -42,6 +42,19 @@ async function main(): Promise<void> {
 
   try {
     if (saveSession) {
+      const origin = appConfig.baseUrl.replace(/\/$/, "");
+      const landing = `${origin}/`;
+      log.info("[save-session] 正在打开抖店入口（可改 DOUDIAN_BASE_URL）:", landing);
+      try {
+        await page.goto(landing, { waitUntil: "load", timeout: 120_000 });
+        try {
+          await page.waitForLoadState("networkidle", { timeout: 25_000 });
+        } catch {
+          /* 忽略：站点可能长期有连接 */
+        }
+      } catch (e) {
+        log.warn("[save-session] 自动打开失败，请手动在地址栏输入:", landing, e);
+      }
       log.info("请在浏览器中完成登录，完成后在本终端按 Enter 保存登录态…");
       await new Promise<void>((resolve) => {
         process.stdin.once("data", () => resolve());
@@ -57,7 +70,7 @@ async function main(): Promise<void> {
       return;
     }
 
-    await feature.run({ page, baseUrl: appConfig.baseUrl });
+    await feature.run({ page, baseUrl: appConfig.baseUrl, browserContext: context });
     log.info("完成:", feature.displayName);
   } finally {
     await close();
