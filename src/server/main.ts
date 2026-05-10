@@ -253,8 +253,16 @@ async function main(): Promise<void> {
   });
 
   const webDist = path.join(repoRoot, "web", "dist");
-  if (fs.existsSync(webDist) && fs.existsSync(path.join(webDist, "index.html"))) {
+  const webIndex = path.join(webDist, "index.html");
+  if (fs.existsSync(webDist) && fs.existsSync(webIndex)) {
     app.use(express.static(webDist));
+    app.get("*", (req, res, next) => {
+      if (req.path.startsWith("/api")) {
+        next();
+        return;
+      }
+      res.sendFile(webIndex);
+    });
   }
 
   app.listen(UI_PORT, UI_HOST, () => {

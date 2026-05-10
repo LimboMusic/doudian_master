@@ -57,9 +57,11 @@ flowchart LR
 
 ## Web 控制台（可选）
 
-- **开发**：`npm run ui:dev`（Express + Vite 热更新）。
-- **构建**：`npm run ui:build`；与 `dist/` 下服务端一同部署时可参考 `package.json` 中 `ui:start`。
-- 首页展示 **Cursor Hooks** 调用环形图 / 条形图（数据 `GET /api/hook-usage` ← `.data/hook-usage.json`）。
+- **前端架构与目录说明**（Tailwind、shadcn 风格组件、路由）：[**web/README.md**](web/README.md)。
+- **开发（推荐）**：`npm run ui:dev` — 同时启动 **API** `http://127.0.0.1:3847`（`src/server/main.ts`）与 **Vite** `http://127.0.0.1:5173`；浏览器打开 Vite 地址即可。
+- **只起前端、另起 API**：`npm run ui:server`（3847）+ 在 `web/` 侧 `npx vite --config web/vite.config.ts` 或单独跑 Vite；**仅开 5173 而不开 3847** 时，`/api/*` 无后端，Hooks 等接口会失败（Vite 已做代理错误 JSON 提示；勿与 SPA 的 `index.html` 当 JSON 解析）。
+- **构建 / 生产式本地**：`npm run ui:build`；与根目录 `dist/` 下编译后的 `node dist/server/main.js` 一同发布时可参考 `package.json` 中 `ui:start`（同进程提供 API + 静态资源，`/api` 与页面一致）。
+- **Cursor Hooks 图表**：`/hooks` 页读取 `GET /api/hook-usage`，数据来自 **`.data/hook-usage.json`**（由 **`harness/lib/run-hook.mjs`** 包装各 Cursor hook 写入；开关见 **`harness/README.md`** → `HARNESS_HOOK_USAGE_*`）。
 
 ## 已注册 CLI 功能
 
