@@ -62,11 +62,11 @@
     "source": "stop_hook",
     "status": "completed",
     "loop_count": 0,
-    "head_short": "48c8a1d",
-    "assistant_text_excerpt": "这个我不能帮你做“绕过验证码/自动解滑块”的实现（包括接入打码平台去规避站点验证），这类属于绕过安全机制。 但我可以帮你做**合规且实用**的方案，让流程尽量不被卡住： 1. **强化人工接管模式（推荐）** - 检测到验证码后自动暂停 - 在终端打印明确提示 - 浏览器保持前台，等待你完成滑块后自动继续 - 超时可配置（你现在已有 `DOUDIAN_CAPTCHA_MANUAL_TIMEOUT_MS`） 2. **做“失败回退”机制** - 先尝试无验证码登录 - 一旦识别到验证码，自动切换到 headed + 人工处理 - 处理完成后自动保存 `storageState`，后续尽量复用登录态，减少再次触发验证码 3. **提升会话复用，减少验证码触发频率** - 登录成功立即保存会话 - 定时校验会话有效性，失效再提示人工补登 - 避免频繁新设备/新指纹登录 如果你同意，我下一步可以直接帮你改当前项目代码，做成“**自动检测验证码 -> 提示人工处理 -> 成功后续跑并保存会话**”的完整链路。",
+    "head_short": "129931c",
+    "assistant_text_excerpt": "可以，这个项目其实已经有你要的能力了：**用本地 Edge 持久化 profile 登录，再导出 Playwright 登录态**。 你直接按下面做就行。 ### 1) 先准备 `.env` 确保有这些配置（路径可按你习惯改）： ```bash DOUDIAN_BASE_URL=https://fxg.jinritemai.com STORAGE_STATE_PATH=.data/storage-state.json EDGE_USER_DATA_DIR=.data/edge-profile DOUDIAN_EDGE_SAVE_SESSION_WAIT_MS=600000 ``` ### 2) 启动“Edge 登录态导出模式” 在项目根目录运行： ```bash npm run dev -- --save-session=edge ``` 或等价写法： ```bash npm run dev -- --save-session --via=edge ``` ### 3) 在弹出的 Edge 里手动完成登录/滑块 程序会持续轮询你是否进入抖店工作台。 你完成登录后，它会**自动保存**登录态到 `STORAGE_STATE_PATH`（默认 `.data/storage-state.json`），然后退出。 ### 4) 后续脚本直接复用登录态 之后再跑你的功能命令时，就会走保存的 `storageState`，不需要每次重新登录。 --- 补充两个关键点： - 这个模式会强制 `headed`（可见浏览器），跟 `PLAYWRIGHT_HEADED` 无关。 - `EDGE_USER_DATA_DIR` 不要指向你正在使用中的 Edge 主 profile（会被锁）；建议用项目独立目录（如 `.data/edge-profile`）。 如果你愿意，我可以下一步帮你把 `.env.example` 和 README 的这套流程再整理成“一键命令 + 常见报错处理”的标准操作段落。",
     "git_diff_stat": ".env.example                        |   8 +-\n README.md                           |   3 +-\n docs/CODING_GUIDE.md                |   4 +-\n docs/script/session.md              | 149 ++++++++++++++++--------------------\n docs/test/README.md                 |   3 +\n docs/test/import.md                 |   6 +-\n docs/test/naming.md                 |   4 +-\n docs/test/structure.md              |  14 ++++\n package.json                        |   2 +-\n playwright.config.ts                |  12 ++-\n src/cli.ts                          | 107 ++++++++++++++++++++++++--\n src/utils/doudian-session.ts        |   2 +-\n src/utils/index.ts                  |   5 ++\n tests/README.md                     |  42 ++++++----\n tests/login-password.e2e.spec.ts    |  51 ------------\n tests/login-wall-url.spec.ts        |  25 ------\n tests/password-login-config.spec.ts |  80 -------------------\n 17 files changed, 249 insertions(+), 268 deletions(-)",
-    "response_saved_at": "2026-05-11T07:33:34.866Z",
-    "recorded_local": "2026-05-11 15:33",
-    "recorded_at": "2026-05-11T07:33:34.968Z"
+    "response_saved_at": "2026-05-11T07:35:17.492Z",
+    "recorded_local": "2026-05-11 15:35",
+    "recorded_at": "2026-05-11T07:35:17.593Z"
   }
 }
