@@ -32,6 +32,14 @@
 EDGE_USER_DATA_DIR=.data/edge-profile npm run dev -- --save-session=edge
 ```
 
+复用 **本机已安装 Edge** 里已有的 Cookie（自动解析用户数据目录；**须先完全退出 Edge**）：
+
+```bash
+EDGE_USER_DATA_DIR=system npm run dev -- --save-session=edge
+```
+
+`system` 与 `auto` 等价；Windows 一般为 `%LOCALAPPDATA%\Microsoft\Edge\User Data`。多配置时可再加：`EDGE_PROFILE_DIRECTORY=Default`（或 `Profile 1` 等，与 Edge `edge://version` 中「配置文件路径」的末级目录名一致）。
+
 等价写法（显式 opt-in）：
 
 ```bash
@@ -47,15 +55,17 @@ npm run dev -- --save-session --via=edge
 
 - Edge 模式使用 `chromium.launchPersistentContext(userDataDir, { channel: "msedge", headless: false })`
   - **强制 headed**（`headless=false`），与 `PLAYWRIGHT_HEADED` 是否开启无关（便于首次手动登录与排查）
-- 程序会轮询调用 `openWorkbenchAndAssertLoggedIn`：
-  - **首次 profile 未登录**：请在弹出的 Edge 内完成登录；登录成功后程序会自动继续并保存
+- 首次会打开工作台 URL；随后多数轮询 **只读当前页 URL/标题**，避免频繁 `goto` 打断验证码/密码输入；间断性地再次打开工作台以防 SSO 卡住（实现见 `src/cli.ts` → `waitUntilWorkbenchLoggedIn`）
+  - **首次 profile 未登录**：请在弹出的 Edge 内完成登录；通过后程序会再校验一次工作台并写入 `storage-state`
   - 等待上限默认 10 分钟，可用环境变量调整：`DOUDIAN_EDGE_SAVE_SESSION_WAIT_MS`（5000–600000）
 
 ### Profile 目录与锁（重要）
 
 - `EDGE_USER_DATA_DIR`：
   - 未设置时默认使用：`.data/edge-profile`（推荐，避免抢占系统默认 Edge profile）
+  - `system` / `auto`：自动解析本机 Edge 用户数据根目录（实现：`src/utils/edge-persistent.ts` → `detectSystemEdgeUserDataDir`）
   - 支持相对路径（相对仓库启动时的 `process.cwd()`）
+  - 可选：`EDGE_PROFILE_DIRECTORY` → 传给 Chromium 的 `--profile-directory=...`
 - **persistent profile 可能被 Edge 锁定**：若目录正被其他 Edge 实例占用，启动会失败。
   - 处理建议：**关闭正在运行的 Edge** 或改用独立目录（推荐 `.data/edge-profile`）
 

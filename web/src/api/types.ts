@@ -77,3 +77,12 @@ export type FeatureJobRunDetail = {
 export type FeatureRunsListResponse = { ok: true; runs: FeatureJobRunSummary[] } | { ok: false; error?: string };
 
 export type FeatureRunDetailResponse = { ok: true; run: FeatureJobRunDetail } | { ok: false; error?: string };
+
+/** POST /api/jobs/:jobId/report-error 成功时返回本地绝对路径（Windows 下为反斜杠） */
+export type JobReportErrorOk = {
+  ok: true;
+  artifactDir: string;
+  tracePath: string;
+  videoDir: string;
+  note?: string;
+};

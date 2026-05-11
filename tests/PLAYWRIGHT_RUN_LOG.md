@@ -3,12 +3,14 @@
 > 本文由 Agent 在本机执行命令时**逐条记录**，便于对照「环境 → 命令 → 输出 → 问题与修复」。  
 > 记录时间（仓库元信息）：**2026-05-11**。
 
+**策略更新**：抖店 Feature 真网在 **`tests/mcp/features/*.md`**（Cursor + Playwright MCP）。**2026-05-12 起**：原 **`tests/specs/**/*.spec.ts`**（含 unit）已移除；离线校验改为 **`tests/mcp/scripts/verify-offline.ts`**（`npm run test`）。下文若仍出现 `test:unit`、`*.spec.ts`、`login-password.e2e.spec.ts` 等，视为**历史跑测记录**，请以 **`tests/README.md`**、**`tests/mcp/protocols/offline-checks.md`** 为准。
+
 ---
 
 ## 1. 目标
 
 - 安装依赖（若缺失）。  
-- 执行 **`npm run test:unit`** 与 **`npm run test`**。  
+- 执行 **`npm run test`**（历史记录中曾为 `test:unit` + Playwright spec）。  
 - 将完整终端输出与中途问题写入本文，供人类查阅。
 
 ---

@@ -1,6 +1,7 @@
 /**
  * 本地控制台 API：默认仅监听 127.0.0.1（可用 UI_HOST / UI_PORT 覆盖）。
  */
+import { config as loadEnv } from "dotenv";
 import express from "express";
 import fs from "node:fs";
 import path from "node:path";
@@ -14,6 +15,14 @@ import {
   getFeatureJobRun,
   listFeatureJobRuns,
 } from "./feature-run-history.js";
+
+/** 与 CLI 一致加载仓库根 `.env`，子进程 `spawn` 才能继承 XF_* 等变量 */
+function skipRepoDotenv(): boolean {
+  return ["1", "true", "yes", "on"].includes((process.env.DOUDIAN_SKIP_REPO_DOTENV ?? "").trim().toLowerCase());
+}
+if (!skipRepoDotenv()) {
+  loadEnv({ path: path.join(process.cwd(), ".env") });
+}
 
 const UI_HOST = process.env.UI_HOST ?? "127.0.0.1";
 const UI_PORT = Number(process.env.UI_PORT ?? "3847");
@@ -51,6 +60,8 @@ type JobRecord = {
   sse: Set<Response>;
   ended: boolean;
   exitCode: number | null;
+  /** UI 调试：trace.zip + video/ */
+  artifactDir: string | null;
 };
 
 const jobs = new Map<string, JobRecord>();
@@ -69,6 +80,10 @@ function broadcast(job: JobRecord, payload: Record<string, unknown>): void {
 function appendLog(job: JobRecord, text: string): void {
   job.chunks.push(text);
   broadcast(job, { type: "log", text });
+}
+
+function uiJobArtifactDir(jobId: string): string {
+  return path.resolve(repoRoot, ".data", "ui-job-artifacts", jobId);
 }
 
 function spawnCli(
@@ -206,17 +221,23 @@ async function main(): Promise<void> {
       res.status(400).json({ error: "unknown or missing featureId" });
       return;
     }
+    const jobId = randomUUID();
+    const artifactDir = uiJobArtifactDir(jobId);
+    fs.mkdirSync(artifactDir, { recursive: true });
     let proc: ChildProcess;
     try {
       proc = spawnCli([`--feature=${featureId}`], {
-        env: { PLAYWRIGHT_HEADED: headed ? "1" : "0" },
+        env: {
+          PLAYWRIGHT_HEADED: headed ? "1" : "0",
+          DOUDIAN_UI_ARTIFACT_DIR: artifactDir,
+          DOUDIAN_UI_JOB_ID: jobId,
+        },
         stdio: ["ignore", "pipe", "pipe"],
       });
     } catch (e) {
       res.status(500).json({ error: String(e) });
       return;
     }
-    const jobId = randomUUID();
     const startedAt = new Date().toISOString();
     const job: JobRecord = {
       kind: "run",
@@ -229,6 +250,7 @@ async function main(): Promise<void> {
       sse: new Set(),
       ended: false,
       exitCode: null,
+      artifactDir,
     };
     jobs.set(jobId, job);
     attachIo(jobId, job);
@@ -236,17 +258,23 @@ async function main(): Promise<void> {
   });
 
   app.post("/api/jobs/save-session", (_req, res) => {
+    const jobId = randomUUID();
+    const artifactDir = uiJobArtifactDir(jobId);
+    fs.mkdirSync(artifactDir, { recursive: true });
     let proc: ChildProcess;
     try {
       proc = spawnCli(["--save-session"], {
-        env: { PLAYWRIGHT_HEADED: "1" },
+        env: {
+          PLAYWRIGHT_HEADED: "1",
+          DOUDIAN_UI_ARTIFACT_DIR: artifactDir,
+          DOUDIAN_UI_JOB_ID: jobId,
+        },
         stdio: ["pipe", "pipe", "pipe"],
       });
     } catch (e) {
       res.status(500).json({ error: String(e) });
       return;
     }
-    const jobId = randomUUID();
     const startedAt = new Date().toISOString();
     const job: JobRecord = {
       kind: "save",
@@ -259,10 +287,45 @@ async function main(): Promise<void> {
       sse: new Set(),
       ended: false,
       exitCode: null,
+      artifactDir,
     };
     jobs.set(jobId, job);
     attachIo(jobId, job);
     res.json({ jobId });
+  });
+
+  app.post("/api/jobs/:jobId/report-error", (req, res) => {
+    const jobId = req.params.jobId;
+    const job = jobs.get(jobId);
+    if (!job) {
+      res.status(404).json({ error: "job not found" });
+      return;
+    }
+    const artifactDir = job.artifactDir ?? uiJobArtifactDir(job.jobId);
+    const tracePath = path.join(artifactDir, "trace.zip");
+    const videoDir = path.join(artifactDir, "video");
+    if (job.ended) {
+      res.status(400).json({
+        error: "job already ended",
+        artifactDir,
+        tracePath,
+        videoDir,
+      });
+      return;
+    }
+    try {
+      job.proc.kill("SIGTERM");
+    } catch (e) {
+      res.status(500).json({ error: String(e) });
+      return;
+    }
+    res.json({
+      ok: true as const,
+      artifactDir,
+      tracePath,
+      videoDir,
+      note: "子进程收到停止信号后将关闭浏览器：trace.zip 与 video/*.webm 在进程退出后就绪（若使用 Edge 持久化导出登录态则可能无 trace）。",
+    });
   });
 
   app.post("/api/jobs/:jobId/save-session/confirm", (req, res) => {

@@ -4,15 +4,16 @@
 
 | 类型 | 命名 | 示例 |
 |------|------|------|
-| 单元测试 | `*.spec.ts`（放在 `tests/specs/unit/`） | `tests/specs/unit/password-login-config.spec.ts` |
-| E2E 测试 | `*.e2e.spec.ts`（放在 `tests/specs/e2e/`） | `tests/specs/e2e/login-password.e2e.spec.ts` |
+| 离线校验脚本 | `tests/mcp/scripts/*.ts`（由 `npm run test` / AI 按协议触发） | `tests/mcp/scripts/verify-offline.ts` |
+| Feature 真网（AI / MCP） | `*.md`（放在 `tests/mcp/features/`） | `tests/mcp/features/login.md` |
+| ~~Playwright E2E~~ | ~~`*.e2e.spec.ts`~~ | 已废弃；真网改由 MCP playbook + `.data/mcp-session-records/` |
 
 ## 测试 describe 命名
 
 ```typescript
 // 使用功能领域 + 标签
-test.describe("login password E2E @douyin", () => {
-  // E2E 测试
+test.describe("xf low goods MCP contract @unit", () => {
+  // 契约 / 注册表（非页面自动化）
 });
 
 test.describe("password login config @unit", () => {

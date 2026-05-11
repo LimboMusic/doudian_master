@@ -14,3 +14,4 @@
 | [api-client.md](./api-client.md) | API 客户端规范 |
 | [routing.md](./routing.md) | 路由规范 |
 | [layout.md](./layout.md) | 布局组件规范 |
+| [feature-progress-ui.md](./feature-progress-ui.md) | Feature 详情页进度节点 UI 与 `__JOB_STEP__` 日志约定 |

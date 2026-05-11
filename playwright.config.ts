@@ -10,6 +10,7 @@ const headed =
   process.env.PLAYWRIGHT_HEADED &&
   ["1", "true", "yes", "on"].includes(process.env.PLAYWRIGHT_HEADED.trim().toLowerCase());
 
+/** 本仓库不再维护 Playwright `*.spec.ts`；用例由 AI + MCP（见 tests/mcp/）。保留配置供 codegen 等。 */
 export default defineConfig({
   testDir: path.join(repoRoot, "tests", "specs"),
   fullyParallel: false,

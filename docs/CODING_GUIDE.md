@@ -102,7 +102,7 @@ web/src/components/ → 函数组件 + @/ 别名导入 + Tailwind 类名顺序
 ### 新增测试
 ```typescript
 // 详见：test/naming.md, test/structure.md、tests/README.md
-tests/specs/unit/*.spec.ts（单元）或 tests/specs/e2e/*.e2e.spec.ts（E2E）；共享步骤放 tests/actions/，纯数据放 tests/pure/
+tests/mcp/scripts/verify-offline.ts（离线契约）；Feature 真网步骤放 tests/mcp/features/*.md（AI + MCP）；**用户向流程说明**放 src/features/<目录>/README.md（与 MCP 文档均由 npm run sync:feature-docs / hook 刷新 AUTO）；共享步骤放 tests/actions/，纯数据放 tests/pure/
 ```
 
 ---

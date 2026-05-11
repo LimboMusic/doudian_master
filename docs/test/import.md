@@ -73,6 +73,5 @@ const pwdMod = (await import(pwdHref)) as PasswordLoginModule;
 npm run build
 
 # 或使用 package.json 脚本
-npm run test        # 自动执行 build + test
-npm run test:unit   # 仅运行单元测试
+npm run test        # 自动执行 build + tests/mcp/scripts/verify-offline.ts
 ```

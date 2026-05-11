@@ -84,3 +84,16 @@ PLAYWRIGHT_HEADED=1 npm run dev -- --save-session
 ### MCP 工具自身的纪律
 
 - 遵守各 MCP 的说明：例如需要 **lock/unlock** 时先锁再操作；**每次可能改变 DOM 或 URL 的动作后**用新快照再点下一步；同一步重复失败勿盲目重试，先换新证据（快照/控制台/网络）再改策略。
+- **Playwright MCP**（如 `user-playwright`：`browser_navigate`、`browser_snapshot`、`browser_run_code_unsafe` 等）与 **cursor-ide-browser** 同属「浏览器类 MCP」，下列实录纪律同样适用。
+
+### MCP 实录后记录（必填）
+
+凡通过 MCP 完成**带页面结论**的验证（导航、快照、点击、`browser_run_code_unsafe` 探测 DOM/登录态等），**在本次答复或本轮收尾前**须留痕，便于后续会话复现：
+
+1. **落盘位置**：仓库根下 **`.data/mcp-session-records/`**（目录若不存在则创建；该路径已在 `.gitignore`，勿提交）。
+2. **文件名**：`mcp-{YYYYMMDD}-{主题缩写}.md`，或在同一文件末尾追加一段分隔记录。
+3. **内容**：按 **`docs/script/mcp-session-record.md`** 模板填写——目标 URL、MCP 名称、操作序列、**结论/阻塞**、关联代码路径；**禁止**粘贴 Cookie、`storage-state` 正文、`.env` 密钥。
+4. **助手交付**：在对话里用一两句话说明「已写入哪条记录文件」，便于人类检索。
+5. **Feature 清单**：按 Feature 验收抖店脚本时，步骤模板见 **`tests/mcp/features/`**（与 `src/features` 一一对应）；注册表与契约见 **`tests/mcp/contracts/`**。
+
+未产生页面结论的纯工具探测（如仅 `browser_tabs` list）可省略。

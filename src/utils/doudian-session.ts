@@ -29,6 +29,22 @@ export async function openWorkbenchAndAssertLoggedIn(
 }
 
 /**
+ * 不执行 navigation：根据当前标签页的 URL / 标题判断是否已通过登录并可视为工作台会话
+ *（规则与 {@link openWorkbenchAndAssertLoggedIn} 在 goto 落地后一致）。
+ * 供 save-session=edge 轮询使用，避免每隔数秒 goto 打断用户输入验证码/密码。
+ */
+export async function assertFxgLoggedInFromCurrentPage(
+  page: Page,
+  opts?: SessionNavigateOptions,
+): Promise<void> {
+  const settleMs = opts?.settleMs ?? 1000;
+  await new Promise((r) => setTimeout(r, settleMs));
+  const finalUrl = page.url();
+  const title = await page.title().catch(() => "");
+  assertFxgLoggedIn(finalUrl, title);
+}
+
+/**
  * 打开飞鸽客服工作台（常见路径），断言未落在登录墙。
  */
 export async function openFeigeWorkspaceAndAssertLoggedIn(

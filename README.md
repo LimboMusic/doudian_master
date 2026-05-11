@@ -34,7 +34,7 @@ flowchart LR
 | 路径 | 角色 |
 | --- | --- |
 | `src/cli.ts` | CLI 入口：`--feature`、`--save-session` / `--save-session=edge`、`--list` |
-| `src/features/` | 业务功能模块；在 `index.ts` 注册 |
+| `src/features/` | 业务功能模块；在 `index.ts` 注册；各子目录 **`README.md`** 为白话流程说明（见 [**src/features/README.md**](src/features/README.md)） |
 | `src/features/types.ts` | `FeatureModule`（`id`、`displayName`、`run`） |
 | `src/utils/` | 浏览器启动、`storageState`、配置、日志等 |
 | `src/server/main.ts` | 本地 HTTP API，复用 `listFeatures` / 子进程跑 CLI |
@@ -49,7 +49,7 @@ flowchart LR
 - **Edge profile 导出登录态（免扫码）**：`EDGE_USER_DATA_DIR=.data/edge-profile npm run dev -- --save-session=edge`（或 `npm run dev -- --save-session --via=edge`）。使用 Edge persistent profile 复用长期登录，自动打开工作台断言通过后写入 `STORAGE_STATE_PATH`。**不要**把 `EDGE_USER_DATA_DIR` 指到正在使用的系统 Edge profile；若启动失败，先关闭 Edge 或改用 `.data/edge-profile`。详见 [**docs/script/session.md**](docs/script/session.md)。
 - **邮箱密码自动登录（可选）**：仅填写本地 `.env`（勿提交）。设置 `DOUDIAN_PASSWORD_LOGIN=1`、`DOUDIAN_LOGIN_EMAIL`、`DOUDIAN_LOGIN_PASSWORD`，并建议使用 **`PLAYWRIGHT_HEADED=1`**。执行 `npm run dev -- --feature=login`：门户 → 邮箱登录 → 提交；若出现滑块/验证码，需在浏览器内手动完成（超时见 `DOUDIAN_CAPTCHA_MANUAL_TIMEOUT_MS`）。登录成功后可选 `DOUDIAN_SAVE_SESSION_AFTER_LOGIN=1` 写回 `storage-state`。页面改版时需用 `npm run codegen -- <URL>` 校准选择器（见 `src/utils/doudian-password-login.ts`）。第三方打码（如 2Captcha）尚未接入；`DOUDIAN_CAPTCHA_PROVIDER=twocaptcha` 仅作占位提示。
 - **安全**：切勿将 `.env`、真实账号密码或 `storage-state` 提交进 git；曾在别处明文暴露的密码应尽快修改。
-- **自动化测试**：`npm run test`（先执行 `tsc`）与 `npm run test:unit`；连抖店真网的密码登录 E2E 需 `DOUDIAN_E2E_LOGIN=1`，详见 [**tests/README.md**](tests/README.md)。
+- **自动化测试**：`npm run test`（先执行 `tsc`）跑 **`tests/mcp/scripts/verify-offline.ts`**（契约 / 纯逻辑）；**抖店 Feature 真网**仅由 Cursor 内 AI 按 [**tests/mcp/features/**](tests/mcp/README.md) 用 Playwright MCP 验证并实录，详见 [**tests/README.md**](tests/README.md)。
 - **常用脚本**：见仓库根目录 `package.json`（如 `npm run smoke`、`npm run xf:low-goods`、`npm run browser:install`）。
 
 ## Feature 扩展方式

@@ -13,3 +13,5 @@
 | [config.md](./config.md) | 环境变量配置规范 |
 | [browser.md](./browser.md) | 浏览器启动规范 |
 | [session.md](./session.md) | 登录态检查规范 |
+| [mcp-session-record.md](./mcp-session-record.md) | MCP 浏览器 / Playwright MCP **实录结束后**的本地记录规范（`.data/mcp-session-records/`） |
+| [../frontend/feature-progress-ui.md](../frontend/feature-progress-ui.md) | Feature 详情页进度 UI 与 `__JOB_STEP__` 约定（跨 script + frontend） |

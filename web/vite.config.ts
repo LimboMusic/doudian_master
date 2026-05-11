@@ -27,6 +27,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.join(dir, "src"),
+      "@repo": repoRoot,
     },
   },
   server: {

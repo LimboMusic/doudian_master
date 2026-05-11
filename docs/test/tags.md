@@ -1,12 +1,14 @@
 # 测试标签规范
 
+> **本仓库**：已不再维护 `tests/specs/**/*.spec.ts`；离线用 **`npm run test`**，真网用 **`tests/mcp/features/*.md`** + MCP。下文 **`npx playwright test --grep`** 示例仅供若日后重新引入 Playwright 用例时参考。
+
 ## 标签格式
 
 使用 `@tag` 标记测试分类：
 
 ```typescript
-test.describe("login E2E @douyin @critical", () => {
-  test("should login with password", async () => {});
+test.describe("xf MCP contract @douyin @unit", () => {
+  test("registry aligns with dist features", async () => {});
 });
 
 test.describe("password config @unit", () => {
@@ -50,9 +52,9 @@ test("slow test @slow", async () => {
   // ...
 });
 
-// 条件跳过特定标签
+// 条件跳过特定标签（示例 env，勿与已移除的 DOUDIAN_E2E_LOGIN 混淆）
 test("conditional @douyin", async () => {
-  test.skip(!process.env.DOUDIAN_E2E_LOGIN, "Needs E2E env");
+  test.skip(process.env.RUN_DOUYIN_SPECS !== "1", "Set RUN_DOUYIN_SPECS=1");
   // ...
 });
 ```
@@ -61,8 +63,8 @@ test("conditional @douyin", async () => {
 
 ```typescript
 test.describe("comprehensive tests", () => {
-  test("critical E2E @critical @douyin", async () => {
-    // 关键且依赖真网
+  test("critical douyin-facing contract @critical @douyin", async () => {
+    // 关键且引用抖店域名 / 契约（非 Playwright 页面 E2E）
   });
   
   test("critical unit @critical @unit", async () => {

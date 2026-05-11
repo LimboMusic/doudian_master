@@ -5,13 +5,18 @@ export {
   performPasswordLogin,
 } from "./doudian-password-login.js";
 export {
+  assertFxgLoggedInFromCurrentPage,
   openFeigeWorkspaceAndAssertLoggedIn,
   openWorkbenchAndAssertLoggedIn,
 } from "./doudian-session.js";
 export { launchContext, saveStorageState, type LaunchResult } from "./browser.js";
 export {
+  detectSystemEdgeUserDataDir,
   getEdgeUserDataDir,
   launchEdgePersistentContext,
+  resolveEdgeUserDataDir,
+  type EdgeUserDataResolution,
   type LaunchEdgePersistentResult,
 } from "./edge-persistent.js";
 export { log } from "./logger.js";
+export { writePageFailSnapshotFiles } from "./page-fail-snapshot.js";

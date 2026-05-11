@@ -11,12 +11,22 @@ const workerPath = path.join(
 
 export type SpawnPasswordEnv = Record<string, string | undefined>;
 
+const PASSWORD_LOGIN_ENV_KEYS = [
+  "DOUDIAN_PASSWORD_LOGIN",
+  "DOUDIAN_LOGIN_EMAIL",
+  "DOUDIAN_LOGIN_PASSWORD",
+] as const;
+
 /**
  * 在独立 Node 子进程中加载 `dist/utils/doudian-password-login.js` 并返回 `isPasswordLoginConfigured()`。
  */
 export function spawnIsPasswordLoginConfigured(env: SpawnPasswordEnv): Promise<boolean> {
   const repoRoot = resolveRepoRoot(import.meta.url);
-  const base = { ...process.env, ...env, DOUDIAN_SKIP_REPO_DOTENV: "1" };
+  const stripped = { ...process.env };
+  for (const k of PASSWORD_LOGIN_ENV_KEYS) {
+    delete stripped[k];
+  }
+  const base = { ...stripped, ...env, DOUDIAN_SKIP_REPO_DOTENV: "1" };
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [workerPath], {
       cwd: repoRoot,

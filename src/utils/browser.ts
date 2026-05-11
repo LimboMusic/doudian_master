@@ -37,14 +37,31 @@ export async function launchContext(): Promise<LaunchResult> {
     log.warn("未找到登录态文件，登录后可执行 save-session 保存 Cookie");
   }
 
+  const artifactDir = (process.env.DOUDIAN_UI_ARTIFACT_DIR ?? "").trim();
+  const videoDir = artifactDir ? path.join(artifactDir, "video") : "";
+  let tracingStarted = false;
+  let closed = false;
+
   const browser = await chromium.launch({
     headless: !appConfig.headed,
     args: ["--disable-blink-features=AutomationControlled"],
   });
 
+  if (artifactDir) {
+    fs.mkdirSync(artifactDir, { recursive: true });
+    fs.mkdirSync(videoDir, { recursive: true });
+    log.info("[doudian] UI 任务 trace/video 目录:", artifactDir);
+  }
+
   const context = await browser.newContext({
     ...(statePath ? { storageState: statePath } : {}),
+    ...(artifactDir ? { recordVideo: { dir: videoDir } } : {}),
   });
+
+  if (artifactDir) {
+    await context.tracing.start({ screenshots: true, snapshots: true });
+    tracingStarted = true;
+  }
 
   const page = await context.newPage();
 
@@ -53,8 +70,28 @@ export async function launchContext(): Promise<LaunchResult> {
     context,
     page,
     close: async () => {
-      await context.close();
-      await browser.close();
+      if (closed) return;
+      closed = true;
+      try {
+        if (artifactDir && tracingStarted) {
+          const tracePath = path.join(artifactDir, "trace.zip");
+          await context.tracing.stop({ path: tracePath });
+          tracingStarted = false;
+          log.info("[doudian] trace 已写入:", tracePath);
+        }
+      } catch (e) {
+        log.warn("[doudian] trace 停止失败:", e);
+      }
+      try {
+        await context.close();
+      } catch {
+        /* ignore */
+      }
+      try {
+        await browser.close();
+      } catch {
+        /* ignore */
+      }
     },
   };
 }

@@ -25,7 +25,7 @@ function detectModuleType(filePath) {
       section: "test",
       title: "测试代码规范",
       keyFiles: ["naming.md", "structure.md", "assertions.md"],
-      patterns: ["*.spec.ts 命名", "test.skip() 条件跳过", "环境变量控制"],
+      patterns: ["tests/mcp 文档与 verify-offline.ts", "MCP 实录纪律", "环境变量控制"],
     };
   }
 

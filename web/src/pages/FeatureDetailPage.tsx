@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
@@ -7,6 +7,7 @@ import {
   fetchFeatureRuns,
   fetchFeatures,
   fetchSession,
+  postJobReportError,
   postRunJob,
   postSaveSessionConfirm,
   postSaveSessionJob,
@@ -18,13 +19,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { SAVE_SESSION_FEATURE_ID } from "@/lib/feature-routes";
+import { XfLowGoodsProgress } from "@/components/features/XfLowGoodsProgress";
+import { SAVE_SESSION_FEATURE_ID, XF_LOW_GOODS_FEATURE_ID } from "@/lib/feature-routes";
 import { formatAsiaShanghai } from "@/lib/format-time";
 import { subscribeJobLogs } from "@/lib/job-log-stream";
+import { createJobStepLineParser, mergeProgressFold, parseLogToFold, type XfLowGoodsProgressFold } from "@/lib/parse-job-steps";
 
 export function FeatureDetailPage() {
   const { featureId = "" } = useParams<{ featureId: string }>();
   const isSaveSession = featureId === SAVE_SESSION_FEATURE_ID;
+  const isXfLowGoods = featureId === XF_LOW_GOODS_FEATURE_ID;
 
   const [features, setFeatures] = useState<FeatureRow[]>([]);
   const [featuresLoaded, setFeaturesLoaded] = useState(false);
@@ -37,8 +41,23 @@ export function FeatureDetailPage() {
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [detail, setDetail] = useState<FeatureJobRunDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [xfProgressFold, setXfProgressFold] = useState<XfLowGoodsProgressFold>({});
+  const [uiReportError, setUiReportError] = useState<string | null>(null);
+  const [artifactPaths, setArtifactPaths] = useState<{
+    artifactDir: string;
+    tracePath: string;
+    videoDir: string;
+    note?: string;
+  } | null>(null);
+  const [reportStopping, setReportStopping] = useState(false);
 
   const unsubRef = useRef<(() => void) | null>(null);
+  const xfStepParserRef = useRef(createJobStepLineParser());
+
+  const historyProgressFold = useMemo(() => {
+    if (!isXfLowGoods || !detail?.log) return {};
+    return parseLogToFold(detail.log);
+  }, [isXfLowGoods, detail?.log]);
 
   const refreshSession = useCallback(async () => {
     await fetchSession();
@@ -87,13 +106,29 @@ export function FeatureDetailPage() {
     };
   }, [selectedRunId]);
 
+  useEffect(() => {
+    if (isXfLowGoods) return;
+    xfStepParserRef.current.reset();
+    setXfProgressFold({});
+  }, [isXfLowGoods]);
+
   function attachLogStream(jobId: string) {
     unsubRef.current?.();
     setLogText("");
     unsubRef.current = subscribeJobLogs(jobId, {
-      onAppend: (t) => setLogText((x) => x + t),
+      onAppend: (t) => {
+        setLogText((x) => x + t);
+        if (featureId === XF_LOW_GOODS_FEATURE_ID) {
+          const ev = xfStepParserRef.current.push(t);
+          if (ev.length) setXfProgressFold((f) => mergeProgressFold(f, ev));
+        }
+      },
       onEnd: (code) => {
         setLogText((t) => t + `\n--- 结束 exitCode=${code ?? "?"} ---\n`);
+        if (featureId === XF_LOW_GOODS_FEATURE_ID) {
+          const tail = xfStepParserRef.current.flush();
+          if (tail.length) setXfProgressFold((f) => mergeProgressFold(f, tail));
+        }
         unsubRef.current = null;
         void refreshSession();
         void loadRuns();
@@ -104,6 +139,11 @@ export function FeatureDetailPage() {
   async function runFeature() {
     if (isSaveSession) return;
     setActiveJobId(null);
+    setArtifactPaths(null);
+    if (featureId === XF_LOW_GOODS_FEATURE_ID) {
+      xfStepParserRef.current.reset();
+      setXfProgressFold({});
+    }
     const j = await postRunJob(featureId, headed);
     if ("error" in j) {
       setLogText(`错误: ${j.error}`);
@@ -116,6 +156,7 @@ export function FeatureDetailPage() {
   async function startSaveSession() {
     if (!isSaveSession) return;
     setSaveJobId(null);
+    setArtifactPaths(null);
     const j = await postSaveSessionJob();
     if ("error" in j) {
       setLogText(`错误: ${j.error}`);
@@ -130,6 +171,56 @@ export function FeatureDetailPage() {
     const r = await postSaveSessionConfirm(saveJobId);
     if (!r.ok) setLogText((t) => t + `\n确认保存失败: ${r.error ?? "unknown"}\n`);
     void refreshSession();
+  }
+
+  async function triggerUiReportError() {
+    const jobId = activeJobId ?? saveJobId;
+    if (jobId) {
+      setReportStopping(true);
+      try {
+        const r = await postJobReportError(jobId);
+        if (r.ok) {
+          unsubRef.current?.();
+          unsubRef.current = null;
+          setActiveJobId(null);
+          setSaveJobId(null);
+          setUiReportError(null);
+          setArtifactPaths({
+            artifactDir: r.artifactDir,
+            tracePath: r.tracePath,
+            videoDir: r.videoDir,
+            note: r.note,
+          });
+          setLogText(
+            (t) =>
+              t +
+              `\n[ui] Report error：已向子进程发送停止信号；浏览器关闭后写入 trace 与 video。\n` +
+              `artifactDir: ${r.artifactDir}\ntrace: ${r.tracePath}\nvideoDir: ${r.videoDir}\n`,
+          );
+          void loadRuns();
+          void refreshSession();
+          return;
+        }
+        if (r.artifactDir && r.tracePath && r.videoDir) {
+          setArtifactPaths({
+            artifactDir: r.artifactDir,
+            tracePath: r.tracePath,
+            videoDir: r.videoDir,
+            note: r.error,
+          });
+        }
+        setUiReportError(r.error);
+        setLogText((t) => t + `\n[ui] Report error 请求失败: ${r.error}\n`);
+      } finally {
+        setReportStopping(false);
+      }
+      return;
+    }
+
+    const msg = "Report error（无运行中任务，仅前端调试）";
+    console.error("[FeatureDetailPage]", msg);
+    setUiReportError(msg);
+    setLogText((t) => t + `\n[ui] ${msg}\n`);
   }
 
   const knownFeature = features.find((f) => f.id === featureId);
@@ -188,7 +279,9 @@ export function FeatureDetailPage() {
               <div>
                 <CardTitle className="text-base">运行</CardTitle>
                 <CardDescription>
-                  {isSaveSession ? "浏览器 headed，完成后在终端侧按 Enter 写入 storage-state。" : "通过 API 子进程执行 CLI；日志经 SSE 推送。"}
+                  {isSaveSession
+                    ? "浏览器 headed，完成后在终端侧按 Enter 写入 storage-state。Report error 可停止任务并保留 trace/video（Chromium 流程）。"
+                    : "通过 API 子进程执行 CLI；日志经 SSE 推送。Report error 会向子进程发停止信号并落盘 trace.zip 与 video/。"}
                 </CardDescription>
               </div>
               {!isSaveSession ? (
@@ -205,19 +298,77 @@ export function FeatureDetailPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {isSaveSession ? (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Button type="button" onClick={() => void startSaveSession()}>
                     开始保存登录态
                   </Button>
                   <Button type="button" variant="outline" disabled={!saveJobId} onClick={() => void confirmSaveSession()}>
                     确认写入 storage（Enter）
                   </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={reportStopping}
+                    className="border-destructive/60 text-destructive hover:bg-destructive/10"
+                    onClick={() => void triggerUiReportError()}
+                  >
+                    {reportStopping ? "Stopping…" : "Report error"}
+                  </Button>
                 </div>
               ) : (
-                <Button type="button" onClick={() => void runFeature()}>
-                  运行 {knownFeature?.displayName ?? featureId}
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button type="button" onClick={() => void runFeature()}>
+                    运行 {knownFeature?.displayName ?? featureId}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={reportStopping}
+                    className="border-destructive/60 text-destructive hover:bg-destructive/10"
+                    onClick={() => void triggerUiReportError()}
+                  >
+                    {reportStopping ? "Stopping…" : "Report error"}
+                  </Button>
+                </div>
               )}
+
+              {artifactPaths ? (
+                <div className="space-y-2 rounded-md border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-sm">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <span className="font-medium text-foreground">调试产物（仓库根下绝对路径，浏览器关闭后文件就绪）</span>
+                    <Button type="button" variant="ghost" size="sm" className="h-7 shrink-0" onClick={() => setArtifactPaths(null)}>
+                      清除
+                    </Button>
+                  </div>
+                  <dl className="space-y-1 font-mono text-[0.7rem] leading-snug text-muted-foreground">
+                    <div>
+                      <dt className="text-foreground/80">artifactDir</dt>
+                      <dd className="break-all text-foreground">{artifactPaths.artifactDir}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-foreground/80">trace.zip</dt>
+                      <dd className="break-all text-foreground">{artifactPaths.tracePath}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-foreground/80">video/</dt>
+                      <dd className="break-all text-foreground">{artifactPaths.videoDir}</dd>
+                    </div>
+                  </dl>
+                  <p className="text-xs text-muted-foreground">
+                    查看 trace：<code className="rounded bg-muted/80 px-1">npx playwright show-trace &quot;{artifactPaths.tracePath}&quot;</code>
+                  </p>
+                  {artifactPaths.note ? <p className="text-xs text-muted-foreground">{artifactPaths.note}</p> : null}
+                </div>
+              ) : null}
+
+              {uiReportError ? (
+                <div className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                  <span>{uiReportError}</span>
+                  <Button type="button" variant="ghost" size="sm" className="h-7 shrink-0 text-destructive hover:bg-destructive/15" onClick={() => setUiReportError(null)}>
+                    清除
+                  </Button>
+                </div>
+              ) : null}
 
               {(activeJobId || saveJobId) && (
                 <p className="text-xs text-muted-foreground">
@@ -225,6 +376,10 @@ export function FeatureDetailPage() {
                   <code className="rounded bg-muted px-1 py-0.5">{activeJobId ?? saveJobId}</code>
                 </p>
               )}
+
+              {isXfLowGoods ? (
+                <XfLowGoodsProgress fold={xfProgressFold} subtitle="当前控制台任务日志的实时解析（__JOB_STEP__）" />
+              ) : null}
 
               <div>
                 <h3 className="mb-2 text-sm font-semibold text-foreground">日志</h3>
@@ -309,15 +464,20 @@ export function FeatureDetailPage() {
                     <CardTitle className="text-sm">完整日志</CardTitle>
                     <CardDescription className="font-mono text-xs">{selectedRunId}</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="space-y-4">
                     {detailLoading ? (
                       <p className="text-sm text-muted-foreground">加载中…</p>
                     ) : detail ? (
-                      <ScrollArea className="h-[min(360px,50vh)] rounded-lg border bg-slate-950">
+                      <>
+                        {isXfLowGoods ? (
+                          <XfLowGoodsProgress fold={historyProgressFold} subtitle="所选运行记录的日志解析" />
+                        ) : null}
+                        <ScrollArea className="h-[min(360px,50vh)] rounded-lg border bg-slate-950">
                         <pre className="break-words p-3 font-mono text-[0.72rem] leading-relaxed whitespace-pre-wrap text-slate-100">
                           {detail.log || "—"}
                         </pre>
                       </ScrollArea>
+                      </>
                     ) : (
                       <p className="text-sm text-muted-foreground">无法加载该条记录。</p>
                     )}

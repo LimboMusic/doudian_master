@@ -75,3 +75,7 @@ export function getFeature(id: string): FeatureModule | undefined {
 2. **前置检查** - 在 run 开始时验证必要资源
 3. **错误处理** - 关键错误抛出，次要错误记录后继续
 4. **状态断言** - 操作后验证页面状态符合预期
+
+## 控制台进度 UI（可选）
+
+若该 feature 需要在 Web 功能详情页展示**流程节点与关键信息**（不仅是原始日志），在 `src/features/<slug>/` 内增加与脚本共用的 `ui-pipeline.ts`，并在日志中输出带 `__JOB_STEP__` 的结构化行；前端按 `featureId` 接入解析与时间线。完整约定见 [feature-progress-ui.md](../frontend/feature-progress-ui.md)。参考实现：`xf-ali-find-low-goods`。

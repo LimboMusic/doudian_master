@@ -7,6 +7,7 @@ import type {
   HookAgg,
   HookRunRow,
   HookUsageResponse,
+  JobReportErrorOk,
   SessionMeta,
 } from "@/api/types";
 
@@ -72,6 +73,38 @@ export async function postSaveSessionConfirm(jobId: string): Promise<{ ok: boole
   const j = (await r.json()) as { ok?: boolean; error?: string };
   if (!r.ok) return { ok: false, error: j.error ?? String(r.status) };
   return { ok: true };
+}
+
+export type JobReportErrorResult =
+  | JobReportErrorOk
+  | {
+      ok: false;
+      error: string;
+      artifactDir?: string;
+      tracePath?: string;
+      videoDir?: string;
+    };
+
+/** 停止当前 UI 任务（SIGTERM），子进程关闭浏览器后写入 trace.zip 与 video/ */
+export async function postJobReportError(jobId: string): Promise<JobReportErrorResult> {
+  const r = await fetch(`/api/jobs/${encodeURIComponent(jobId)}/report-error`, { method: "POST" });
+  const j = (await r.json()) as Record<string, unknown>;
+  if (j.ok === true && typeof j.artifactDir === "string" && typeof j.tracePath === "string" && typeof j.videoDir === "string") {
+    return {
+      ok: true,
+      artifactDir: j.artifactDir,
+      tracePath: j.tracePath,
+      videoDir: j.videoDir,
+      note: typeof j.note === "string" ? j.note : undefined,
+    };
+  }
+  return {
+    ok: false,
+    error: typeof j.error === "string" ? j.error : `HTTP ${r.status}`,
+    artifactDir: typeof j.artifactDir === "string" ? j.artifactDir : undefined,
+    tracePath: typeof j.tracePath === "string" ? j.tracePath : undefined,
+    videoDir: typeof j.videoDir === "string" ? j.videoDir : undefined,
+  };
 }
 
 async function parseJsonResponse<T>(r: Response): Promise<T | null> {

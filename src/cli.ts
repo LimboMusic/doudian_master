@@ -1,11 +1,14 @@
+import path from "node:path";
 import {
   appConfig,
-  getEdgeUserDataDir,
+  assertFxgLoggedInFromCurrentPage,
   launchContext,
   launchEdgePersistentContext,
   log,
   openWorkbenchAndAssertLoggedIn,
+  resolveEdgeUserDataDir,
   saveStorageState,
+  writePageFailSnapshotFiles,
 } from "./utils/index.js";
 import { getFeature, listFeatures } from "./features/index.js";
 import type { Page } from "playwright";
@@ -20,6 +23,7 @@ function printHelp(): void {
   npm run dev -- --save-session     打开浏览器，在终端按 Enter 后保存登录态
   npm run dev -- --save-session=edge  使用 Edge persistent profile 自动导出登录态（免扫码）
   也可：npm run dev -- --save-session --via=edge
+  复用本机已安装的 Edge 登录：EDGE_USER_DATA_DIR=system（或 auto）npm run dev -- --save-session=edge（须先退出 Edge）
   调试可加 headed：PLAYWRIGHT_HEADED=1 npm run dev -- ...
 
 已注册功能:
@@ -67,8 +71,22 @@ async function waitUntilWorkbenchLoggedIn(page: Page): Promise<void> {
   const waitMs = edgeSaveSessionWaitMs();
   const deadline = Date.now() + waitMs;
   let lastErr: unknown;
+  const origin = appConfig.baseUrl.replace(/\/$/, "");
+  const workbench = `${origin}/ffa/mshop/homepage/index`;
+  /** 避免每轮 poll 都 goto：登录页会被反复刷新，验证码/密码无法提交 */
+  const reGotoIntervalMs = Math.min(45_000, Math.max(15_000, Math.floor(waitMs / 20)));
+  let lastGotoAt = 0;
+
+  log.info(
+    `[save-session=edge] 已在当前标签打开工作台地址（首次）；登录过程中请勿切换走该标签。随后仅检测页面状态，约每 ${Math.round(reGotoIntervalMs / 1000)}s 才会再次尝试打开工作台以防卡住。`,
+  );
+
+  await page.goto(workbench, { waitUntil: "domcontentloaded", timeout: 120_000 });
+  lastGotoAt = Date.now();
+
   while (Date.now() < deadline) {
     try {
+      await assertFxgLoggedInFromCurrentPage(page, { settleMs: 800 });
       await openWorkbenchAndAssertLoggedIn(page, appConfig.baseUrl);
       return;
     } catch (e) {
@@ -76,6 +94,11 @@ async function waitUntilWorkbenchLoggedIn(page: Page): Promise<void> {
       const msg = e instanceof Error ? e.message : String(e);
       log.warn("[save-session=edge] 仍未进入工作台（若首次使用，请在 Edge 内完成登录）…", msg);
       await sleep(3000);
+      if (Date.now() - lastGotoAt >= reGotoIntervalMs) {
+        log.info("[save-session=edge] 长时间未进入工作台，再次尝试打开:", workbench);
+        await page.goto(workbench, { waitUntil: "domcontentloaded", timeout: 120_000 }).catch(() => {});
+        lastGotoAt = Date.now();
+      }
     }
   }
   throw new Error(
@@ -121,13 +144,45 @@ async function main(): Promise<void> {
       : await launchContext();
   const { context, page, close } = launched;
 
+  let shutdownOnceRan = false;
+  async function shutdownOnce(): Promise<void> {
+    if (shutdownOnceRan) return;
+    shutdownOnceRan = true;
+    await close();
+  }
+
+  /** Web 控制台「Report error」发 SIGTERM：先截当前页 PNG/HTML，再落盘 trace/video */
+  process.once("SIGTERM", () => {
+    void (async () => {
+      const artifactDir = (process.env.DOUDIAN_UI_ARTIFACT_DIR ?? "").trim();
+      if (artifactDir) {
+        try {
+          const base = path.join(
+            artifactDir,
+            `report-error-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          );
+          await writePageFailSnapshotFiles(page, base);
+        } catch (e) {
+          log.warn("[doudian] SIGTERM 页面临时快照失败:", e);
+        }
+      }
+      await shutdownOnce();
+      process.exit(143);
+    })();
+  });
+
   try {
     if (saveSession.enabled && saveSession.mode === "edge") {
       if (!appConfig.headed) {
         log.info("[save-session=edge] 提示：Edge 导出模式默认 headed（headless=false），与 PLAYWRIGHT_HEADED 无关。");
       }
 
-      log.info("[save-session=edge] EDGE_USER_DATA_DIR(resolved):", getEdgeUserDataDir());
+      const edgeDir = resolveEdgeUserDataDir();
+      log.info(
+        "[save-session=edge] EDGE_USER_DATA_DIR(resolved):",
+        edgeDir.path,
+        edgeDir.source === "system_auto" ? "（本机 Edge User Data 自动路径）" : "",
+      );
       log.info("[save-session=edge] 将写入登录态:", appConfig.storageStatePath);
       log.info(
         "[save-session=edge] 若首次未登录，请在弹出的 Edge 中手动登录；程序会轮询工作台断言，通过后自动保存并退出。",
@@ -170,7 +225,7 @@ async function main(): Promise<void> {
     await feature.run({ page, baseUrl: appConfig.baseUrl, browserContext: context });
     log.info("完成:", feature.displayName);
   } finally {
-    await close();
+    await shutdownOnce();
   }
 }
 

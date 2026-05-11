@@ -83,9 +83,9 @@ function escapeMdCell(s) {
 
 /**
  * @param {string} repoRoot
- * @returns {{ markdown: string, rows: { id: string, displayName: string }[] }}
+ * @returns {{ id: string, displayName: string, dir: string }[]}
  */
-export function buildFeaturesMarkdown(repoRoot) {
+export function listOrderedFeatureModules(repoRoot) {
   const indexPath = join(repoRoot, "src", "features", "index.ts");
   if (!existsSync(indexPath)) {
     throw new Error(`[readme-sync] missing ${relative(repoRoot, indexPath)}`);
@@ -94,7 +94,7 @@ export function buildFeaturesMarkdown(repoRoot) {
   const nameToDir = parseIndexImports(indexTs);
   const ordered = parseFeaturesOrder(indexTs, nameToDir);
 
-  /** @type { { id: string, displayName: string }[] } */
+  /** @type { { id: string, displayName: string, dir: string }[] } */
   const rows = [];
   for (const { dir } of ordered) {
     if (!dir) continue;
@@ -106,8 +106,17 @@ export function buildFeaturesMarkdown(repoRoot) {
     if (!meta.id || !meta.displayName) {
       throw new Error(`[readme-sync] id/displayName not found in ${dir}/index.ts`);
     }
-    rows.push(meta);
+    rows.push({ ...meta, dir });
   }
+  return rows;
+}
+
+/**
+ * @param {string} repoRoot
+ * @returns {{ markdown: string, rows: { id: string, displayName: string }[] }}
+ */
+export function buildFeaturesMarkdown(repoRoot) {
+  const rows = listOrderedFeatureModules(repoRoot).map(({ id, displayName }) => ({ id, displayName }));
 
   const lines = [
     "",

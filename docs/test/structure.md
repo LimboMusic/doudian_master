@@ -6,8 +6,9 @@ Playwright 的 **`testDir`** 指向 **`tests/specs`**，用例文件只放在其
 
 | 路径 | 用途 |
 |------|------|
-| `tests/specs/unit/*.spec.ts` | 无真网 / 子进程隔离类用例 |
-| `tests/specs/e2e/*.e2e.spec.ts` | 真网 E2E，默认 `test.skip` 门禁 |
+| `tests/mcp/scripts/verify-offline.ts` | 无真网：注册表、契约、登录墙、密码登录配置（原 unit spec 逻辑） |
+| `tests/specs/e2e/` | 仅占位 [**README**](../../tests/specs/e2e/README.md)；**不再**放抖店真网 `*.e2e.spec.ts` |
+| `tests/mcp/features/*.md` | Feature 真网验收步骤（AI + Playwright MCP），结论落 `.data/mcp-session-records/` |
 | `tests/actions/` | 页面动作（语义化步骤），可 `import()` **`dist/`** |
 | `tests/pure/` | 纯数据或纯函数（表驱动向量等） |
 | `tests/support/` | 仓库根解析、子进程 worker 等基础设施 |
@@ -59,22 +60,19 @@ test.describe("feature suite", () => {
 ## 条件跳过
 
 ```typescript
-// 测试级别跳过
-test("password login test", async ({ page }) => {
-  test.skip(
-    !process.env.DOUDIAN_E2E_LOGIN,
-    "Set DOUDIAN_E2E_LOGIN=1 to run"
-  );
-  
+// 示例：仅在显式打开开关时跑「可选」用例（换成你项目的 env 名即可）
+test("optional integration", async () => {
+  test.skip(process.env.RUN_OPTIONAL_INTEGRATION !== "1", "Set RUN_OPTIONAL_INTEGRATION=1");
+
   // 测试实现
 });
 
 // describe 级别跳过
-test.describe("E2E login tests", () => {
+test.describe("optional suite", () => {
   test.beforeAll(() => {
-    test.skip(!process.env.DOUDIAN_E2E_LOGIN, "Requires DOUDIAN_E2E_LOGIN=1");
+    test.skip(process.env.RUN_OPTIONAL_INTEGRATION !== "1", "Requires RUN_OPTIONAL_INTEGRATION=1");
   });
-  
+
   test("test 1", async () => {});
   test("test 2", async () => {});
 });
