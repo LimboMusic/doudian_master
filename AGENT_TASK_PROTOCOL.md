@@ -4,7 +4,7 @@
 
 与 **HANDOFF.json**、**.data/harness-runtime.json** 分工见 **harness/README.md**。
 
-
+<!-- harness:intent:start -->
 
 ## 当前功能
 
@@ -24,8 +24,7 @@
 
 环境变量：`DOUDIAN_BASE_URL`、`DOUDIAN_IM_BASE_URL`、`STORAGE_STATE_PATH`、`PLAYWRIGHT_HEADED`。
 
-
-
+<!-- harness:intent:end -->
 ---
 
 ## 提交记录（自动生成）
@@ -226,3 +225,136 @@ f1add62 chore: agent turn handoff (stop hook)
 <!-- harness:auto:end -->
 ```
 
+---
+
+## 提交记录（自动生成）
+
+每条对应一次 **git commit**（按时间顺序追加）。禁用：`HARNESS_SKIP_COMMIT_PROTOCOL_LOG=1` 或内部同步提交。
+
+<!-- harness:commit-log:start -->
+
+- **2026-05-12T00:18:57+08:00** · `4e22a91` · feat: MCP-first tests, feature README sync, xf and web UI updates
+
+<!-- harness:commit-log:end -->
+
+---
+
+## 提交改动明细（自动生成 · commit session）
+
+每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
+
+<!-- harness:commit-detail:start -->
+
+#### `4e22a91` · 2026-05-12 00:18:57 +0800 · feat: MCP-first tests, feature README sync, xf and web UI updates
+
+_medium + stat_
+
+~~~text
+commit 4e22a91e478942401ffc4baf16cab4331c1596dd
+Author: Cursor Hook <hook@local>
+Date:   Tue May 12 00:18:57 2026 +0800
+
+    feat: MCP-first tests, feature README sync, xf and web UI updates
+    
+    - Tests: remove Playwright specs; add verify-offline.ts and tests/mcp layout
+    - Docs/hooks: sync-all-feature-docs, per-feature README under src/features/
+    - Harness: feature-source-meta, MCP + folder readme presets, afterFileEdit hook
+    - xf: ui-pipeline and expanded low-goods flow; page-fail snapshot helper
+    - Web: feature progress components, API/types, FeatureDetailPage
+    - Misc: playwright note, docs/test and README pointers, AGENT_TASK_PROTOCOL trim
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ .cursor/hooks.json                                 |   5 +
+ .cursor/rules/local-mcp-validation.mdc             |  13 +
+ .env.example                                       |   6 +-
+ AGENT_TASK_PROTOCOL.md                             | 508 +-------------
+ README.md                                          |   4 +-
+ docs/CODING_GUIDE.md                               |   2 +-
+ docs/frontend/README.md                            |   1 +
+ docs/frontend/feature-progress-ui.md               | 111 ++++
+ docs/script/README.md                              |   2 +
+ docs/script/feature-module.md                      |   4 +
+ docs/script/mcp-session-record.md                  |  67 ++
+ docs/script/session.md                             |  14 +-
+ docs/test/environment.md                           |  42 +-
+ docs/test/import.md                                |   3 +-
+ docs/test/naming.md                                |   9 +-
+ docs/test/structure.md                             |  22 +-
+ docs/test/tags.md                                  |  14 +-
+ harness/README.md                                  |   7 +-
+ harness/harness.env                                |   3 +
+ harness/hooks/after-file-standards.mjs             |   2 +-
+ harness/hooks/after-file-sync-feature-mcp-docs.mjs | 110 ++++
+ harness/lib/feature-doc-manual-presets.mjs         |  80 +++
+ harness/lib/feature-folder-readme-presets.mjs      |  91 +++
+ harness/lib/feature-source-meta.mjs                |  74 +++
+ harness/lib/sync-all-feature-docs.mjs              |  18 +
+ harness/lib/sync-feature-folder-readme.mjs         | 176 +++++
+ harness/lib/sync-feature-mcp-docs.mjs              | 247 +++++++
+ harness/lib/sync-readme-features.mjs               |  17 +-
+ package.json                                       |   4 +-
+ playwright.config.ts                               |   1 +
+ src/cli.ts                                         |  61 +-
+ src/features/README.md                             |  14 +
+ src/features/chain-smoke/README.md                 |  52 ++
+ src/features/dashboard/README.md                   |  47 ++
+ src/features/feige-workspace/README.md             |  47 ++
+ src/features/login/README.md                       |  50 ++
+ src/features/session-verify/README.md              |  48 ++
+ src/features/xf-ali-find-low-goods/README.md       |  78 +++
+ src/features/xf-ali-find-low-goods/index.ts        | 726 ++++++++++++++++++---
+ src/features/xf-ali-find-low-goods/ui-pipeline.ts  |  83 +++
+ src/server/main.ts                                 |  71 +-
+ src/utils/browser.ts                               |  41 +-
+ src/utils/doudian-session.ts                       |  16 +
+ src/utils/edge-persistent.ts                       |  69 +-
+ src/utils/index.ts                                 |   5 +
+ src/utils/page-fail-snapshot.ts                    |  26 +
+ tests/ARCHITECTURE.md                              | 236 ++-----
+ tests/PLAYWRIGHT_RUN_LOG.md                        |   4 +-
+ tests/README.md                                    |  59 +-
+ tests/fixtures/storage-state-empty.json            |   4 +
+ tests/mcp/README.md                                |  29 +
+ tests/mcp/contracts/features-mcp-registry.ts       |  62 ++
+ tests/mcp/contracts/xf-low-goods-mcp-contract.ts   |  28 +
+ tests/mcp/features/chain-smoke.md                  |  61 ++
+ tests/mcp/features/dashboard.md                    |  58 ++
+ tests/mcp/features/feige-workspace.md              |  57 ++
+ tests/mcp/features/login.md                        |  59 ++
+ tests/mcp/features/session-verify.md               |  55 ++
+ tests/mcp/features/xf-ali-find-low-goods.md        |  83 +++
+ tests/mcp/protocols/offline-checks.md              |  31 +
+ tests/mcp/scripts/verify-offline.ts                | 158 +++++
+ tests/specs/README.md                              |   8 +
+ tests/specs/e2e/login-password.e2e.spec.ts         |  94 ---
+ tests/specs/unit/login-wall-url.spec.ts            |  28 -
+ tests/specs/unit/password-login-config.spec.ts     |  36 -
+ tests/support/spawn-password-login-configured.ts   |  12 +-
+ ...205\245\351\227\250\346\214\207\345\215\227.md" | 117 +---
+ web/src/api/client.ts                              |  33 +
+ web/src/api/types.ts                               |   9 +
+ web/src/components/features/XfLowGoodsProgress.tsx | 165 +++++
+ web/src/lib/feature-routes.ts                      |   3 +
+ web/src/lib/parse-job-steps.ts                     |  87 +++
+ web/src/pages/FeatureDetailPage.tsx                | 180 ++++-
+ web/tsconfig.json                                  |   3 +-
+ web/vite.config.ts                                 |   1 +
+ 75 files changed, 3712 insertions(+), 1139 deletions(-)
+
+~~~
+
+
+<!-- harness:commit-detail:end -->
+
+---
+
+## 最后一次收尾（自动生成）
+
+由 **npm run harness:end** 或收尾关键词触发；禁用本节：`harness/harness.env` 中 `HARNESS_SKIP_PROTOCOL_SYNC=1`。
+
+<!-- harness:auto:start -->
+
+_尚无收尾记录。_
+
+<!-- harness:auto:end -->
