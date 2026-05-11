@@ -62,11 +62,11 @@
     "source": "stop_hook",
     "status": "completed",
     "loop_count": 0,
-    "head_short": "7c252cf",
-    "assistant_text_excerpt": "现在项目里“登录”是**两层实现**： 1. **优先使用已保存的登录态（session/storageState）** 2. **必要时走邮箱密码自动登录流程** 我看了核心代码在 `src/utils/doudian-password-login.ts` 和 `src/utils/doudian-session.ts`，逻辑如下。 --- ### 1) 登录态校验（是否已经登录） 在 `doudian-session.ts` 里有两个入口： - `openWorkbenchAndAssertLoggedIn(page, baseUrl)` - 直接打开抖店工作台：`/ffa/mshop/homepage/index` - 然后检查当前 URL / 页面标题是不是还在登录墙（login/passport/sso 等路径、标题含登录/扫码） - 如果还在登录页就抛错，提示先保存 session - `openFeigeWorkspaceAndAssertLoggedIn(page, imBaseUrl)` - 打开飞鸽工作台路径：`/pc_seller_v2/main/workspace` - 同样判断是否落在登录墙，否则报错 这部分本质是“**断言已登录**”，不是主动输入账号密码。 --- ### 2) 密码登录流程（主动登录） 在 `doudian-password-login.ts` 的 `performPasswordLogin(page, baseUrl)`： - 先检查配置是否完整： - `DOUDIAN_PASSWORD_LOGIN=1` - `DOUDIAN_LOGIN_EMAIL` - `DOUDIAN_LOGIN_PASSWORD` - 打开门户首页 - 尝试点“登录抖店/商家登录”等入口（多套选择器兜底） - 如果没进登录页，会直接跳转到 `/login/common` - 切到“邮箱登录”tab（若默认已是邮箱则继续） - 填邮箱和密码 - 尝试勾选“同意协议”checkbox - 点击登录按钮提交 - 提交后循环等待离开登录墙： - 若检测到验证码/滑块： - `headless` 下直接报错（要求 `PLAYWRIGHT_HEADED=1`） - `headed` 下等待你手动过验证码 - 超时则报错 --- ### 3) 你可以这样理解当前设计 - **日常跑脚本/测试**：走已保存 session，速度快且稳定。 - **session 失效时**：可启用密码登录兜底（但验证码仍可能需要人工处理）。 - 代码里对页面改版做了较多兜底选择器，但如果抖店登录页结构变化太大，仍要重新校准选择器。 --- 如果你愿意，我可以下一步帮你把“这套登录链路在 CLI 命令里是怎么串起来的”（比如 `src/cli.ts` 里何时调用 session 校验、何时触发 password login）也梳理成一张调用流程图式说明。",
+    "head_short": "f1add62",
+    "assistant_text_excerpt": "这个文件**可以“承载登录态”**，但**不负责执行登录动作本身**。 `edge-persistent.ts` 做的是： - 用 `launchPersistentContext(userDataDir, { channel: \"msedge\", headless: false })` 启动 Edge 持久化 profile； - profile 目录默认是 `.data/edge-profile`（可用 `EDGE_USER_DATA_DIR` 改）； - 因为是 persistent context，**你在这个窗口里手动登录一次后，cookie/localStorage 会保留在这个目录**； - 下次再用同一个目录启动，通常就还是登录状态。 所以结论是： - **能实现“登录态复用”**（长期保存）。 - **不能自动输入账号密码登录**（那是 `doudian-password-login.ts` 的职责）。 你可以把它理解成“打开一个会记住你登录状态的 Edge 用户目录”。首次一般仍需要你手动登录（或另外调用密码登录逻辑）。",
     "git_diff_stat": ".env.example                        |   8 +-\n README.md                           |   3 +-\n docs/CODING_GUIDE.md                |   4 +-\n docs/script/session.md              | 149 ++++++++++++++++--------------------\n docs/test/README.md                 |   3 +\n docs/test/import.md                 |   6 +-\n docs/test/naming.md                 |   4 +-\n docs/test/structure.md              |  14 ++++\n package.json                        |   2 +-\n playwright.config.ts                |  12 ++-\n src/cli.ts                          | 107 ++++++++++++++++++++++++--\n src/utils/doudian-session.ts        |   2 +-\n src/utils/index.ts                  |   5 ++\n tests/README.md                     |  42 ++++++----\n tests/login-password.e2e.spec.ts    |  51 ------------\n tests/login-wall-url.spec.ts        |  25 ------\n tests/password-login-config.spec.ts |  80 -------------------\n 17 files changed, 249 insertions(+), 268 deletions(-)",
-    "response_saved_at": "2026-05-11T07:22:23.924Z",
-    "recorded_local": "2026-05-11 15:22",
-    "recorded_at": "2026-05-11T07:22:24.034Z"
+    "response_saved_at": "2026-05-11T07:23:24.405Z",
+    "recorded_local": "2026-05-11 15:23",
+    "recorded_at": "2026-05-11T07:23:24.509Z"
   }
 }
