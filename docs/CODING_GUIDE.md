@@ -101,8 +101,8 @@ web/src/components/ → 函数组件 + @/ 别名导入 + Tailwind 类名顺序
 
 ### 新增测试
 ```typescript
-// 详见：test/naming.md, test/structure.md
-tests/*.spec.ts（单元）或 tests/*.e2e.spec.ts（E2E）
+// 详见：test/naming.md, test/structure.md、tests/README.md
+tests/specs/unit/*.spec.ts（单元）或 tests/specs/e2e/*.e2e.spec.ts（E2E）；共享步骤放 tests/actions/，纯数据放 tests/pure/
 ```
 
 ---

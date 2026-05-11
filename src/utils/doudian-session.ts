@@ -66,7 +66,7 @@ function assertFxgLoggedIn(finalUrl: string, title: string): void {
     /登录|扫码|账号密码/i.test(title);
   if (loginWall && !onWorkbench) {
     throw new Error(
-      "[抖店后台] 仍在登录相关页，请先执行 npm run dev -- --save-session 或检查 storageState",
+      "[抖店后台] 仍在登录相关页，请先执行 npm run dev -- --save-session（或 --save-session=edge）或检查 storageState",
     );
   }
 }

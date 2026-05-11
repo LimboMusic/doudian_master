@@ -10,8 +10,10 @@ import { expect, test } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-// 3. 项目编译后代码
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// 3. 项目编译后代码（推荐 tests/support/repo-root.ts 的 resolveRepoRoot(import.meta.url)，避免手写 `../..` 因目录深度出错）
+import { resolveRepoRoot } from "../../../support/repo-root.js"; // 相对路径按用例文件位置调整
+
+const repoRoot = resolveRepoRoot(import.meta.url);
 
 const pwdHref = pathToFileURL(
   path.join(repoRoot, "dist/utils/doudian-password-login.js")

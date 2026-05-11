@@ -1,5 +1,14 @@
-import { appConfig, launchContext, log, saveStorageState } from "./utils/index.js";
+import {
+  appConfig,
+  getEdgeUserDataDir,
+  launchContext,
+  launchEdgePersistentContext,
+  log,
+  openWorkbenchAndAssertLoggedIn,
+  saveStorageState,
+} from "./utils/index.js";
 import { getFeature, listFeatures } from "./features/index.js";
+import type { Page } from "playwright";
 
 function printHelp(): void {
   const ids = listFeatures()
@@ -9,10 +18,71 @@ function printHelp(): void {
   npm run dev -- --feature=<id>     执行某个页面功能
   npm run dev -- --list             列出全部功能
   npm run dev -- --save-session     打开浏览器，在终端按 Enter 后保存登录态
+  npm run dev -- --save-session=edge  使用 Edge persistent profile 自动导出登录态（免扫码）
+  也可：npm run dev -- --save-session --via=edge
   调试可加 headed：PLAYWRIGHT_HEADED=1 npm run dev -- ...
 
 已注册功能:
 ${ids}`);
+}
+
+function parseVia(argv: string[]): string | undefined {
+  const raw = argv.find((a) => a.startsWith("--via="))?.split("=", 2)[1]?.trim().toLowerCase();
+  return raw || undefined;
+}
+
+function parseSaveSession(argv: string[]): { enabled: boolean; mode: "default" | "edge" } {
+  const via = parseVia(argv);
+
+  const eqArg = argv.find((a) => a.startsWith("--save-session="));
+  if (eqArg) {
+    const mode = eqArg.split("=", 2)[1]?.trim().toLowerCase() ?? "";
+    if (!mode || mode === "1" || mode === "true" || mode === "yes" || mode === "on") {
+      return { enabled: true, mode: via === "edge" ? "edge" : "default" };
+    }
+    if (mode === "edge") {
+      return { enabled: true, mode: "edge" };
+    }
+    throw new Error(`未知 --save-session 模式: ${mode}（支持：edge；或不带值走默认 Chromium 流程）`);
+  }
+
+  if (argv.includes("--save-session")) {
+    return { enabled: true, mode: via === "edge" ? "edge" : "default" };
+  }
+
+  return { enabled: false, mode: "default" };
+}
+
+function edgeSaveSessionWaitMs(): number {
+  const n = Number(process.env.DOUDIAN_EDGE_SAVE_SESSION_WAIT_MS);
+  if (!Number.isFinite(n)) return 600_000;
+  return Math.min(Math.max(Math.floor(n), 5000), 600_000);
+}
+
+async function sleep(ms: number): Promise<void> {
+  await new Promise<void>((resolve) => setTimeout(resolve, ms));
+}
+
+async function waitUntilWorkbenchLoggedIn(page: Page): Promise<void> {
+  const waitMs = edgeSaveSessionWaitMs();
+  const deadline = Date.now() + waitMs;
+  let lastErr: unknown;
+  while (Date.now() < deadline) {
+    try {
+      await openWorkbenchAndAssertLoggedIn(page, appConfig.baseUrl);
+      return;
+    } catch (e) {
+      lastErr = e;
+      const msg = e instanceof Error ? e.message : String(e);
+      log.warn("[save-session=edge] 仍未进入工作台（若首次使用，请在 Edge 内完成登录）…", msg);
+      await sleep(3000);
+    }
+  }
+  throw new Error(
+    `[save-session=edge] 等待超时（${waitMs}ms）：仍未进入抖店工作台。\n` +
+      `请在 Edge 中完成登录后重试；或调大 DOUDIAN_EDGE_SAVE_SESSION_WAIT_MS（上限 600000）。\n` +
+      `最后一次错误: ${lastErr instanceof Error ? lastErr.message : String(lastErr)}`,
+  );
 }
 
 async function main(): Promise<void> {
@@ -28,20 +98,47 @@ async function main(): Promise<void> {
     return;
   }
 
-  const saveSession = argv.includes("--save-session");
+  let saveSession: { enabled: boolean; mode: "default" | "edge" };
+  try {
+    saveSession = parseSaveSession(argv);
+  } catch (e) {
+    log.error(e);
+    process.exitCode = 1;
+    return;
+  }
   const featureArg = argv.find((a) => a.startsWith("--feature="));
   const featureId = featureArg?.split("=", 2)[1];
 
-  if (!featureId && !saveSession) {
+  if (!featureId && !saveSession.enabled) {
     printHelp();
     process.exitCode = 1;
     return;
   }
 
-  const { context, page, close } = await launchContext();
+  const launched =
+    saveSession.enabled && saveSession.mode === "edge"
+      ? await launchEdgePersistentContext()
+      : await launchContext();
+  const { context, page, close } = launched;
 
   try {
-    if (saveSession) {
+    if (saveSession.enabled && saveSession.mode === "edge") {
+      if (!appConfig.headed) {
+        log.info("[save-session=edge] 提示：Edge 导出模式默认 headed（headless=false），与 PLAYWRIGHT_HEADED 无关。");
+      }
+
+      log.info("[save-session=edge] EDGE_USER_DATA_DIR(resolved):", getEdgeUserDataDir());
+      log.info("[save-session=edge] 将写入登录态:", appConfig.storageStatePath);
+      log.info(
+        "[save-session=edge] 若首次未登录，请在弹出的 Edge 中手动登录；程序会轮询工作台断言，通过后自动保存并退出。",
+      );
+
+      await waitUntilWorkbenchLoggedIn(page);
+      await saveStorageState(context);
+      return;
+    }
+
+    if (saveSession.enabled) {
       const origin = appConfig.baseUrl.replace(/\/$/, "");
       const landing = `${origin}/`;
       log.info("[save-session] 正在打开抖店入口（可改 DOUDIAN_BASE_URL）:", landing);

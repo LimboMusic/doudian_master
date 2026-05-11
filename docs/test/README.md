@@ -2,6 +2,9 @@
 
 > 适用于 `tests/` 目录的 Playwright 测试代码。
 
+**流程与目录架构（人类可读长文）**：[tests/ARCHITECTURE.md](../../tests/ARCHITECTURE.md)  
+**最白话 + 两个例子**：[tests/入门指南.md](../../tests/入门指南.md)
+
 ## 文件列表
 
 | 文件 | 内容 |

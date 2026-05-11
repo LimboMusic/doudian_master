@@ -1,5 +1,19 @@
 # 测试结构规范
 
+## 仓库内目录分层（`tests/`）
+
+Playwright 的 **`testDir`** 指向 **`tests/specs`**，用例文件只放在其下；其余目录为库代码：
+
+| 路径 | 用途 |
+|------|------|
+| `tests/specs/unit/*.spec.ts` | 无真网 / 子进程隔离类用例 |
+| `tests/specs/e2e/*.e2e.spec.ts` | 真网 E2E，默认 `test.skip` 门禁 |
+| `tests/actions/` | 页面动作（语义化步骤），可 `import()` **`dist/`** |
+| `tests/pure/` | 纯数据或纯函数（表驱动向量等） |
+| `tests/support/` | 仓库根解析、子进程 worker 等基础设施 |
+
+**原则**：`specs` 里保持 **describe + expect + 环境变量**；DOM 与业务流程进 **`actions`**；静态用例表进 **`pure`**。
+
 ## 基础结构
 
 ```typescript

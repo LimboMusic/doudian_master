@@ -11,7 +11,7 @@ const headed =
   ["1", "true", "yes", "on"].includes(process.env.PLAYWRIGHT_HEADED.trim().toLowerCase());
 
 export default defineConfig({
-  testDir: "tests",
+  testDir: path.join(repoRoot, "tests", "specs"),
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: 0,
@@ -20,7 +20,15 @@ export default defineConfig({
   use: {
     ...devices["Desktop Chrome"],
     headless: !headed,
-    trace: "on-first-retry",
+    /**
+     * 默认保留失败时的证据：
+     * - trace：便于回放（含截图、网络、操作）
+     * - screenshot：失败时落盘
+     * - video：失败时保留录屏
+     */
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+    video: "retain-on-failure",
   },
   timeout: 180_000,
   expect: { timeout: 15_000 },

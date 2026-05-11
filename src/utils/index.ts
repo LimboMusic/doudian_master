@@ -9,4 +9,9 @@ export {
   openWorkbenchAndAssertLoggedIn,
 } from "./doudian-session.js";
 export { launchContext, saveStorageState, type LaunchResult } from "./browser.js";
+export {
+  getEdgeUserDataDir,
+  launchEdgePersistentContext,
+  type LaunchEdgePersistentResult,
+} from "./edge-persistent.js";
 export { log } from "./logger.js";

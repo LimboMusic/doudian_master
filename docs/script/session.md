@@ -1,101 +1,86 @@
-# 登录态检查规范
+# 登录态与会话检查
 
-## 工作台检查
+本文档以仓库内 **真实实现** 为准（避免与历史示例漂移）。
 
-```typescript
-// src/utils/doudian-session.ts
-/**
- * 打开工作台并断言已登录
- * @returns HTTP 状态和最终 URL
- * @throws 如果被重定向到登录页
- */
-export async function openWorkbenchAndAssertLoggedIn(
-  page: Page,
-  baseUrl: string
-): Promise<{ httpStatus: number; finalUrl: string }> {
-  const workbenchUrl = `${baseUrl}/ffa/shop/dashboard`;
-  log.info("[session] 打开工作台:", workbenchUrl);
+## 工作台检查（抖店后台 / fxg）
 
-  const res = await page.goto(workbenchUrl, {
-    waitUntil: "load",
-    timeout: 60_000,
-  });
-  
-  const status = res?.status() ?? 0;
-  const url = page.url();
+实现位置：`src/utils/doudian-session.ts` → `openWorkbenchAndAssertLoggedIn(page, baseUrl)`。
 
-  // 检查是否被重定向到登录页
-  if (isLikelyFxgLoginWall(url)) {
-    throw new Error(`登录态失效，被重定向到登录页: ${url}`);
-  }
+行为摘要：
 
-  log.info("[session] 工作台 HTTP", status, "URL:", url);
-  return { httpStatus: status, finalUrl: url };
-}
+- 打开：`${baseUrl}/ffa/mshop/homepage/index`
+- `waitUntil: "domcontentloaded"`，并短暂 `settle`（默认约 3s）等待重定向稳定
+- 基于 **pathname + title + URL 文本** 判断是否仍在登录墙；若判定为登录墙且不在工作台路径，则抛错
+
+> 注意：该断言刻意避免“只看 URL 是否包含 homepage 关键字”的误判（例如某些登录页 `target_url` 查询串里可能夹带工作台路径）。
+
+## 飞鸽（IM）工作台检查
+
+实现位置：`src/utils/doudian-session.ts` → `openFeigeWorkspaceAndAssertLoggedIn(page, imBaseUrl)`。
+
+默认打开：`${imBaseUrl}/pc_seller_v2/main/workspace`，并用类似的“登录墙 vs 工作台路径”规则断言。
+
+## 用 Edge profile 导出登录态（免扫码 / 免密码登录链路）
+
+背景：密码登录自动化容易被验证码页（例如 `#captcha_container`）干扰。通过复用 **Edge persistent profile** 的长期登录态，可绕开“脚本走密码登录”的路径。
+
+### 命令
+
+在仓库根目录执行（示例）：
+
+```bash
+EDGE_USER_DATA_DIR=.data/edge-profile npm run dev -- --save-session=edge
 ```
 
-## 登录页检测
+等价写法（显式 opt-in）：
 
-```typescript
-/**
- * 判断 URL 是否可能是抖店登录/风控拦截页
- */
-export function isLikelyFxgLoginWall(url: string): boolean {
-  const u = url.toLowerCase();
-  return (
-    u.includes("/login") ||
-    u.includes("/sso/login") ||
-    u.includes("/passport") ||
-    u.includes("/verify") ||
-    u.includes("/captcha")
-  );
-}
+```bash
+npm run dev -- --save-session --via=edge
 ```
 
-## 飞鸽登录态检查
+写出文件路径：
+
+- 默认：`.data/storage-state.json`
+- 覆盖：设置 `STORAGE_STATE_PATH=...`（相对路径会按 `process.cwd()` resolve；见 `src/utils/config.ts`）
+
+### 行为说明
+
+- Edge 模式使用 `chromium.launchPersistentContext(userDataDir, { channel: "msedge", headless: false })`
+  - **强制 headed**（`headless=false`），与 `PLAYWRIGHT_HEADED` 是否开启无关（便于首次手动登录与排查）
+- 程序会轮询调用 `openWorkbenchAndAssertLoggedIn`：
+  - **首次 profile 未登录**：请在弹出的 Edge 内完成登录；登录成功后程序会自动继续并保存
+  - 等待上限默认 10 分钟，可用环境变量调整：`DOUDIAN_EDGE_SAVE_SESSION_WAIT_MS`（5000–600000）
+
+### Profile 目录与锁（重要）
+
+- `EDGE_USER_DATA_DIR`：
+  - 未设置时默认使用：`.data/edge-profile`（推荐，避免抢占系统默认 Edge profile）
+  - 支持相对路径（相对仓库启动时的 `process.cwd()`）
+- **persistent profile 可能被 Edge 锁定**：若目录正被其他 Edge 实例占用，启动会失败。
+  - 处理建议：**关闭正在运行的 Edge** 或改用独立目录（推荐 `.data/edge-profile`）
+
+### 安全与提交纪律
+
+- **不要提交** `.env`、真实账号密码、`storage-state.json`、Edge profile 目录等内容
+- 仓库已 `.gitignore` 忽略 `.data/`（本地产物目录）
+
+## Feature 中的推荐用法
 
 ```typescript
-/**
- * 打开飞鸽工作台并断言已登录
- */
-export async function openImAndAssertLoggedIn(
-  page: Page,
-  imBaseUrl: string
-): Promise<void> {
-  const url = `${imBaseUrl}/`;
-  log.info("[session] 打开飞鸽:", url);
-  
-  await page.goto(url, { waitUntil: "load", timeout: 60_000 });
-  
-  const finalUrl = page.url();
-  if (isLikelyImLoginWall(finalUrl)) {
-    throw new Error(`飞鸽登录态失效: ${finalUrl}`);
-  }
-}
+import { openWorkbenchAndAssertLoggedIn, log } from "../../utils/index.js";
 
-function isLikelyImLoginWall(url: string): boolean {
-  return url.includes("/login") || url.includes("sso");
-}
-```
-
-## 使用模式
-
-```typescript
 export const someFeature: FeatureModule = {
   id: "some-feature",
   displayName: "某功能",
   async run({ page, baseUrl }) {
-    // 1. 先检查登录态
     log.info("[some-feature] 检查登录态...");
-    try {
-      await openWorkbenchAndAssertLoggedIn(page, baseUrl);
-    } catch (e) {
-      log.error("[some-feature] 登录态检查失败:", e);
-      throw new Error("请先执行 npm run dev -- --save-session 登录");
-    }
-    
-    // 2. 登录态有效，继续执行功能
-    // ...
+    await openWorkbenchAndAssertLoggedIn(page, baseUrl);
+    // ... 继续业务步骤 ...
   },
 };
 ```
+
+若断言失败，CLI 侧常见提示是重新导出登录态：
+
+- `npm run dev -- --save-session`（Chromium 干净上下文 + 终端 Enter 写入）
+- 或 `npm run dev -- --save-session=edge`（Edge persistent profile 自动导出）

@@ -17,7 +17,7 @@
     "ui:start": "npm run build && npm run ui:build && node dist/server/main.js",
     "build": "tsc",
     "test": "npm run build && playwright test",
-    "test:unit": "npm run build && playwright test tests/login-wall-url.spec.ts tests/password-login-config.spec.ts",
+    "test:unit": "npm run build && playwright test unit/login-wall-url.spec.ts unit/password-login-config.spec.ts",
     "start": "node dist/cli.js",
     "browser:install": "playwright install chromium",
     "codegen": "playwright codegen",
@@ -44,6 +44,7 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
+    "@playwright/mcp": "^0.0.75",
     "@playwright/test": "^1.59.1",
     "@tailwindcss/vite": "^4.3.0",
     "@types/express": "^4.17.21",

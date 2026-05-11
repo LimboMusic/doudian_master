@@ -4,8 +4,8 @@
 
 | 类型 | 命名 | 示例 |
 |------|------|------|
-| 单元测试 | `*.spec.ts` | `password-login-config.spec.ts` |
-| E2E 测试 | `*.e2e.spec.ts` | `login-password.e2e.spec.ts` |
+| 单元测试 | `*.spec.ts`（放在 `tests/specs/unit/`） | `tests/specs/unit/password-login-config.spec.ts` |
+| E2E 测试 | `*.e2e.spec.ts`（放在 `tests/specs/e2e/`） | `tests/specs/e2e/login-password.e2e.spec.ts` |
 
 ## 测试 describe 命名
 
