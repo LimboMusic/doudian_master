@@ -62,11 +62,11 @@
     "source": "stop_hook",
     "status": "completed",
     "loop_count": 0,
-    "head_short": "ff459db",
-    "assistant_text_excerpt": "可以，当前项目已经支持这个用法，直接走 `save-session=edge` 即可。 你按下面做： 1. 先确保依赖装好 ```bash npm install ``` 2. 用 Edge 持久模式启动登录态采集 ```bash npm run dev -- --save-session=edge ``` 3. 会弹出 Edge（有持久 profile），你在里面登录抖店后台。 4. 登录成功进入工作台后，程序会自动检测并把登录态导出到 `storageState`（路径由 `.env`/默认配置决定），然后退出。 --- ### 建议先配这两个环境变量（可选但推荐） 在 `.env` 里加： ```env EDGE_USER_DATA_DIR=/你的固定目录/edge-profile DOUDIAN_EDGE_SAVE_SESSION_WAIT_MS=600000 ``` - `EDGE_USER_DATA_DIR`：固定本地 Edge 用户数据目录，后续可复用同一登录态 - `DOUDIAN_EDGE_SAVE_SESSION_WAIT_MS`：最长等待你完成登录的时间（毫秒） --- ### 登录后如何验证可用 再跑你平时功能命令（`--feature=...`），如果不再跳登录墙，就说明登录态已生效。 如果你告诉我你常用的 `feature id`，我可以给你一条“登录后验证命令”直接复制执行。",
+    "head_short": "c82613d",
+    "assistant_text_excerpt": "你说得对，我这边可以用 Playwright MCP 控制浏览器，但需要说明一个关键点： - 我现在能控制的是**当前 MCP 提供的浏览器会话** - 不是你桌面上已经打开的那一个“本地 Edge 实例”（除非它暴露了可连接的 CDP 端口并且当前环境可达） 我刚已经通过 MCP 打开了抖店官网页面，说明这条链路可用。 如果你的目标是“**必须复用你本机已登录的 Edge 用户态**”，正确做法是 **连接本地 Edge 的 CDP**。 --- 你本机可以这样做（最稳）： 1. 先手动关闭所有 Edge（避免 profile 被占用） 2. 用远程调试端口启动 Edge（示例） ```bash \"/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge\" \\ --remote-debugging-port=9222 \\ --user-data-dir=\"/tmp/edge-cdp-profile\" ``` 3. 在这个 Edge 里登录抖店 4. 用 Playwright 连接该浏览器（`chromium.connectOverCDP(\"http://127.0.0.1:9222\")`） 5. 导出 storageState --- 如果你愿意，我可以直接帮你把项目里加一个命令，比如： - `npm run dev -- --save-session=cdp` 它会自动： - 连接 `CDP_URL`（默认 `http://127.0.0.1:9222`） - 取第一个 context/page - 检查已进入抖店工作台 - 保存 `storageState` 你只要先把本机 Edge 按上面第 2 步启动并登录即可。",
     "git_diff_stat": ".env.example                        |   8 +-\n README.md                           |   3 +-\n docs/CODING_GUIDE.md                |   4 +-\n docs/script/session.md              | 149 ++++++++++++++++--------------------\n docs/test/README.md                 |   3 +\n docs/test/import.md                 |   6 +-\n docs/test/naming.md                 |   4 +-\n docs/test/structure.md              |  14 ++++\n package.json                        |   2 +-\n playwright.config.ts                |  12 ++-\n src/cli.ts                          | 107 ++++++++++++++++++++++++--\n src/utils/doudian-session.ts        |   2 +-\n src/utils/index.ts                  |   5 ++\n tests/README.md                     |  42 ++++++----\n tests/login-password.e2e.spec.ts    |  51 ------------\n tests/login-wall-url.spec.ts        |  25 ------\n tests/password-login-config.spec.ts |  80 -------------------\n 17 files changed, 249 insertions(+), 268 deletions(-)",
-    "response_saved_at": "2026-05-11T07:26:58.961Z",
-    "recorded_local": "2026-05-11 15:26",
-    "recorded_at": "2026-05-11T07:26:59.062Z"
+    "response_saved_at": "2026-05-11T07:28:21.669Z",
+    "recorded_local": "2026-05-11 15:28",
+    "recorded_at": "2026-05-11T07:28:21.781Z"
   }
 }
