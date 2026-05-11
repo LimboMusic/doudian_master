@@ -62,11 +62,11 @@
     "source": "stop_hook",
     "status": "completed",
     "loop_count": 0,
-    "head_short": "4bf7eba",
-    "assistant_text_excerpt": "已在 **`tests/ARCHITECTURE.md`** 写好一份给人看的**全流程说明**（目标、目录、`testDir`、从安装到跑 E2E、三条现有用例的数据流、mermaid 图、与 `features`/`harness` 的关系、新增用例清单、排障表、相关文件索引）。 同时在 **`tests/README.md`** 开头加了指向该文档的链接；在 **`docs/test/README.md`** 里也加了一行入口，方便从规范文档跳过去。 若要直接打开：`tests/ARCHITECTURE.md`。",
-    "git_diff_stat": ".env.example                        |  2 +-\n docs/CODING_GUIDE.md                |  4 +-\n docs/test/README.md                 |  2 +\n docs/test/import.md                 |  6 ++-\n docs/test/naming.md                 |  4 +-\n docs/test/structure.md              | 14 +++++++\n package.json                        |  2 +-\n playwright.config.ts                |  2 +-\n tests/README.md                     | 40 +++++++++++++------\n tests/login-password.e2e.spec.ts    | 51 -----------------------\n tests/login-wall-url.spec.ts        | 25 ------------\n tests/password-login-config.spec.ts | 80 -------------------------------------\n 12 files changed, 54 insertions(+), 178 deletions(-)",
-    "response_saved_at": "2026-05-11T06:05:53.556Z",
-    "recorded_local": "2026-05-11 14:05",
-    "recorded_at": "2026-05-11T06:05:53.714Z"
+    "head_short": "70c6295",
+    "assistant_text_excerpt": "已经加了一份 **`tests/入门指南.md`**，专门用**大白话 + 比喻 + 两个完整例子**说明流程和架构： 1. **例子一**：`isLikelyFxgLoginWall` —— `pure` 里的表、`spec` 里怎么循环对答案、`dist` 像「官方公式」。 2. **例子二**：`isPasswordLoginConfigured` —— 为什么要**单独开一个小进程**，`worker` 和 `password-login-config.spec.ts` 各自干啥。 文里还用「考卷 / 答题步骤 / 条件表 / 考场草稿纸」对应 **`specs` / `actions` / `pure` / `support`**，并写清 **`npm run test:unit` 时先后发生什么**。 入口已接好： - **`tests/README.md`**：第一条链到入门指南，第二条链到 ARCHITECTURE。 - **`tests/ARCHITECTURE.md`** 和 **`docs/test/README.md`**：各加了一句指向 **`入门指南.md`**。 你本地直接打开：**`tests/入门指南.md`** 即可。",
+    "git_diff_stat": ".env.example                        |  2 +-\n docs/CODING_GUIDE.md                |  4 +-\n docs/test/README.md                 |  3 ++\n docs/test/import.md                 |  6 ++-\n docs/test/naming.md                 |  4 +-\n docs/test/structure.md              | 14 +++++++\n package.json                        |  2 +-\n playwright.config.ts                |  2 +-\n tests/README.md                     | 41 +++++++++++++------\n tests/login-password.e2e.spec.ts    | 51 -----------------------\n tests/login-wall-url.spec.ts        | 25 ------------\n tests/password-login-config.spec.ts | 80 -------------------------------------\n 12 files changed, 56 insertions(+), 178 deletions(-)",
+    "response_saved_at": "2026-05-11T06:15:20.124Z",
+    "recorded_local": "2026-05-11 14:15",
+    "recorded_at": "2026-05-11T06:15:20.293Z"
   }
 }
