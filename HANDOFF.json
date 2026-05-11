@@ -62,11 +62,11 @@
     "source": "stop_hook",
     "status": "completed",
     "loop_count": 0,
-    "head_short": "5069534",
-    "assistant_text_excerpt": "已完成这些事： ## 1. 实际跑测 - 用 **`npm install --cache \"$(pwd)/.npm-cache\"`** 装依赖（避开你本机 `~/.npm` 权限问题）。 - **第一次** `npm run test:unit` **失败**：`specs` 里用了错误的 `../../../`，把 `pure` / `support` 指到仓库根而不是 `tests/`。 - **已修正**为 `../../…`（`unit`、`e2e` 三处 import），再跑 **全部通过**。 - **`npm run test:unit`**：**11 passed**（约 0.49s）。 - **`npm run test`**：**11 passed，1 skipped**（E2E 未设 `DOUDIAN_E2E_LOGIN=1` 时跳过，属预期）。 ## 2. 记录文档位置 过程（环境、命令、完整终端输出、失败原因、修改说明、全量测试结果）写在： **[`tests/PLAYWRIGHT_RUN_LOG.md`](tests/PLAYWRIGHT_RUN_LOG.md)** 并在 **`tests/README.md`** 里加了一行入口链接。 说明：本次 **unit 用例不启 Chromium**，未执行 `browser:install`；若你跑 E2E，需要先装浏览器。",
-    "git_diff_stat": ".env.example                        |  2 +-\n docs/CODING_GUIDE.md                |  4 +-\n docs/test/README.md                 |  3 ++\n docs/test/import.md                 |  6 ++-\n docs/test/naming.md                 |  4 +-\n docs/test/structure.md              | 14 +++++++\n package.json                        |  2 +-\n playwright.config.ts                |  2 +-\n tests/README.md                     | 42 +++++++++++++------\n tests/login-password.e2e.spec.ts    | 51 -----------------------\n tests/login-wall-url.spec.ts        | 25 ------------\n tests/password-login-config.spec.ts | 80 -------------------------------------\n 12 files changed, 57 insertions(+), 178 deletions(-)",
-    "response_saved_at": "2026-05-11T06:34:46.952Z",
-    "recorded_local": "2026-05-11 14:34",
-    "recorded_at": "2026-05-11T06:34:47.180Z"
+    "head_short": "e4cfcea",
+    "assistant_text_excerpt": "已加上「截图/录屏」能力与说明（**自动产物**，跑一次 E2E 就会生成）。 ## 变更点 - **`playwright.config.ts`**：开启失败证据保留 - `trace: \"retain-on-failure\"` - `screenshot: \"only-on-failure\"` - `video: \"retain-on-failure\"` - **`tests/specs/e2e/login-password.e2e.spec.ts`**：在关键节点**主动截图并 attach**（即使成功也会保存） - `landing.png` - `after-password-login.png` - `workbench.png` - **`tests/PLAYWRIGHT_RUN_LOG.md`**：新增一章 **「截图 / 录屏 / Trace（证据产物）」** - 解释为什么这次 unit 跑不出页面证据 - 告诉你怎么手动跑一次 E2E 来生成 `test-results/` 下的 `*.png / *.webm / *.zip` ## 产物在哪 默认都在仓库根目录的 **`test-results/`** 下（Playwright 自动生成）。 只要你本地开了 E2E（设 `DOUDIAN_E2E_LOGIN=1`）跑： ```bash npm run build PLAYWRIGHT_HEADED=1 DOUDIAN_E2E_LOGIN=1 DOUDIAN_PASSWORD_LOGIN=1 \\ npx playwright test e2e/login-password.e2e.spec.ts ``` 就会看到截图（成功也有）以及失败时的录屏/trace。",
+    "git_diff_stat": ".env.example                        |  2 +-\n docs/CODING_GUIDE.md                |  4 +-\n docs/test/README.md                 |  3 ++\n docs/test/import.md                 |  6 ++-\n docs/test/naming.md                 |  4 +-\n docs/test/structure.md              | 14 +++++++\n package.json                        |  2 +-\n playwright.config.ts                | 12 +++++-\n tests/README.md                     | 42 +++++++++++++------\n tests/login-password.e2e.spec.ts    | 51 -----------------------\n tests/login-wall-url.spec.ts        | 25 ------------\n tests/password-login-config.spec.ts | 80 -------------------------------------\n 12 files changed, 66 insertions(+), 179 deletions(-)",
+    "response_saved_at": "2026-05-11T06:38:05.777Z",
+    "recorded_local": "2026-05-11 14:38",
+    "recorded_at": "2026-05-11T06:38:05.944Z"
   }
 }
