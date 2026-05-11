@@ -233,7 +233,10 @@ f1add62 chore: agent turn handoff (stop hook)
 
 <!-- harness:commit-log:start -->
 
+
+
 - **2026-05-12T00:18:57+08:00** · `4e22a91` · feat: MCP-first tests, feature README sync, xf and web UI updates
+- **2026-05-12T00:41:00+08:00** · `dce6177` · feat: storage watch autosave and commit-msg gate for stop hook
 
 <!-- harness:commit-log:end -->
 
@@ -244,6 +247,8 @@ f1add62 chore: agent turn handoff (stop hook)
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 #### `4e22a91` · 2026-05-12 00:18:57 +0800 · feat: MCP-first tests, feature README sync, xf and web UI updates
 
@@ -341,6 +346,46 @@ Date:   Tue May 12 00:18:57 2026 +0800
  web/tsconfig.json                                  |   3 +-
  web/vite.config.ts                                 |   1 +
  75 files changed, 3712 insertions(+), 1139 deletions(-)
+
+~~~
+
+---
+
+#### `dce6177` · 2026-05-12 00:41:00 +0800 · feat: storage watch autosave and commit-msg gate for stop hook
+
+_medium + stat_
+
+~~~text
+commit dce61771d56bf8239e45b9dfa476a5914ca0e4a8
+Author: Cursor Hook <hook@local>
+Date:   Tue May 12 00:41:00 2026 +0800
+
+    feat: storage watch autosave and commit-msg gate for stop hook
+    
+    - Add --save-session=watch and storage-state-autosave (URL/title edge + optional FXG response envs).
+    
+    - login: write STORAGE_STATE_PATH after workbench verify when DOUDIAN_SAVE_SESSION_AFTER_LOGIN.
+    
+    - commit-msg hook blocks trivial stop-hook commits (HANDOFF-only, churn threshold); document HARNESS_* overrides.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ .env.example                               |  10 +-
+ .githooks/commit-msg                       |   6 ++
+ README.md                                  |   7 +-
+ docs/script/session.md                     |   1 +
+ harness/README.md                          |   7 ++
+ harness/git/check-commit-msg-stop-hook.mjs | 100 +++++++++++++++++
+ harness/harness.env                        |   5 +
+ harness/lib/session-end-core.mjs           |  11 +-
+ src/cli.ts                                 |  47 +++++++-
+ src/features/login/README.md               |   2 +-
+ src/features/login/index.ts                |   7 +-
+ src/utils/config.ts                        |   2 +-
+ src/utils/doudian-session.ts               |  12 ++-
+ src/utils/index.ts                         |   2 +
+ src/utils/storage-state-autosave.ts        | 165 +++++++++++++++++++++++++++++
+ 15 files changed, 366 insertions(+), 18 deletions(-)
 
 ~~~
 
