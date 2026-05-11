@@ -62,11 +62,11 @@
     "source": "stop_hook",
     "status": "completed",
     "loop_count": 0,
-    "head_short": "70c6295",
-    "assistant_text_excerpt": "已经加了一份 **`tests/入门指南.md`**，专门用**大白话 + 比喻 + 两个完整例子**说明流程和架构： 1. **例子一**：`isLikelyFxgLoginWall` —— `pure` 里的表、`spec` 里怎么循环对答案、`dist` 像「官方公式」。 2. **例子二**：`isPasswordLoginConfigured` —— 为什么要**单独开一个小进程**，`worker` 和 `password-login-config.spec.ts` 各自干啥。 文里还用「考卷 / 答题步骤 / 条件表 / 考场草稿纸」对应 **`specs` / `actions` / `pure` / `support`**，并写清 **`npm run test:unit` 时先后发生什么**。 入口已接好： - **`tests/README.md`**：第一条链到入门指南，第二条链到 ARCHITECTURE。 - **`tests/ARCHITECTURE.md`** 和 **`docs/test/README.md`**：各加了一句指向 **`入门指南.md`**。 你本地直接打开：**`tests/入门指南.md`** 即可。",
+    "head_short": "082173f",
+    "assistant_text_excerpt": "在这个仓库里，**先 `build` 再测**主要是因为：**当前这些 Playwright 用例测的不是「磁盘上的 `tests/*.ts`」本身，而是测「已经编译好的 `src/`」——也就是 `dist/` 里的 `.js`。** 具体一点： 1. **用例里写的是** `import()` 去加载 **`dist/utils/doudian-password-login.js`**、`dist/utils/index.js` 等。 2. 这些文件**只有跑过 `tsc`（`npm run build`）之后才会出现在 `dist/`**。 3. 若没 build，`dist` 不存在或过期，动态 import 会直接失败，测到的也不是你刚改的 `src` 逻辑。 所以：**不是 Playwright「必须先 build」**，而是**这套测试故意绑在 `dist` 上**，和 **`npm run dev` 实际跑 CLI 用的是同一套编译结果**，避免「源码能跑、编译后挂了」这种偏差。 --- **能不能不 build 直接测？** - **可以改架构**，例如用 `tsx` 直接从 `src/**/*.ts` 拉模块进测试，或把要测的逻辑抽成纯包再用别的工具测。 - **但在当前设计下不行**：测试入口依赖的就是 **`dist/`**。 日常记一句：**改完 `src/` 想跑这些测试 → 先 `build`（或直接用 `npm run test` / `test:unit`，脚本里已经带了 `build`）。**",
     "git_diff_stat": ".env.example                        |  2 +-\n docs/CODING_GUIDE.md                |  4 +-\n docs/test/README.md                 |  3 ++\n docs/test/import.md                 |  6 ++-\n docs/test/naming.md                 |  4 +-\n docs/test/structure.md              | 14 +++++++\n package.json                        |  2 +-\n playwright.config.ts                |  2 +-\n tests/README.md                     | 41 +++++++++++++------\n tests/login-password.e2e.spec.ts    | 51 -----------------------\n tests/login-wall-url.spec.ts        | 25 ------------\n tests/password-login-config.spec.ts | 80 -------------------------------------\n 12 files changed, 56 insertions(+), 178 deletions(-)",
-    "response_saved_at": "2026-05-11T06:15:20.124Z",
-    "recorded_local": "2026-05-11 14:15",
-    "recorded_at": "2026-05-11T06:15:20.293Z"
+    "response_saved_at": "2026-05-11T06:25:46.873Z",
+    "recorded_local": "2026-05-11 14:25",
+    "recorded_at": "2026-05-11T06:25:47.055Z"
   }
 }
