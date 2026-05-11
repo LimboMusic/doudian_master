@@ -96,6 +96,8 @@
 
 
 
+
+
 - **2026-05-10T21:37:16+08:00** · `bf18e9b` · feat: web console, API server, feige & xf features
 - **2026-05-10T21:54:08+08:00** · `b9a2656` · feat(harness): optional stop-triggered code review followup
 - **2026-05-10T22:06:55+08:00** · `8b8026c` · feat: hook usage tracking wrapper and dashboard charts
@@ -107,6 +109,7 @@
 - **2026-05-11T02:40:38+08:00** · `755a155` · docs: add coding standards and automatic reminder hook
 - **2026-05-11T02:43:22+08:00** · `ef40f88` · docs: add human-readable summary to coding standards commit
 - **2026-05-11T02:44:58+08:00** · `211edd3` · docs: remove CODING_STANDARDS.md in favor of split docs/
+- **2026-05-11T10:19:13+08:00** · `730b22a` · docs: add harness-session-framework skill and evaluation documentation
 
 <!-- harness:commit-log:end -->
 
@@ -117,6 +120,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -574,6 +579,45 @@ Date:   Mon May 11 02:44:58 2026 +0800
 
  CODING_STANDARDS.md | 583 ----------------------------------------------------
  1 file changed, 583 deletions(-)
+
+~~~
+
+---
+
+#### `730b22a` · 2026-05-11 10:19:13 +0800 · docs: add harness-session-framework skill and evaluation documentation
+
+_medium + stat_
+
+~~~text
+commit 730b22aba13844e6be406ddd660b417a3b1d9693
+Author: Cursor Hook <hook@local>
+Date:   Mon May 11 10:19:13 2026 +0800
+
+    docs: add harness-session-framework skill and evaluation documentation
+    
+    Add comprehensive Harness Session Framework skill files under
+    .cursor/skills/harness-session-framework/ including:
+    - SKILL.md: main skill documentation with quick start and configuration
+    - architecture.md: dual-track handoff design details
+    - hooks.md: hook reference documentation
+    - env-config.md: environment variable reference
+    - examples.md: sample workflows
+    - install.mjs: automated installer script
+    
+    Also add docs/harness-evaluation.md with a detailed engineering
+    assessment of the Harness framework covering architecture,
+    automation, pros/cons, and improvement suggestions.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ .cursor/skills/harness-session-framework/SKILL.md  | 304 +++++++++++++
+ .../harness-session-framework/architecture.md      | 185 ++++++++
+ .../skills/harness-session-framework/env-config.md | 143 +++++++
+ .../skills/harness-session-framework/examples.md   | 445 ++++++++++++++++++++
+ .cursor/skills/harness-session-framework/hooks.md  | 165 ++++++++
+ .../harness-session-framework/scripts/install.mjs  | 284 +++++++++++++
+ docs/harness-evaluation.md                         | 468 +++++++++++++++++++++
+ 7 files changed, 1994 insertions(+)
 
 ~~~
 
