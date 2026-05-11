@@ -632,6 +632,41 @@ Date:   Mon May 11 10:19:13 2026 +0800
 
 <!-- harness:auto:start -->
 
-_尚无收尾记录。_
+- **本地时间**：`2026-05-11 15:42`
+- **handoff_tier**：`fast`
+- **session_prompt**：`commit`
+- **hook_note**：`已检测收尾关键词（tier=fast）。 已执行 git add -A 并提交。`
+- **head_short**：`210dc91`
+- **conversation_id**：`824f0834-1b0c-46e1-88ed-a0d27a33a295`
+
+**git_digest_excerpt**
+
+```text
+#### `git status -sb`
+
+```text
+## main...origin/main [ahead 33]
+```
+
+*无本地锚点（首次在本机收尾，或已删除 .data/session-log-anchor）* **最近 15 条提交：**
+
+```text
+210dc91 chore: 会话收尾 2026-05-11 07:42
+b5f3fd5 chore: agent turn handoff (stop hook)
+a45780c chore: agent turn handoff (stop hook)
+daaecbc chore: agent turn handoff (stop hook)
+129931c chore: agent turn handoff (stop hook)
+48c8a1d chore: agent turn handoff (stop hook)
+d81108a chore: agent turn handoff (stop hook)
+46a51c8 chore: agent turn handoff (stop hook)
+c82613d chore: agent turn handoff (stop hook)
+ff459db chore: agent turn handoff (stop hook)
+7da201c chore: agent turn handoff (stop hook)
+4ce03c9 chore: agent turn handoff (stop hook)
+f1add62 chore: agent turn handoff (stop hook)
+7c252cf chore: agent turn handoff (stop hook)
+36bc05b chore: agent turn handoff (stop hook)
+```
+```
 
 <!-- harness:auto:end -->

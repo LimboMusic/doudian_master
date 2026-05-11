@@ -2,15 +2,15 @@
   "version": 1,
   "schema": "doudian-master-handoff",
   "handoff_tier": "fast",
-  "updated_at": "2026-05-08T14:15:56.201Z",
-  "updated_at_local": "2026-05-08 22:15",
-  "session_end_prompt": "完成",
-  "conversation_id": null,
-  "hook_note": "CLI harness:end（tier=fast）。 工作区无变更，已跳过 commit。",
+  "updated_at": "2026-05-11T07:42:46.420Z",
+  "updated_at_local": "2026-05-11 15:42",
+  "session_end_prompt": "commit",
+  "conversation_id": "824f0834-1b0c-46e1-88ed-a0d27a33a295",
+  "hook_note": "已检测收尾关键词（tier=fast）。 已执行 git add -A 并提交。",
   "git": {
-    "head": "caefa9273673086e0c7269ea86b09f3605073ce5",
-    "head_short": "caefa92",
-    "anchor_before": "4d18ce213991d3b4910cdefebd05d6c5ed21f0ee"
+    "head": "210dc91e349586cd3963aa73bb7f562feb8f14ab",
+    "head_short": "210dc91",
+    "anchor_before": null
   },
   "todolist": {
     "task_ids_in_prompt": [],
@@ -18,37 +18,8 @@
     "skipped": []
   },
   "files_touched": [
-    ".cursor/hooks.json",
-    ".cursor/rules/harness-skills.mdc",
-    ".env.example",
-    ".gitattributes",
-    ".gitignore",
-    "AGENT_SESSION_LOG.md",
     "AGENT_TASK_PROTOCOL.md",
-    "AGENT_UPDATE_LOG.md",
-    "HANDOFF.json",
-    "harness/README.md",
-    "harness/cli/end-session.mjs",
-    "harness/git/run-post-commit.mjs",
-    "harness/git/update-log-append-commit.mjs",
-    "harness/harness.env",
-    "harness/hooks/after-file-verify.mjs",
-    "harness/hooks/agent-stop.mjs",
-    "harness/hooks/post-tool-failure-runtime.mjs",
-    "harness/hooks/post-tool-runtime.mjs",
-    "harness/hooks/prompt-session-end.mjs",
-    "harness/hooks/session-start-context.mjs",
-    "harness/lib/cognitive-modes.mjs",
-    "harness/lib/load-harness-env.mjs",
-    "harness/lib/protocol-sync.mjs",
-    "harness/lib/runtime-state.mjs",
-    "harness/lib/session-end-core.mjs",
-    "harness/lib/verify-evidence.mjs",
-    "harness/skills/README.md",
-    "harness/skills/commit.md",
-    "harness/skills/handoff.md",
-    "harness/skills/start.md",
-    "package.json"
+    "HANDOFF.json"
   ],
   "next_suggested": [
     "Read HANDOFF.json (this file) for structured state.",
@@ -57,7 +28,7 @@
     "Read harness/README.md for harness design.",
     "Run npm run build (or project checks) if code changed."
   ],
-  "git_digest_markdown": "#### `git status -sb`\n\n```text\n## main...origin/main [ahead 14]\n```\n\n#### 自上一 Session 起的新提交（`4d18ce2…→caefa92`）\n\n```text\ncaefa92 feat(harness): repo env defaults and protocol YAML sync\ne9ed936 refactor(harness): dual-track protocol + runtime; drop session/update logs\n3f3ad80 chore: sync log files\n3ddfa7f feat(harness): add verification evidence gate and auto reasoning-mode switch\n```\n\n#### 上述提交的累计 `diff --stat`\n\n```text\n.cursor/hooks.json                          |  34 +++-\n .cursor/rules/harness-skills.mdc            |   6 +\n .env.example                                |   2 +\n .gitattributes                              |   3 +\n .gitignore                                  |   1 +\n AGENT_SESSION_LOG.md                        |  51 ------\n AGENT_TASK_PROTOCOL.yaml                    |  14 ++\n AGENT_UPDATE_LOG.md                         |  84 ----------\n HANDOFF.json                                |  28 ++--\n harness/README.md                           | 139 +++++++---------\n harness/cli/end-session.mjs                 |  20 ++-\n harness/git/run-post-commit.mjs             |  19 +--\n harness/git/update-log-append-commit.mjs    |  64 -------\n harness/harness.env                         |  36 ++++\n harness/hooks/after-file-verify.mjs         |  64 +++++++\n harness/hooks/agent-stop.mjs                |   9 +\n harness/hooks/post-tool-failure-runtime.mjs |  36 ++++\n harness/hooks/post-tool-runtime.mjs         |  36 ++++\n harness/hooks/prompt-session-end.mjs        |  21 ++-\n harness/hooks/session-start-context.mjs     |  59 +++++--\n harness/lib/cognitive-modes.mjs             | 238 ++++++++++++++++++++++++++\n harness/lib/load-harness-env.mjs            |  51 ++++++\n harness/lib/protocol-sync.mjs               |  88 ++++++++++\n harness/lib/runtime-state.mjs               |  99 +++++++++++\n harness/lib/session-end-core.mjs            | 249 +++++++---------------------\n harness/lib/verify-evidence.mjs             | 221 ++++++++++++++++++++++++\n harness/skills/README.md                    |  11 ++\n harness/skills/commit.md                    |  36 ++++\n harness/skills/handoff.md                   |  87 ++++++++++\n harness/skills/start.md                     |  38 +++++\n package.json                                |   3 +-\n 31 files changed, 1330 insertions(+), 517 deletions(-)\n```",
+  "git_digest_markdown": "#### `git status -sb`\n\n```text\n## main...origin/main [ahead 33]\n```\n\n*无本地锚点（首次在本机收尾，或已删除 .data/session-log-anchor）* **最近 15 条提交：**\n\n```text\n210dc91 chore: 会话收尾 2026-05-11 07:42\nb5f3fd5 chore: agent turn handoff (stop hook)\na45780c chore: agent turn handoff (stop hook)\ndaaecbc chore: agent turn handoff (stop hook)\n129931c chore: agent turn handoff (stop hook)\n48c8a1d chore: agent turn handoff (stop hook)\nd81108a chore: agent turn handoff (stop hook)\n46a51c8 chore: agent turn handoff (stop hook)\nc82613d chore: agent turn handoff (stop hook)\nff459db chore: agent turn handoff (stop hook)\n7da201c chore: agent turn handoff (stop hook)\n4ce03c9 chore: agent turn handoff (stop hook)\nf1add62 chore: agent turn handoff (stop hook)\n7c252cf chore: agent turn handoff (stop hook)\n36bc05b chore: agent turn handoff (stop hook)\n```",
   "last_agent_turn": {
     "source": "stop_hook",
     "status": "completed",
