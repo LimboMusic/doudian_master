@@ -2,6 +2,7 @@ import path from "node:path";
 import {
   appConfig,
   assertFxgLoggedInFromCurrentPage,
+  attachFxgStorageStateAutosave,
   launchContext,
   launchEdgePersistentContext,
   log,
@@ -21,6 +22,7 @@ function printHelp(): void {
   npm run dev -- --feature=<id>     执行某个页面功能
   npm run dev -- --list             列出全部功能
   npm run dev -- --save-session     打开浏览器，在终端按 Enter 后保存登录态
+  npm run dev -- --save-session=watch  Chromium：监听导航，登录成功后自动刷新 STORAGE_STATE_PATH，按 Enter 退出
   npm run dev -- --save-session=edge  使用 Edge persistent profile 自动导出登录态（免扫码）
   也可：npm run dev -- --save-session --via=edge
   复用本机已安装的 Edge 登录：EDGE_USER_DATA_DIR=system（或 auto）npm run dev -- --save-session=edge（须先退出 Edge）
@@ -35,7 +37,7 @@ function parseVia(argv: string[]): string | undefined {
   return raw || undefined;
 }
 
-function parseSaveSession(argv: string[]): { enabled: boolean; mode: "default" | "edge" } {
+function parseSaveSession(argv: string[]): { enabled: boolean; mode: "default" | "edge" | "watch" } {
   const via = parseVia(argv);
 
   const eqArg = argv.find((a) => a.startsWith("--save-session="));
@@ -47,7 +49,10 @@ function parseSaveSession(argv: string[]): { enabled: boolean; mode: "default" |
     if (mode === "edge") {
       return { enabled: true, mode: "edge" };
     }
-    throw new Error(`未知 --save-session 模式: ${mode}（支持：edge；或不带值走默认 Chromium 流程）`);
+    if (mode === "watch") {
+      return { enabled: true, mode: "watch" };
+    }
+    throw new Error(`未知 --save-session 模式: ${mode}（支持：edge、watch；或不带值走默认 Chromium 流程）`);
   }
 
   if (argv.includes("--save-session")) {
@@ -121,7 +126,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  let saveSession: { enabled: boolean; mode: "default" | "edge" };
+  let saveSession: { enabled: boolean; mode: "default" | "edge" | "watch" };
   try {
     saveSession = parseSaveSession(argv);
   } catch (e) {
@@ -190,6 +195,42 @@ async function main(): Promise<void> {
 
       await waitUntilWorkbenchLoggedIn(page);
       await saveStorageState(context);
+      return;
+    }
+
+    if (saveSession.enabled && saveSession.mode === "watch") {
+      const { detach } = attachFxgStorageStateAutosave(context, page);
+      try {
+        const origin = appConfig.baseUrl.replace(/\/$/, "");
+        const landing = `${origin}/`;
+        log.info("[save-session=watch] 将写入登录态:", appConfig.storageStatePath);
+        log.info("[save-session=watch] 正在打开抖店入口（可改 DOUDIAN_BASE_URL）:", landing);
+        try {
+          await page.goto(landing, { waitUntil: "load", timeout: 120_000 });
+          try {
+            await page.waitForLoadState("networkidle", { timeout: 25_000 });
+          } catch {
+            /* 站点可能长期有连接 */
+          }
+        } catch (e) {
+          log.warn("[save-session=watch] 自动打开失败，请手动在地址栏输入:", landing, e);
+        }
+        log.info(
+          "[save-session=watch] 监听中：URL/标题判定进入已登录抖店后将自动刷新登录态 JSON；可选配置 DOUDIAN_FXG_LOGIN_SIGNAL_URL 要求额外网络信号。完成后在本终端按 Enter 退出…",
+        );
+        await new Promise<void>((resolve) => {
+          process.stdin.once("data", () => resolve());
+        });
+        try {
+          await assertFxgLoggedInFromCurrentPage(page, { settleMs: 600 });
+          await saveStorageState(context);
+          log.info("[save-session=watch] 退出前已再次保存登录态");
+        } catch {
+          log.info("[save-session=watch] 退出前未判定为已登录抖店，跳过额外保存");
+        }
+      } finally {
+        detach();
+      }
       return;
     }
 

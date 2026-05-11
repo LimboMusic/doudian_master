@@ -43,7 +43,7 @@ npm run dev -- --feature=login
 2. **分支 A — 不配密码**：打开门户首页（`baseUrl/`），假设本地已有可用的 `storage-state`；稍作等待后继续下一步。
 3. **分支 B — 配了密码**：走 `performPasswordLogin`（具体填表、点按钮在工具函数里）。
 4. **统一收尾**：调用 `openWorkbenchAndAssertLoggedIn`，确认最终落到**工作台**而不是登录墙。
-5. **可选写回登录态**：若开关允许且是密码登录成功，可把当前 Cookie 写回文件，方便下次免登录。
+5. **可选写回登录态**：若设置 `DOUDIAN_SAVE_SESSION_AFTER_LOGIN=1`，在工作台校验通过后可把当前 Cookie 写回 `STORAGE_STATE_PATH`（密码登录与仅靠已有 storage 打开门户两种路径都会写）。
 
 细节都在 **`index.ts`**；密码相关底层在 **`src/utils/`**（与抖店页面结构绑定）。
 

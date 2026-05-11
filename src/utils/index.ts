@@ -6,9 +6,11 @@ export {
 } from "./doudian-password-login.js";
 export {
   assertFxgLoggedInFromCurrentPage,
+  isFxgLoggedInFromUrlAndTitle,
   openFeigeWorkspaceAndAssertLoggedIn,
   openWorkbenchAndAssertLoggedIn,
 } from "./doudian-session.js";
+export { attachFxgStorageStateAutosave, urlMatchesLoginSignal } from "./storage-state-autosave.js";
 export { launchContext, saveStorageState, type LaunchResult } from "./browser.js";
 export {
   detectSystemEdgeUserDataDir,

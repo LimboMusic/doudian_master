@@ -63,6 +63,13 @@
 | **`cli/end-session.mjs`** | `npm run harness:end` / `--full`。 |
 | **`lib/`** | `run-hook.mjs`（包装各 hook 并记次数）、`hook-usage-tracker.mjs`、`session-end-core.mjs`、`stop-code-review-followup.mjs`、`todolist-auto-add.mjs`、`protocol-sync.mjs`、`protocol-intent-from-response.mjs`、`protocol-intent-user-prompt.mjs`、`agent-protocol-md.mjs`、`runtime-state.mjs`、`verify-evidence.mjs`、`cognitive-modes.mjs`、`workspace-root.mjs`、`debounce.mjs`、`shell-safety.mjs`、`git-utils.mjs`。 |
 | **`git/run-post-commit.mjs`** | 每次提交向 **`AGENT_TASK_PROTOCOL.md`** 追加单行提交记录 + **提交改动明细（commit session，`git show`）**；**`HANDOFF.json`** / 协议若仍有未提交改动则 **`chore: sync handoff files`**。 |
+| **`git/check-commit-msg-stop-hook.mjs`** + **`.githooks/commit-msg`** | 拦截 **`chore: agent turn handoff (stop hook)`** 且暂存区**仅有** `HANDOFF.json` / `AGENT_TASK_PROTOCOL.md`、且 diff **合计 churn（插入+删除）≤ `HARNESS_STOP_HOOK_COMMIT_MAX_CHURN`（默认 120）** 的提交，避免 stop hook 每轮 Agent 结束都打一条噪声提交。放行：任意其它路径一并暂存、或 churn 超阈值、或 **`HARNESS_ALLOW_STOP_HOOK_COMMIT=1`**。需已执行 **`npm run setup:hooks`**（`core.hooksPath=.githooks`）。 |
+
+### Git：拦截 trivial stop-hook 提交
+
+**原因：** **`hooks/agent-stop.mjs`** 在每轮 Agent 结束时会合并 **`HANDOFF.last_agent_turn`** 并调用 **`commitHandoffArtifacts`**；只要 `HANDOFF.json` 有变更就会 `git commit`。防抖（**`HARNESS_AGENT_STOP_DEBOUNCE_MS`**，默认 12s）只在「指纹相同」时跳过，而指纹含助手回复摘要等，多数轮次仍会落库提交。
+
+**对策：** 本仓库提供 **`commit-msg`** 钩子（见上表）。被拒绝时工作区仍保留已修改的 `HANDOFF.json`，可稍后随真实改动一并提交，或临时 **`HARNESS_ALLOW_STOP_HOOK_COMMIT=1`** 再提交。
 | **`git/append-commit-protocol-log.mjs`** | 由 post-commit 调用：写入当前 HEAD 的一行摘要 + **明细区 `git show`（默认 `--stat`，可选 patch）**。 |
 ## 根目录产物
 

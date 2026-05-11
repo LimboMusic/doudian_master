@@ -67,7 +67,11 @@ export async function openFeigeWorkspaceAndAssertLoggedIn(
   return { finalUrl, title, httpStatus: res?.status() };
 }
 
-function assertFxgLoggedIn(finalUrl: string, title: string): void {
+/**
+ * 与 {@link assertFxgLoggedIn} 相同规则，不抛错：用于轮询 / 边沿检测。
+ * 条件为「非（登录墙且不在工作台）」，即允许门户根路径等非工作台但也非登录墙的 URL。
+ */
+export function isFxgLoggedInFromUrlAndTitle(finalUrl: string, title: string): boolean {
   let pathname = "";
   try {
     pathname = new URL(finalUrl).pathname;
@@ -80,7 +84,11 @@ function assertFxgLoggedIn(finalUrl: string, title: string): void {
     /\/(?:login|passport|signin|sso|binding)(?:\/|$)/i.test(pathname) ||
     /扫码|账号登录/i.test(finalUrl) ||
     /登录|扫码|账号密码/i.test(title);
-  if (loginWall && !onWorkbench) {
+  return onWorkbench || !loginWall;
+}
+
+function assertFxgLoggedIn(finalUrl: string, title: string): void {
+  if (!isFxgLoggedInFromUrlAndTitle(finalUrl, title)) {
     throw new Error(
       "[抖店后台] 仍在登录相关页，请先执行 npm run dev -- --save-session（或 --save-session=edge）或检查 storageState",
     );

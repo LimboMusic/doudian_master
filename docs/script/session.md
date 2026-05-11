@@ -93,4 +93,5 @@ export const someFeature: FeatureModule = {
 若断言失败，CLI 侧常见提示是重新导出登录态：
 
 - `npm run dev -- --save-session`（Chromium 干净上下文 + 终端 Enter 写入）
+- `npm run dev -- --save-session=watch`（Chromium：监听主 frame 导航，按与 `doudian-session` 相同的 URL/标题规则在「未就绪→就绪」边沿自动写入 `STORAGE_STATE_PATH`；实现见 `src/utils/storage-state-autosave.ts`、`src/cli.ts`）
 - 或 `npm run dev -- --save-session=edge`（Edge persistent profile 自动导出）

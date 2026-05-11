@@ -58,7 +58,7 @@ export const appConfig = {
   loginEmail: (process.env.DOUDIAN_LOGIN_EMAIL ?? "").trim() || undefined,
   /** 登录密码（勿提交到 git；禁止写入日志） */
   loginPassword: (process.env.DOUDIAN_LOGIN_PASSWORD ?? "").trim() || undefined,
-  /** 密码登录成功后是否写入 storage-state */
+  /** `login` feature 在工作台校验通过后是否写入 storage-state（密码分支与仅 storage 分支均生效） */
   saveSessionAfterPasswordLogin: truthy(process.env.DOUDIAN_SAVE_SESSION_AFTER_LOGIN),
   /** 检测到滑块/验证码时，headed 模式下最长等待人工完成（毫秒） */
   captchaManualTimeoutMs: boundedMs(process.env.DOUDIAN_CAPTCHA_MANUAL_TIMEOUT_MS, 120_000, 5000, 600_000),

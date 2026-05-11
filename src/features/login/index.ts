@@ -12,6 +12,7 @@ import {
 /**
  * 默认：门户落地 + 工作台校验（依赖已有 storageState）。
  * 配置 DOUDIAN_PASSWORD_LOGIN 与邮箱密码后：自动走门户邮箱登录；遇滑块需在 headed 下人工完成。
+ * DOUDIAN_SAVE_SESSION_AFTER_LOGIN=1 时：工作台校验通过后写回 STORAGE_STATE_PATH（含仅 storage 分支）。
  */
 export const loginFeature: FeatureModule = {
   id: "login",
@@ -38,11 +39,7 @@ export const loginFeature: FeatureModule = {
     const r = await openWorkbenchAndAssertLoggedIn(page, baseUrl);
     log.info("[login] 工作台 HTTP", r.httpStatus, "URL:", r.finalUrl);
 
-    if (
-      isPasswordLoginConfigured() &&
-      appConfig.saveSessionAfterPasswordLogin &&
-      browserContext
-    ) {
+    if (appConfig.saveSessionAfterPasswordLogin && browserContext) {
       await saveStorageState(browserContext);
       log.info("[login] 已按 DOUDIAN_SAVE_SESSION_AFTER_LOGIN 写入登录态文件");
     }

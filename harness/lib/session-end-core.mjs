@@ -407,8 +407,15 @@ function commitHandoffArtifacts(root, message) {
       git(root, ["add", ...toAdd]);
       git(root, ["commit", "-m", message]);
     }
-  } catch {
-    /* 无变更或提交失败时忽略 */
+  } catch (e) {
+    const stderr = e?.stderr?.toString?.("utf8")?.trim();
+    const hint =
+      typeof message === "string" && message.includes("stop hook")
+        ? "若为 commit-msg 拒绝 trivial stop-hook，见 harness/README.md。"
+        : "";
+    if (stderr) console.warn(stderr);
+    else if (hint) console.warn("[harness] commitHandoffArtifacts 未提交。", hint);
+    else console.warn("[harness] commitHandoffArtifacts 未提交:", e?.message || e);
   }
 }
 
