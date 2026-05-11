@@ -62,11 +62,11 @@
     "source": "stop_hook",
     "status": "completed",
     "loop_count": 0,
-    "head_short": "082173f",
-    "assistant_text_excerpt": "在这个仓库里，**先 `build` 再测**主要是因为：**当前这些 Playwright 用例测的不是「磁盘上的 `tests/*.ts`」本身，而是测「已经编译好的 `src/`」——也就是 `dist/` 里的 `.js`。** 具体一点： 1. **用例里写的是** `import()` 去加载 **`dist/utils/doudian-password-login.js`**、`dist/utils/index.js` 等。 2. 这些文件**只有跑过 `tsc`（`npm run build`）之后才会出现在 `dist/`**。 3. 若没 build，`dist` 不存在或过期，动态 import 会直接失败，测到的也不是你刚改的 `src` 逻辑。 所以：**不是 Playwright「必须先 build」**，而是**这套测试故意绑在 `dist` 上**，和 **`npm run dev` 实际跑 CLI 用的是同一套编译结果**，避免「源码能跑、编译后挂了」这种偏差。 --- **能不能不 build 直接测？** - **可以改架构**，例如用 `tsx` 直接从 `src/**/*.ts` 拉模块进测试，或把要测的逻辑抽成纯包再用别的工具测。 - **但在当前设计下不行**：测试入口依赖的就是 **`dist/`**。 日常记一句：**改完 `src/` 想跑这些测试 → 先 `build`（或直接用 `npm run test` / `test:unit`，脚本里已经带了 `build`）。**",
+    "head_short": "f40e8e3",
+    "assistant_text_excerpt": "下面只对比这两种常见做法：**「先编译，测 `dist/`」** vs **「不编译，测 `src/`（tsx / vitest 等直接跑 TS）」**。 ## 对比简表 | 维度 | 先 build，再测 `dist/` | 不 build，直接测 `src/` | |------|------------------------|---------------------------| | **和线上/CLI 是否一致** | 高：测的就是 **`tsc` 产物**，和 `node dist/cli.js` 同一条链路。 | 中：跑的是 **TS + 另一套加载器**，和真实 `dist` 可能略有差异（很少，但存在）。 | | **反馈速度** | 慢一步：每次改 `src` 都要 **多一次完整编译**。 | 通常 **更快**：保存即跑，少一轮 `tsc`。 | | **CI / 发版门禁** | 很合适：**build + test 一条龙**，build 挂了测试也不用跑。 | 也可以，但要在流水线里 **单独保证 `tsc` 能通过**，否则可能「测试全绿、发版编译挂」。 | | **类型与语法** | 编译期就拦错；测试文件若只 `import dist`，对 `src` 的报错来自 **build 阶段**。 | 依赖测试运行器的 TS 支持；和 **根项目 `tsc` 配置**要对齐，否则两套检查。 | | **实现复杂度** | 当前仓库这种：**动态 `import(dist/...js)`**，简单、和 CLI 对齐。 | 要配 **路径别名、`tsx`/vitest、可能还有 ESM 边界**，维护成本略高。 | | **调试体验** | 栈和行号有时落在 **编译后 JS**，要 source map 才舒服。 | 栈多在 **源码**，对日常改逻辑更直观。 | ## 适合什么场景 **更适合「先 build 再测 `dist/`」的情况（你们现在这种）** - 发出去的、CI 跑的、和 **`npm run dev` / `node dist/...` 必须一致** 的后端/CLI 逻辑。 - 希望 **一条命令** 就保证：**能编译 + 能测**。 - 团队已经习惯 **TypeScript 先产出 `dist`**，不想再维护一套「只给测试用的」加载方式。 **更适合「不 build、直接测 `src/`」的情况** - **纯逻辑 / 单测很多**，改得勤，想 **秒级反馈**。 - 库型项目用 **vitest** 等，源码即入口，没有单独 `dist` 步骤。 - 前端组件测 **Vite 生态**，天然走源码。 **混合（很多团队会这样）** - **开发时**：vitest/tsx 直接测 `src`，图快。 - **CI / 发布前**：**必须 `tsc` + 再跑一遍** 绑在 `dist` 或等价产物上的集成/E2E，图准。 --- **一句话**：你们选 **build 再测**，是为了 **「测到的就是将来 CLI 真正会跑的那份 JS」**；若更看重 **改代码立刻测、少等编译**，可以另开一条 **直接测 `src` 的单元测试链路**，但 **CI 里仍建议保留 `build`，避免「只绿测试、不绿编译」**。",
     "git_diff_stat": ".env.example                        |  2 +-\n docs/CODING_GUIDE.md                |  4 +-\n docs/test/README.md                 |  3 ++\n docs/test/import.md                 |  6 ++-\n docs/test/naming.md                 |  4 +-\n docs/test/structure.md              | 14 +++++++\n package.json                        |  2 +-\n playwright.config.ts                |  2 +-\n tests/README.md                     | 41 +++++++++++++------\n tests/login-password.e2e.spec.ts    | 51 -----------------------\n tests/login-wall-url.spec.ts        | 25 ------------\n tests/password-login-config.spec.ts | 80 -------------------------------------\n 12 files changed, 56 insertions(+), 178 deletions(-)",
-    "response_saved_at": "2026-05-11T06:25:46.873Z",
-    "recorded_local": "2026-05-11 14:25",
-    "recorded_at": "2026-05-11T06:25:47.055Z"
+    "response_saved_at": "2026-05-11T06:26:25.246Z",
+    "recorded_local": "2026-05-11 14:26",
+    "recorded_at": "2026-05-11T06:26:25.422Z"
   }
 }
