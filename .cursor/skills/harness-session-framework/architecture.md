@@ -66,6 +66,11 @@ sessionStart hook
 postToolUse/postToolUseFailure hooks
   - Append to harness-runtime.json
   ↓
+stop hook (each assistant turn ends)
+  - merge HANDOFF.last_agent_turn
+  - optional: git commit "chore: agent turn handoff (stop hook)"
+  - optional: commit-msg rejects trivial handoff-only commits → files stay dirty
+  ↓
 User: "完成了" (or "收尾" / "handoff")
   ↓
 beforeSubmitPrompt hook (end-session word detected)

@@ -21,6 +21,8 @@
     "browser:install": "playwright install chromium",
     "codegen": "playwright codegen",
     "sync:feature-docs": "node harness/lib/sync-all-feature-docs.mjs",
+    "sync:harness-skill": "node harness/lib/sync-cursor-harness-skill.mjs",
+    "sync:hook-docs": "node harness/lib/sync-hook-docs.mjs",
     "setup:hooks": "git config core.hooksPath .githooks",
     "post-commit:run": "node harness/git/run-post-commit.mjs",
     "harness:end": "node harness/cli/end-session.mjs",

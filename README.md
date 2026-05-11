@@ -51,7 +51,7 @@ flowchart LR
 - **邮箱密码自动登录（可选）**：仅填写本地 `.env`（勿提交）。设置 `DOUDIAN_PASSWORD_LOGIN=1`、`DOUDIAN_LOGIN_EMAIL`、`DOUDIAN_LOGIN_PASSWORD`，并建议使用 **`PLAYWRIGHT_HEADED=1`**。执行 `npm run dev -- --feature=login`：门户 → 邮箱登录 → 提交；若出现滑块/验证码，需在浏览器内手动完成（超时见 `DOUDIAN_CAPTCHA_MANUAL_TIMEOUT_MS`）。工作台校验通过后，若设置 **`DOUDIAN_SAVE_SESSION_AFTER_LOGIN=1`** 会写回 `storage-state`（无论是否走密码分支）。页面改版时需用 `npm run codegen -- <URL>` 校准选择器（见 `src/utils/doudian-password-login.ts`）。第三方打码（如 2Captcha）尚未接入；`DOUDIAN_CAPTCHA_PROVIDER=twocaptcha` 仅作占位提示。
 - **安全**：切勿将 `.env`、真实账号密码或 `storage-state` 提交进 git；曾在别处明文暴露的密码应尽快修改。
 - **自动化测试**：`npm run test`（先执行 `tsc`）跑 **`tests/mcp/scripts/verify-offline.ts`**（契约 / 纯逻辑）；**抖店 Feature 真网**仅由 Cursor 内 AI 按 [**tests/mcp/features/**](tests/mcp/README.md) 用 Playwright MCP 验证并实录，详见 [**tests/README.md**](tests/README.md)。
-- **常用脚本**：见仓库根目录 `package.json`（如 `npm run smoke`、`npm run xf:low-goods`、`npm run browser:install`）。
+- **常用脚本**：见仓库根目录 `package.json`（如 `npm run smoke`、`npm run xf:low-goods`、`npm run browser:install`、`npm run sync:harness-skill` 更新 Skill 镜像、`npm run sync:hook-docs` 根据 **`harness/hooks`** 生成 **[`docs/harness/hooks/`](docs/harness/hooks/README.md)**）。
 
 ## Feature 扩展方式
 

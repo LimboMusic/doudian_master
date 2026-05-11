@@ -82,7 +82,18 @@
 |------------|---------|-------------|
 | `HARNESS_DEBOUNCE_SHORT_MS` | 8000 | Short debounce for quick events |
 | `HARNESS_DEBOUNCE_MS` | 45000 | Standard debounce for end-session |
-| `HARNESS_AGENT_STOP_DEBOUNCE_MS` | 12000 | Debounce for stop hook |
+| `HARNESS_AGENT_STOP_DEBOUNCE_MS` | 12000 | Same fingerprint dedup window for **Cursor `stop` hook** |
+
+### Git `commit-msg` gate (trivial stop-hook commits)
+
+Used by `harness/git/check-commit-msg-stop-hook.mjs` when `.githooks/commit-msg` is installed (`npm run setup:hooks`).
+
+| Variable | Default | Description |
+|------------|---------|-------------|
+| `HARNESS_STOP_HOOK_COMMIT_MAX_CHURN` | 120 | If staged churn (insertions + deletions) for handoff-only commits **exceeds** this, the stop-hook commit is **allowed** |
+| `HARNESS_ALLOW_STOP_HOOK_COMMIT` | unset | Set to `1` to **disable** the gate for that commit |
+
+These variables are read from `process.env` after merging `harness/harness.env` and `harness/harness.local.env` (the hook imports `load-harness-env`).
 
 ### CLI / Debugging
 
@@ -122,6 +133,10 @@ HARNESS_HOOK_USAGE_MD=1
 # Frustration handling
 # HARNESS_AUTO_MODE_SWITCH=1
 # HARNESS_FRUSTRATION_MIN_HITS=3
+
+# Stop-hook commit noise (optional; requires commit-msg hook)
+# HARNESS_STOP_HOOK_COMMIT_MAX_CHURN=120
+# HARNESS_ALLOW_STOP_HOOK_COMMIT=1
 ```
 
 ## Sample harness.local.env

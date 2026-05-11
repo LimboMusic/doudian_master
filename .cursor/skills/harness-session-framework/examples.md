@@ -46,6 +46,9 @@ echo ".data/" >> .gitignore
 
 # 6. Create initial HANDOFF.json and AGENT_TASK_PROTOCOL.md
 # (See Example 1 for content)
+
+# 7. Enable repo git hooks (post-commit + optional commit-msg gate)
+npm run setup:hooks
 ```
 
 ### Agent Response
@@ -60,6 +63,7 @@ echo ".data/" >> .gitignore
   ✓ .data/ 目录 (git-ignored)
   ✓ HANDOFF.json (初始状态)
   ✓ AGENT_TASK_PROTOCOL.md (任务协议模板)
+  ✓ npm run setup:hooks → core.hooksPath=.githooks（协议提交日志 + stop-hook commit-msg 门禁）
 
 下一步：
   1. 编辑 harness/harness.env 调整项目默认配置
@@ -69,6 +73,7 @@ echo ".data/" >> .gitignore
 常用命令：
   npm run harness:end       # 快速收尾
   npm run harness:end:full  # 完整交接（含 git 摘要）
+  npm run setup:hooks       # 若尚未配置，启用 .githooks
 ```
 
 ## Example 1: Basic Setup

@@ -59,6 +59,16 @@
         "command": "node --import ./harness/lib/load-harness-env.mjs harness/lib/run-hook.mjs afterFileEdit harness/hooks/after-file-sync-feature-mcp-docs.mjs",
         "matcher": "Write|StrReplace",
         "timeout": 90
+      },
+      {
+        "command": "node --import ./harness/lib/load-harness-env.mjs harness/lib/run-hook.mjs afterFileEdit harness/hooks/after-file-sync-harness-skill.mjs",
+        "matcher": "Write|StrReplace",
+        "timeout": 120
+      },
+      {
+        "command": "node --import ./harness/lib/load-harness-env.mjs harness/lib/run-hook.mjs afterFileEdit harness/hooks/after-file-sync-hook-docs.mjs",
+        "matcher": "Write|StrReplace",
+        "timeout": 60
       }
     ],
     "postToolUse": [

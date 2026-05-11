@@ -1,13 +1,23 @@
 ---
 name: harness-session-framework
 description: >
-  Implements a dual-track handoff system for Cursor Agent sessions with deterministic boundaries, environment configuration, git integration, and verification gates. Use when setting up session management, agent handoffs, task protocols, or automated commit workflows for long-running Cursor Agent projects.
+  Implements a dual-track handoff system for Cursor Agent sessions with deterministic boundaries, environment configuration, git integration, and verification gates. Covers Cursor hooks (sessionStart, stop, beforeSubmitPrompt, postToolUse), stop-hook HANDOFF merges and optional git commits, and repo-side commit-msg noise control. Use when setting up session management, agent handoffs, task protocols, or automated commit workflows for long-running Cursor Agent projects.
 disable-model-invocation: true
 ---
 
 # Agent Session Harness Framework
 
 A minimal yet comprehensive system for managing Cursor Agent session boundaries, handoffs, and deterministic state transitions.
+
+## Repo mirror (`_synced/`)
+
+Authoritative docs for this skill live under **`docs/`** and **`harness/`** at the repository root. They are **copied** into **`_synced/docs/`** and **`_synced/harness/`** so the Agent can read them from the skill folder without leaving the workspace layout.
+
+- **Manual:** `npm run sync:harness-skill`
+- **Automatic:** saving any file under `docs/` or `harness/` triggers **`after-file-sync-harness-skill`** (unless `HARNESS_SKIP_CURSOR_SKILL_SYNC=1`).
+- **Do not edit `_synced/` by hand** — changes would be overwritten on the next sync.
+
+The hand-authored overview below ([Architecture](architecture.md), [Hooks](hooks.md), etc.) complements the mirror; when in doubt, prefer **`_synced/harness/README.md`** and **`_synced/docs/`**.
 
 ## Core Concepts
 
@@ -22,10 +32,16 @@ A minimal yet comprehensive system for managing Cursor Agent session boundaries,
 ### Session Lifecycle
 
 ```
-sessionStart → [tool operations] → stop (lightweight) → harness:end (full handoff)
+sessionStart → [tool operations] → stop (HANDOFF.last_agent_turn + optional git commit)
+                    ↓                    ↓
+              postToolUse           commit-msg may reject trivial stop-hook commits
                     ↓
-              post-commit (auto-log)
+              post-commit (auto-log after user/agent commits)
+                    ↓
+              harness:end (full handoff when user ends session)
 ```
+
+**Stop hook vs full handoff:** `stop` updates `HANDOFF.json` and may run `git commit -m "chore: agent turn handoff (stop hook)"` when handoff files changed. Repositories that ship **`.githooks/commit-msg`** can **block** tiny commits that only touch `HANDOFF.json` / `AGENT_TASK_PROTOCOL.md` (see [Hook Reference](hooks.md)). Working tree may stay dirty until a meaningful commit.
 
 ## Quick Start
 
@@ -56,7 +72,7 @@ cp -r /path/to/skill/template/harness ./
 cp /path/to/skill/template/.cursor/hooks.json ./.cursor/
 
 # Then:
-npm run setup:hooks
+npm run setup:hooks   # core.hooksPath=.githooks → post-commit + commit-msg (stop-hook gate)
 ```
 
 ### 2. Essential Files
@@ -97,6 +113,11 @@ npm run harness:end:full
 - Post-commit hook auto-appends to `AGENT_TASK_PROTOCOL.md` commit log
 - Optional: full `git show --stat` or patch detail
 
+**After each Agent turn (`stop` hook):**
+- Merges `HANDOFF.last_agent_turn` (assistant excerpt, diff stat, etc.)
+- Attempts `git commit` for `HANDOFF.json` / `AGENT_TASK_PROTOCOL.md` only when changed
+- If `commit-msg` rejects the commit (trivial stop-hook gate), changes remain unstaged/uncommitted until you bundle them or set `HARNESS_ALLOW_STOP_HOOK_COMMIT=1` (see [env-config.md](env-config.md))
+
 ## Configuration
 
 ### Environment Variables
@@ -110,6 +131,8 @@ npm run harness:end:full
 | `HARNESS_VERIFY_CMD` | - | Command to generate `.data/harness-verify.json` |
 | `HARNESS_AUTO_MODE_SWITCH` | 0 | Auto-switch cognitive mode on frustration |
 | `HARNESS_HANDOFF_FULL` | 0 | Default to full handoff tier |
+| `HARNESS_STOP_HOOK_COMMIT_MAX_CHURN` | 120 | `commit-msg`: allow stop-hook commit if staged churn (ins+del) exceeds this |
+| `HARNESS_ALLOW_STOP_HOOK_COMMIT` | unset | Set to `1` to bypass trivial stop-hook commit-msg gate |
 
 ### File Locations
 
@@ -121,7 +144,8 @@ harness/
 ├── cli/
 │   └── end-session.mjs      # npm run harness:end
 ├── git/
-│   └── run-post-commit.mjs  # Commit log integration
+│   ├── run-post-commit.mjs       # Commit log integration (via .githooks/post-commit)
+│   └── check-commit-msg-stop-hook.mjs  # Optional: block noisy stop-hook commits (.githooks/commit-msg)
 ├── hooks/
 │   ├── session-start-context.mjs
 │   ├── agent-stop.mjs
@@ -258,7 +282,8 @@ Add to `package.json`:
   "scripts": {
     "harness:end": "node harness/cli/end-session.mjs",
     "harness:end:full": "HARNESS_HANDOFF_FULL=1 node harness/cli/end-session.mjs",
-    "post-commit:run": "node harness/git/run-post-commit.mjs"
+    "post-commit:run": "node harness/git/run-post-commit.mjs",
+    "setup:hooks": "git config core.hooksPath .githooks"
   }
 }
 ```
@@ -287,11 +312,20 @@ Create `HANDOFF.json`:
 
 Create `AGENT_TASK_PROTOCOL.md` with empty intent anchor.
 
-### Step 7 - Report
+### Step 7 - Git hooks path
+
+```bash
+npm run setup:hooks   # git config core.hooksPath .githooks
+```
+
+Ensures **post-commit** (protocol log) and, when present, **commit-msg** (trivial stop-hook gate). Without this, only Cursor hooks run; git-side hooks are inactive.
+
+### Step 8 - Report
 
 Confirm to user:
 - Harness installed at `./harness/`
 - Hooks configured in `.cursor/hooks.json`
+- `npm run setup:hooks` run so `.githooks/` applies
 - Run `npm run harness:end` to test
 - Customize `harness/harness.env` for project needs
 

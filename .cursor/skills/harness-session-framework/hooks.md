@@ -5,10 +5,11 @@
 | Hook | Trigger | Script | Key Behavior |
 |------|---------|--------|--------------|
 | `sessionStart` | New Composer/Agent session | `session-start-context.mjs` | Inject HANDOFF + protocol + runtime context |
-| `stop` | Assistant stops (error/complete) | `agent-stop.mjs` | Update `last_agent_turn`; optional followup |
+| `stop` | Assistant stops (error/complete) | `agent-stop.mjs` | Merge `HANDOFF.last_agent_turn`; optional `git commit` |
 | `beforeSubmitPrompt` | User sends message | `prompt-session-end.mjs` | Detect end words; may block with `continue:false` |
 | `postToolUse` | Tool succeeds | `post-tool-runtime.mjs` | Append success event to runtime |
 | `postToolUseFailure` | Tool fails | `post-tool-failure-runtime.mjs` | Append failure event; increment counter |
+| Git `commit-msg` | `git commit` | `.githooks/commit-msg` → `harness/git/check-commit-msg-stop-hook.mjs` | Optional: block trivial stop-hook handoff-only commits |
 
 ## Detailed Hook Behaviors
 
@@ -33,20 +34,32 @@
 
 ### stop
 
-**Trigger:** Assistant turn ends (complete/error/stop)
+**Trigger:** Assistant turn ends (`completed`, `error`, or `aborted`).
 
-**Actions:**
-1. Load environment
-2. Check frustration pattern (if `HARNESS_AUTO_MODE_SWITCH=1`)
-   - Window: `HARNESS_FRUSTRATION_WINDOW_MS` (default 20min)
-   - Threshold: `HARNESS_FRUSTRATION_MIN_HITS` (default 2 failures)
-3. If frustrated and not already followed up:
-   - Add `followup_message` to `HANDOFF.last_agent_turn`
-   - Message suggests mode switch or asks clarifying questions
-4. (Optional) If `HARNESS_STOP_CODE_REVIEW=1` and diff exists:
-   - Add code review followup message
+**Script:** `harness/hooks/agent-stop.mjs` → `runAgentStopHandoff` in `harness/lib/session-end-core.mjs`.
 
-**Output:** `HANDOFF.json` with updated `last_agent_turn`
+**Actions (order matters):**
+1. Load environment (`load-harness-env`).
+2. **Cognitive mode:** If `HARNESS_AUTO_MODE_SWITCH=1` yields a `followup_message`, emit it and **return** (no handoff write this turn).
+3. **Debounce:** Compute fingerprint (`getAgentStopFingerprint`): status, loop count, `HEAD` short, last assistant reply excerpt (~500 chars), `git diff --stat`. If same fingerprint within `HARNESS_AGENT_STOP_DEBOUNCE_MS` (default 12s), skip entirely (`shouldThrottleAgentStop`).
+4. **Handoff merge:** `mergeHandoffLastAgentTurn` — writes `HANDOFF.last_agent_turn` (source `stop_hook`, excerpt, diff stat, timestamps).
+5. **Git commit attempt:** `commitHandoffArtifacts(root, "chore: agent turn handoff (stop hook)")` — `git add` only changed files among `HANDOFF.json`, `AGENT_TASK_PROTOCOL.md`, then `git commit`. Failures are non-fatal (logged).
+6. Record fingerprint timestamp for debounce (`recordAgentStop`).
+7. **Optional:** `HARNESS_STOP_CODE_REVIEW` may append a `followup_message` for another assistant turn.
+
+**Why many commits?** Each turn usually changes `last_agent_turn` JSON → staged diff exists → commit runs. Debounce only helps when fingerprint repeats within the window.
+
+**Output:** Updated `HANDOFF.json`; optional git commit.
+
+### Git `commit-msg` hook (repository, not Cursor)
+
+**Purpose:** Reduce git history noise from step 5 above.
+
+**Files:** `.githooks/commit-msg` → `harness/git/check-commit-msg-stop-hook.mjs` (loads `harness/harness.env` / `harness.local.env`).
+
+**Behavior:** Rejects commits whose **subject** is exactly `chore: agent turn handoff (stop hook)` when **all** staged paths are only `HANDOFF.json` and/or `AGENT_TASK_PROTOCOL.md` **and** total churn (insertions + deletions from `git diff --cached --numstat`) is **≤ `HARNESS_STOP_HOOK_COMMIT_MAX_CHURN`** (default 120). Mixed commits (e.g. `src/` included) are allowed.
+
+**Bypass:** `HARNESS_ALLOW_STOP_HOOK_COMMIT=1`. **Requires** `git config core.hooksPath .githooks` (e.g. `npm run setup:hooks`).
 
 ### beforeSubmitPrompt
 
@@ -142,7 +155,7 @@ Controlled via environment:
 
 - `HARNESS_DEBOUNCE_SHORT_MS`: 8000 (8s) - for quick successive events
 - `HARNESS_DEBOUNCE_MS`: 45000 (45s) - for end-session detection
-- `HARNESS_AGENT_STOP_DEBOUNCE_MS`: 12000 (12s) - for stop hook
+- `HARNESS_AGENT_STOP_DEBOUNCE_MS`: 12000 (12s) - for stop hook **fingerprint** dedup (`HARNESS_FORCE_STOP=1` skips)
 
 ## Hook Wrapper
 
