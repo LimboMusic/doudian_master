@@ -235,8 +235,11 @@ f1add62 chore: agent turn handoff (stop hook)
 
 
 
+
+
 - **2026-05-12T00:18:57+08:00** · `4e22a91` · feat: MCP-first tests, feature README sync, xf and web UI updates
 - **2026-05-12T00:41:00+08:00** · `dce6177` · feat: storage watch autosave and commit-msg gate for stop hook
+- **2026-05-12T00:48:52+08:00** · `123afb8` · feat(harness,docs): skill mirror, hook markdown docs, and skill framework docs
 
 <!-- harness:commit-log:end -->
 
@@ -247,6 +250,8 @@ f1add62 chore: agent turn handoff (stop hook)
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -386,6 +391,175 @@ Date:   Tue May 12 00:41:00 2026 +0800
  src/utils/index.ts                         |   2 +
  src/utils/storage-state-autosave.ts        | 165 +++++++++++++++++++++++++++++
  15 files changed, 366 insertions(+), 18 deletions(-)
+
+~~~
+
+---
+
+#### `123afb8` · 2026-05-12 00:48:52 +0800 · feat(harness,docs): skill mirror, hook markdown docs, and skill framework docs
+
+_medium + stat_
+
+~~~text
+commit 123afb8b57cc6c93a3eee1e55eb662373e35ceb0
+Author: Cursor Hook <hook@local>
+Date:   Tue May 12 00:48:52 2026 +0800
+
+    feat(harness,docs): skill mirror, hook markdown docs, and skill framework docs
+    
+    - sync:harness-skill + after-file-sync-harness-skill: mirror docs/ and harness/ into Cursor skill _synced/
+    
+    - sync:hook-docs + after-file-sync-hook-docs: generate docs/harness/hooks/*.md from hooks.json and hook-script-descriptions.json
+    
+    - Update harness-session-framework skill markdown (stop hook, commit-msg, env); README scripts and harness README table
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ .cursor/hooks.json                                 |  10 +
+ .cursor/skills/harness-session-framework/SKILL.md  |  48 +-
+ .../harness-session-framework/_synced/README.md    |   8 +
+ .../_synced/docs/CODING_GUIDE.md                   | 126 ++++
+ .../_synced/docs/agent-reviews/.gitkeep            |   0
+ .../_synced/docs/backend/README.md                 |  14 +
+ .../_synced/docs/backend/api-response.md           |  80 +++
+ .../_synced/docs/backend/process.md                | 101 ++++
+ .../_synced/docs/backend/routes.md                 |  64 +++
+ .../_synced/docs/backend/sse.md                    |  91 +++
+ .../_synced/docs/backend/static-spa.md             |  69 +++
+ .../_synced/docs/backend/types.md                  |  72 +++
+ .../_synced/docs/frontend/README.md                |  17 +
+ .../_synced/docs/frontend/api-client.md            | 104 ++++
+ .../_synced/docs/frontend/feature-progress-ui.md   | 111 ++++
+ .../_synced/docs/frontend/imports.md               |  76 +++
+ .../_synced/docs/frontend/layout.md                | 115 ++++
+ .../_synced/docs/frontend/react-components.md      | 132 +++++
+ .../_synced/docs/frontend/routing.md               | 102 ++++
+ .../_synced/docs/frontend/state.md                 | 119 ++++
+ .../_synced/docs/frontend/tailwind-css.md          |  91 +++
+ .../_synced/docs/frontend/ui-components.md         | 133 +++++
+ .../_synced/docs/general/README.md                 |  13 +
+ .../_synced/docs/general/comments.md               |  80 +++
+ .../_synced/docs/general/commits.md                |  77 +++
+ .../_synced/docs/general/imports.md                |  72 +++
+ .../_synced/docs/general/naming.md                 |  52 ++
+ .../_synced/docs/general/typescript.md             |  67 +++
+ .../_synced/docs/harness-evaluation.md             | 468 +++++++++++++++
+ .../_synced/docs/harness/README.md                 |   4 +
+ .../_synced/docs/harness/hooks/README.md           |  24 +
+ .../docs/harness/hooks/after-agent-response.md     |  26 +
+ .../harness/hooks/after-file-readme-features.md    |  27 +
+ .../docs/harness/hooks/after-file-standards.md     |  26 +
+ .../hooks/after-file-sync-feature-mcp-docs.md      |  29 +
+ .../harness/hooks/after-file-sync-harness-skill.md |  27 +
+ .../harness/hooks/after-file-sync-hook-docs.md     |  27 +
+ .../docs/harness/hooks/after-file-verify.md        |  26 +
+ .../_synced/docs/harness/hooks/agent-stop.md       |  26 +
+ .../docs/harness/hooks/before-shell-safety.md      |  25 +
+ .../harness/hooks/post-tool-failure-runtime.md     |  24 +
+ .../docs/harness/hooks/post-tool-runtime.md        |  24 +
+ .../_synced/docs/harness/hooks/pre-tool-safety.md  |  25 +
+ .../docs/harness/hooks/prompt-session-end.md       |  26 +
+ .../docs/harness/hooks/session-start-context.md    |  24 +
+ .../_synced/docs/hook-usage-report.md              | 207 +++++++
+ .../_synced/docs/script/README.md                  |  17 +
+ .../_synced/docs/script/async-error.md             |  98 ++++
+ .../_synced/docs/script/browser.md                 |  93 +++
+ .../_synced/docs/script/config.md                  | 107 ++++
+ .../_synced/docs/script/feature-module.md          |  81 +++
+ .../_synced/docs/script/logging.md                 |  79 +++
+ .../_synced/docs/script/mcp-session-record.md      |  67 +++
+ .../_synced/docs/script/selectors.md               |  91 +++
+ .../_synced/docs/script/session.md                 |  97 ++++
+ .../_synced/docs/test/README.md                    |  18 +
+ .../_synced/docs/test/assertions.md                | 102 ++++
+ .../_synced/docs/test/config.md                    | 110 ++++
+ .../_synced/docs/test/environment.md               |  79 +++
+ .../_synced/docs/test/import.md                    |  77 +++
+ .../_synced/docs/test/naming.md                    |  47 ++
+ .../_synced/docs/test/structure.md                 | 117 ++++
+ .../_synced/docs/test/tags.md                      |  78 +++
+ .../_synced/harness/README.md                      | 144 +++++
+ .../_synced/harness/cli/end-session.mjs            |  53 ++
+ .../harness/git/append-commit-protocol-log.mjs     |  70 +++
+ .../harness/git/check-commit-msg-stop-hook.mjs     | 100 ++++
+ .../_synced/harness/git/run-post-commit.mjs        |  76 +++
+ .../_synced/harness/harness.env                    |  73 +++
+ .../_synced/harness/hooks/after-agent-response.mjs |  43 ++
+ .../harness/hooks/after-file-readme-features.mjs   |  89 +++
+ .../_synced/harness/hooks/after-file-standards.mjs | 168 ++++++
+ .../hooks/after-file-sync-feature-mcp-docs.mjs     | 110 ++++
+ .../hooks/after-file-sync-harness-skill.mjs        |  91 +++
+ .../harness/hooks/after-file-sync-hook-docs.mjs    |  93 +++
+ .../_synced/harness/hooks/after-file-verify.mjs    |  64 +++
+ .../_synced/harness/hooks/agent-stop.mjs           |  70 +++
+ .../_synced/harness/hooks/before-shell-safety.mjs  |  30 +
+ .../harness/hooks/post-tool-failure-runtime.mjs    |  36 ++
+ .../_synced/harness/hooks/post-tool-runtime.mjs    |  36 ++
+ .../_synced/harness/hooks/pre-tool-safety.mjs      |  37 ++
+ .../_synced/harness/hooks/prompt-session-end.mjs   |  81 +++
+ .../harness/hooks/session-start-context.mjs        |  97 ++++
+ .../_synced/harness/lib/agent-protocol-md.mjs      | 216 +++++++
+ .../_synced/harness/lib/cognitive-modes.mjs        | 238 ++++++++
+ .../_synced/harness/lib/debounce.mjs               |  82 +++
+ .../harness/lib/feature-doc-manual-presets.mjs     |  80 +++
+ .../harness/lib/feature-folder-readme-presets.mjs  |  91 +++
+ .../_synced/harness/lib/feature-source-meta.mjs    |  74 +++
+ .../_synced/harness/lib/git-utils.mjs              |  32 ++
+ .../harness/lib/hook-script-descriptions.json      |  17 +
+ .../_synced/harness/lib/hook-trigger-summary.mjs   | 432 ++++++++++++++
+ .../_synced/harness/lib/hook-usage-tracker.mjs     | 239 ++++++++
+ .../_synced/harness/lib/load-harness-env.mjs       |  51 ++
+ .../harness/lib/protocol-intent-from-response.mjs  |  86 +++
+ .../harness/lib/protocol-intent-user-prompt.mjs    | 181 ++++++
+ .../_synced/harness/lib/protocol-sync.mjs          |  58 ++
+ .../_synced/harness/lib/run-hook.mjs               |  79 +++
+ .../_synced/harness/lib/runtime-state.mjs          |  99 ++++
+ .../_synced/harness/lib/session-end-core.mjs       | 632 +++++++++++++++++++++
+ .../_synced/harness/lib/shell-safety.mjs           |  74 +++
+ .../harness/lib/stop-code-review-followup.mjs      | 100 ++++
+ .../_synced/harness/lib/sync-all-feature-docs.mjs  |  18 +
+ .../harness/lib/sync-cursor-harness-skill.mjs      |  79 +++
+ .../harness/lib/sync-feature-folder-readme.mjs     | 176 ++++++
+ .../_synced/harness/lib/sync-feature-mcp-docs.mjs  | 247 ++++++++
+ .../_synced/harness/lib/sync-hook-docs.mjs         | 177 ++++++
+ .../_synced/harness/lib/sync-readme-features.mjs   | 172 ++++++
+ .../_synced/harness/lib/todolist-auto-add.mjs      | 143 +++++
+ .../_synced/harness/lib/verify-evidence.mjs        | 221 +++++++
+ .../_synced/harness/lib/workspace-root.mjs         |  63 ++
+ .../_synced/harness/skills/README.md               |  11 +
+ .../_synced/harness/skills/commit.md               |  36 ++
+ .../_synced/harness/skills/handoff.md              | 118 ++++
+ .../_synced/harness/skills/start.md                |  38 ++
+ .../harness-session-framework/architecture.md      |   5 +
+ .../skills/harness-session-framework/env-config.md |  17 +-
+ .../skills/harness-session-framework/examples.md   |   5 +
+ .cursor/skills/harness-session-framework/hooks.md  |  41 +-
+ README.md                                          |   2 +-
+ docs/harness/README.md                             |   4 +
+ docs/harness/hooks/README.md                       |  24 +
+ docs/harness/hooks/after-agent-response.md         |  26 +
+ docs/harness/hooks/after-file-readme-features.md   |  27 +
+ docs/harness/hooks/after-file-standards.md         |  26 +
+ .../hooks/after-file-sync-feature-mcp-docs.md      |  29 +
+ .../harness/hooks/after-file-sync-harness-skill.md |  27 +
+ docs/harness/hooks/after-file-sync-hook-docs.md    |  27 +
+ docs/harness/hooks/after-file-verify.md            |  26 +
+ docs/harness/hooks/agent-stop.md                   |  26 +
+ docs/harness/hooks/before-shell-safety.md          |  25 +
+ docs/harness/hooks/post-tool-failure-runtime.md    |  24 +
+ docs/harness/hooks/post-tool-runtime.md            |  24 +
+ docs/harness/hooks/pre-tool-safety.md              |  25 +
+ docs/harness/hooks/prompt-session-end.md           |  26 +
+ docs/harness/hooks/session-start-context.md        |  24 +
+ harness/README.md                                  |   7 +-
+ harness/harness.env                                |   6 +
+ harness/hooks/after-file-sync-harness-skill.mjs    |  91 +++
+ harness/hooks/after-file-sync-hook-docs.mjs        |  93 +++
+ harness/lib/hook-script-descriptions.json          |   4 +
+ harness/lib/sync-cursor-harness-skill.mjs          |  79 +++
+ harness/lib/sync-hook-docs.mjs                     | 177 ++++++
+ package.json                                       |   2 +
+ 144 files changed, 11283 insertions(+), 24 deletions(-)
 
 ~~~
 
