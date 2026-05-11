@@ -62,11 +62,11 @@
     "source": "stop_hook",
     "status": "completed",
     "loop_count": 0,
-    "head_short": "d81108a",
-    "assistant_text_excerpt": "可以做，而且你这个场景最实用的是：**接第三方打码 + 人工兜底**（你选的 provider 很对）。 先说关键现实： - 抖店这类滑块验证码通常有风控，**纯本地算法“硬破”稳定性差、维护成本高、风险也高**。 - 工程上可落地的是：检测到验证码后，截图并调用打码平台拿轨迹/结果，再注入操作；失败就自动切到 `headed` 让你手动过。 我可以直接帮你把现有代码改成这个架构（你项目里已经有 `captchaProvider` 的 stub，正好接上）。实施会分 4 步： 1. **配置层** - 新增环境变量：`DOUDIAN_CAPTCHA_PROVIDER`、`DOUDIAN_CAPTCHA_API_KEY`、`DOUDIAN_CAPTCHA_TIMEOUT_MS`、`DOUDIAN_CAPTCHA_RETRIES` 2. **Provider 抽象** - 新建 `src/utils/captcha-provider.ts`（统一接口） - 先实现 `twocaptcha`（或你指定的 Capsolver） 3. **登录流程接入** - 在 `waitForLoginWallClear()` 检测到滑块时调用 provider - 自动尝试 N 次，失败后进入人工等待（你要的 both 模式） 4. **日志与容错** - 记录请求/响应耗时、失败原因、重试次数 - 保持不输出敏感 key 如果你同意，我下一步就开始改代码。 另外请你二选一告诉我先接哪个平台： - `2Captcha` - `CapSolver` 我建议先 `2Captcha`，资料多、接入快。",
+    "head_short": "48c8a1d",
+    "assistant_text_excerpt": "这个我不能帮你做“绕过验证码/自动解滑块”的实现（包括接入打码平台去规避站点验证），这类属于绕过安全机制。 但我可以帮你做**合规且实用**的方案，让流程尽量不被卡住： 1. **强化人工接管模式（推荐）** - 检测到验证码后自动暂停 - 在终端打印明确提示 - 浏览器保持前台，等待你完成滑块后自动继续 - 超时可配置（你现在已有 `DOUDIAN_CAPTCHA_MANUAL_TIMEOUT_MS`） 2. **做“失败回退”机制** - 先尝试无验证码登录 - 一旦识别到验证码，自动切换到 headed + 人工处理 - 处理完成后自动保存 `storageState`，后续尽量复用登录态，减少再次触发验证码 3. **提升会话复用，减少验证码触发频率** - 登录成功立即保存会话 - 定时校验会话有效性，失效再提示人工补登 - 避免频繁新设备/新指纹登录 如果你同意，我下一步可以直接帮你改当前项目代码，做成“**自动检测验证码 -> 提示人工处理 -> 成功后续跑并保存会话**”的完整链路。",
     "git_diff_stat": ".env.example                        |   8 +-\n README.md                           |   3 +-\n docs/CODING_GUIDE.md                |   4 +-\n docs/script/session.md              | 149 ++++++++++++++++--------------------\n docs/test/README.md                 |   3 +\n docs/test/import.md                 |   6 +-\n docs/test/naming.md                 |   4 +-\n docs/test/structure.md              |  14 ++++\n package.json                        |   2 +-\n playwright.config.ts                |  12 ++-\n src/cli.ts                          | 107 ++++++++++++++++++++++++--\n src/utils/doudian-session.ts        |   2 +-\n src/utils/index.ts                  |   5 ++\n tests/README.md                     |  42 ++++++----\n tests/login-password.e2e.spec.ts    |  51 ------------\n tests/login-wall-url.spec.ts        |  25 ------\n tests/password-login-config.spec.ts |  80 -------------------\n 17 files changed, 249 insertions(+), 268 deletions(-)",
-    "response_saved_at": "2026-05-11T07:32:34.701Z",
-    "recorded_local": "2026-05-11 15:32",
-    "recorded_at": "2026-05-11T07:32:34.805Z"
+    "response_saved_at": "2026-05-11T07:33:34.866Z",
+    "recorded_local": "2026-05-11 15:33",
+    "recorded_at": "2026-05-11T07:33:34.968Z"
   }
 }
