@@ -142,3 +142,35 @@ export async function fetchFeatureRunDetail(
   if (!j.run || typeof j.run !== "object") return { ok: false, error: "missing run" };
   return { ok: true, run: j.run };
 }
+
+export async function postMobileMallDemoJob(
+  searchQuery: string,
+): Promise<
+  | { jobId: string; searchQuery?: string; artifactDir?: string }
+  | { error: string; runningJobId?: string }
+> {
+  const r = await fetch("/api/mobile/jobs/mall-demo", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ searchQuery }),
+  });
+  const j = (await r.json()) as {
+    jobId?: string;
+    error?: string;
+    runningJobId?: string;
+    searchQuery?: string;
+    artifactDir?: string;
+  };
+  if (!r.ok) {
+    return { error: j.error ?? `HTTP ${r.status}`, runningJobId: typeof j.runningJobId === "string" ? j.runningJobId : undefined };
+  }
+  if (!j.jobId) return { error: "missing jobId" };
+  return { jobId: j.jobId, searchQuery: j.searchQuery, artifactDir: j.artifactDir };
+}
+
+export async function postMobileMallDemoStop(jobId: string): Promise<{ ok: boolean; error?: string }> {
+  const r = await fetch(`/api/mobile/jobs/${encodeURIComponent(jobId)}/stop`, { method: "POST" });
+  const j = (await r.json()) as { ok?: boolean; error?: string };
+  if (!r.ok) return { ok: false, error: j.error ?? String(r.status) };
+  return { ok: true };
+}

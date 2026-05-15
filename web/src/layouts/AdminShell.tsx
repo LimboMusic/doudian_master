@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { BarChart3, KeyRound, LayoutGrid, Zap } from "lucide-react";
+import { BarChart3, KeyRound, LayoutGrid, Smartphone, Zap } from "lucide-react";
 
 import { fetchFeatures } from "@/api/client";
 import type { FeatureRow } from "@/api/types";
@@ -11,6 +11,7 @@ import { SAVE_SESSION_FEATURE_ID } from "@/lib/feature-routes";
 const primaryNav = [
   { to: "/hooks", label: "Hooks 统计", icon: BarChart3 },
   { to: "/session", label: "登录态", icon: KeyRound },
+  { to: "/mobile/mall-demo", label: "手机 · 商城演示", icon: Smartphone },
 ] as const;
 
 function subNavClass(active: boolean) {

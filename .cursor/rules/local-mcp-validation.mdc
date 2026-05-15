@@ -92,7 +92,7 @@ PLAYWRIGHT_HEADED=1 npm run dev -- --save-session
 
 1. **落盘位置**：仓库根下 **`.data/mcp-session-records/`**（目录若不存在则创建；该路径已在 `.gitignore`，勿提交）。
 2. **文件名**：`mcp-{YYYYMMDD}-{主题缩写}.md`，或在同一文件末尾追加一段分隔记录。
-3. **内容**：按 **`docs/script/mcp-session-record.md`** 模板填写——目标 URL、MCP 名称、操作序列、**结论/阻塞**、关联代码路径；**禁止**粘贴 Cookie、`storage-state` 正文、`.env` 密钥。
+3. **内容**：按 **`docs/script/code/mcp-session-record.md`** 模板填写——目标 URL、MCP 名称、操作序列、**结论/阻塞**、关联代码路径；**禁止**粘贴 Cookie、`storage-state` 正文、`.env` 密钥。
 4. **助手交付**：在对话里用一两句话说明「已写入哪条记录文件」，便于人类检索。
 5. **Feature 清单**：按 Feature 验收抖店脚本时，步骤模板见 **`tests/mcp/features/`**（与 `src/features` 一一对应）；注册表与契约见 **`tests/mcp/contracts/`**。
 

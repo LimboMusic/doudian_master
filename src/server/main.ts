@@ -15,6 +15,7 @@ import {
   getFeatureJobRun,
   listFeatureJobRuns,
 } from "./feature-run-history.js";
+import { registerMobileRoutes, shutdownMobileJobs } from "./mobile-routes.js";
 
 /** 与 CLI 一致加载仓库根 `.env`，子进程 `spawn` 才能继承 XF_* 等变量 */
 function skipRepoDotenv(): boolean {
@@ -347,6 +348,8 @@ async function main(): Promise<void> {
     }
   });
 
+  registerMobileRoutes(app, repoRoot);
+
   app.get("/api/jobs/:jobId/logs", (req, res) => {
     const job = jobs.get(req.params.jobId);
     if (!job) {
@@ -390,10 +393,12 @@ async function main(): Promise<void> {
   });
 
   process.on("SIGINT", () => {
+    shutdownMobileJobs();
     killAllJobs();
     process.exit(0);
   });
   process.on("SIGTERM", () => {
+    shutdownMobileJobs();
     killAllJobs();
     process.exit(0);
   });
