@@ -237,9 +237,12 @@ f1add62 chore: agent turn handoff (stop hook)
 
 
 
+
+
 - **2026-05-12T00:18:57+08:00** · `4e22a91` · feat: MCP-first tests, feature README sync, xf and web UI updates
 - **2026-05-12T00:41:00+08:00** · `dce6177` · feat: storage watch autosave and commit-msg gate for stop hook
 - **2026-05-12T00:48:52+08:00** · `123afb8` · feat(harness,docs): skill mirror, hook markdown docs, and skill framework docs
+- **2026-05-15T18:17:00+08:00** · `d0bcc32` · feat(mobile): Appium 抖音商城演示与每步 hierarchy 落盘
 
 <!-- harness:commit-log:end -->
 
@@ -250,6 +253,8 @@ f1add62 chore: agent turn handoff (stop hook)
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -560,6 +565,73 @@ Date:   Tue May 12 00:48:52 2026 +0800
  harness/lib/sync-hook-docs.mjs                     | 177 ++++++
  package.json                                       |   2 +
  144 files changed, 11283 insertions(+), 24 deletions(-)
+
+~~~
+
+---
+
+#### `d0bcc32` · 2026-05-15 18:17:00 +0800 · feat(mobile): Appium 抖音商城演示与每步 hierarchy 落盘
+
+_medium + stat_
+
+~~~text
+commit d0bcc3207f4b6e49b798b209e4564194c64f6ad3
+Author: Cursor Hook <hook@local>
+Date:   Fri May 15 18:17:00 2026 +0800
+
+    feat(mobile): Appium 抖音商城演示与每步 hierarchy 落盘
+    
+    Add Appium/UiAutomator2 mall-demo flow, REST+SSE, mobile:dev scripts,
+    console UI (tabs, history, log channels), and step-*.xml snapshots under
+    .data/mobile-job-artifacts. Document modules/mobile-douyin-app and
+    frontend conventions for task tabs and local history.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ .cursor/rules/local-mcp-validation.mdc             |    2 +-
+ README.md                                          |    5 +-
+ docs/README.md                                     |   14 +
+ docs/frontend/README.md                            |   28 +-
+ docs/frontend/code/layout.md                       |  140 +
+ docs/frontend/code/module-history.md               |   21 +
+ docs/frontend/code/react-components.md             |  136 +
+ docs/modules/README.md                             |   43 +
+ .../mobile-douyin-app/09-mall-demo-ui-spec.md      |   83 +
+ docs/modules/mobile-douyin-app/README.md           |  250 ++
+ docs/modules/mobile-douyin-app/code/README.md      |   38 +
+ .../mobile-douyin-app/human/01-boundaries.md       |   36 +
+ .../mobile-douyin-app/human/02-threat-model.md     |   31 +
+ .../mobile-douyin-app/human/03-device-bridge.md    |   48 +
+ .../mobile-douyin-app/human/04-automation-stack.md |   47 +
+ .../human/05-selectors-and-stability.md            |   32 +
+ .../mobile-douyin-app/human/06-scenarios.md        |   76 +
+ .../human/07-integration-with-console.md           |   59 +
+ docs/modules/mobile-douyin-app/human/08-roadmap.md |   34 +
+ .../human/09-mall-demo-ui-spec.md                  |   83 +
+ docs/modules/mobile-douyin-app/human/README.md     |   17 +
+ package-lock.json                                  | 2727 +++++++++++++++++++-
+ package.json                                       |    4 +-
+ scripts/mobile-dev.mjs                             |   38 +
+ scripts/run-appium-with-log.mjs                    |   38 +
+ scripts/run-with-android-sdk.mjs                   |   79 +
+ src/mobile/README.md                               |   24 +
+ src/mobile/config.ts                               |   46 +
+ src/mobile/device-logs.ts                          |   34 +
+ src/mobile/list-fallback.ts                        |   45 +
+ src/mobile/mall-demo-flow.ts                       |  823 ++++++
+ src/mobile/page-diagnostics.ts                     |  253 ++
+ src/mobile/parse-products.ts                       |   68 +
+ src/mobile/types.ts                                |   59 +
+ src/server/main.ts                                 |    5 +
+ src/server/mobile-appium-log-tail.ts               |   78 +
+ src/server/mobile-routes.ts                        |  210 ++
+ web/src/App.tsx                                    |    2 +
+ web/src/api/client.ts                              |   32 +
+ web/src/layouts/AdminShell.tsx                     |    3 +-
+ web/src/lib/mobile-job-stream.ts                   |   60 +
+ web/src/lib/mobile-mall-demo-history.ts            |   86 +
+ web/src/pages/MobileMallDemoPage.tsx               |  747 ++++++
+ 43 files changed, 6554 insertions(+), 130 deletions(-)
 
 ~~~
 
