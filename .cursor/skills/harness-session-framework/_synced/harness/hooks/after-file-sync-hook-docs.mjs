@@ -2,6 +2,7 @@
 /**
  * afterFileEdit：更新 harness hook 源码或注册表后，刷新 docs/harness/hooks/*.md
  * 禁用：HARNESS_SKIP_HOOK_DOC_SYNC=1
+ * 文档双轨：人类读 docs/harness/human/；AI 写 hook 见 docs/harness/code/README.md
  *
  * stdin: { file_path, edits? }
  */

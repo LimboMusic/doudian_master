@@ -35,7 +35,7 @@ npm run dev -- --feature=session-verify
 
 ### MCP 实录要求
 
-- 结论写入 **`.data/mcp-session-records/`**，模板 **`docs/script/mcp-session-record.md`**。
+- 结论写入 **`.data/mcp-session-records/`**，模板 **`docs/script/code/mcp-session-record.md`**。
 - Playwright MCP 工具名以 Cursor 启用 **`user-playwright`** 为准（如 `browser_navigate` / `browser_snapshot` / `browser_run_code_unsafe`）。
 
 <!-- END:AUTO:FEATURE_DOC -->

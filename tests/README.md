@@ -7,7 +7,7 @@
 
 | 层级 | 路径 | 谁跑 |
 |------|------|------|
-| **Feature 真网验证** | **`tests/mcp/features/*.md`** | **AI + Playwright MCP（`user-playwright`）**；实录 **`docs/script/mcp-session-record.md`** → **`.data/mcp-session-records/`** |
+| **Feature 真网验证** | **`tests/mcp/features/*.md`** | **AI + Playwright MCP（`user-playwright`）**；实录 **`docs/script/code/mcp-session-record.md`** → **`.data/mcp-session-records/`** |
 | **离线契约 / 纯逻辑** | **`tests/mcp/protocols/offline-checks.md`** + **`tests/mcp/scripts/verify-offline.ts`** | **`npm run test`**（先 `tsc`，无浏览器、无 MCP） |
 | **页面动作库** | `actions/` | 供 MCP 文档与人类对照；与 CLI 行为对齐 |
 | **纯数据** | `pure/` | 登录墙表驱动等；由离线脚本消费 |

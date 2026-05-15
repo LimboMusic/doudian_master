@@ -13,7 +13,7 @@ export const FEATURE_MANUAL_PRESETS = {
 - **不需要** \`storage-state.json\`。
 - 用 **\`browser_navigate\`** 打开 \`https://example.com/\`，再 **\`browser_snapshot\`** 或 **\`browser_run_code_unsafe\`** 读 \`page.title()\`。
 - **期望**：标题匹配 \`/Example Domain/i\`，与 CLI \`npm run dev -- --feature=chain-smoke\` 一致。
-- 实录模板：**\`docs/script/mcp-session-record.md\`** → **\`.data/mcp-session-records/\`**。`,
+- 实录模板：**\`docs/script/code/mcp-session-record.md\`** → **\`.data/mcp-session-records/\`**。`,
 
   login: `## 给新手看的（白话）
 

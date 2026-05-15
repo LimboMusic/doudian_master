@@ -20,7 +20,7 @@
 
   `[doudian] __JOB_STEP__{"featureId":"…","stepId":"…","phase":"…",…}`
 
-  其中 `[doudian] ` 来自 [`src/utils/logger.ts`](../../src/utils/logger.ts) 的 `log.info` 前缀；锚点与 JSON 紧跟其后即可。
+  其中 `[doudian] ` 来自 [`src/utils/logger.ts`](../../../src/utils/logger.ts) 的 `log.info` 前缀；锚点与 JSON 紧跟其后即可。
 
 ### 推荐发射方式
 
@@ -63,13 +63,13 @@ log.info(serializeJobStepLine({ featureId: "your-feature-id", stepId: "…", pha
    - 与现有 `[xf-1.1]` 等人文日志并存，不互相替代。
 
 3. **注册与列表**  
-   - 仍按 [feature-module.md](../script/feature-module.md) 注册 `FeatureModule`。
+   - 仍按 [feature-module.md](../../script/code/feature-module.md) 注册 `FeatureModule`。
 
 ## 前端（`web/src/`）
 
 ### 共享步骤清单
 
-- 在 [`web/vite.config.ts`](../../web/vite.config.ts) 已配置 `resolve.alias["@repo"]` 指向仓库根目录，`web/tsconfig.json` 中配置 `@repo/*`，用于：
+- 在 [`web/vite.config.ts`](../../../web/vite.config.ts) 已配置 `resolve.alias["@repo"]` 指向仓库根目录，`web/tsconfig.json` 中配置 `@repo/*`，用于：
 
   `import { … } from "@repo/src/features/<slug>/ui-pipeline"`
 
@@ -78,13 +78,13 @@ log.info(serializeJobStepLine({ featureId: "your-feature-id", stepId: "…", pha
 ### 解析与缓冲
 
 - SSE 的 `text` 可能半截一行：使用**行缓冲**解析器，仅在收到完整行后查找 `__JOB_STEP__` 并 `JSON.parse`。  
-- 参考：[`web/src/lib/parse-job-steps.ts`](../../web/src/lib/parse-job-steps.ts)（低价好物专用；新 feature 可复制为 `<slug>-job-steps.ts` 或抽取通用 `featureId` 过滤函数）。
+- 参考：[`web/src/lib/parse-job-steps.ts`](../../../web/src/lib/parse-job-steps.ts)（低价好物专用；新 feature 可复制为 `<slug>-job-steps.ts` 或抽取通用 `featureId` 过滤函数）。
 - **实时运行**：在 `subscribeJobLogs` 的 `onAppend` 中 `push` 块，`onEnd` 时 `flush` 残余缓冲。  
 - **历史记录**：对 `detail.log` **全文**执行同一套按行解析，再折叠为「每 `stepId` 最新一条」。
 
 ### 详情页接入（`FeatureDetailPage`）
 
-- 仅当 `featureId === "<slug>"` 时渲染进度卡片（示例：`XF_LOW_GOODS_FEATURE_ID` 定义在 [`web/src/lib/feature-routes.ts`](../../web/src/lib/feature-routes.ts)）。  
+- 仅当 `featureId === "<slug>"` 时渲染进度卡片（示例：`XF_LOW_GOODS_FEATURE_ID` 定义在 [`web/src/lib/feature-routes.ts`](../../../web/src/lib/feature-routes.ts)）。  
 - **控制台**标签：日志区域**上方**展示实时节点。  
 - **历史**标签：选中一条运行且加载 `detail` 后，在完整日志**上方**展示静态节点。  
 - 新任务开始时：重置缓冲器与折叠状态。离开该 feature 路由时：清理进度 state，避免串档。
@@ -92,11 +92,11 @@ log.info(serializeJobStepLine({ featureId: "your-feature-id", stepId: "…", pha
 ### UI 组件
 
 - 使用现有 Card、Badge、Tailwind；纵向时间线或横向滚动条均可，**不强制**引入图编辑库。  
-- 参考：[`web/src/components/features/XfLowGoodsProgress.tsx`](../../web/src/components/features/XfLowGoodsProgress.tsx)。
+- 参考：[`web/src/components/features/XfLowGoodsProgress.tsx`](../../../web/src/components/features/XfLowGoodsProgress.tsx)。
 
 ## 与后端 SSE 的关系
 
-- 仍只使用 `{ type: "log", text }` 与 `{ type: "end", exitCode }`，无需新增事件类型。约定见 [sse.md](../backend/sse.md)。
+- 仍只使用 `{ type: "log", text }` 与 `{ type: "end", exitCode }`，无需新增事件类型。约定见 [sse.md](../../backend/code/sse.md)。
 
 ## 旧历史与兼容性
 

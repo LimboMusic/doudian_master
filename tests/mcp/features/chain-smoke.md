@@ -40,7 +40,7 @@ npm run dev -- --feature=chain-smoke
 
 ### MCP 实录要求
 
-- 结论写入 **`.data/mcp-session-records/`**，模板 **`docs/script/mcp-session-record.md`**。
+- 结论写入 **`.data/mcp-session-records/`**，模板 **`docs/script/code/mcp-session-record.md`**。
 - Playwright MCP 工具名以 Cursor 启用 **`user-playwright`** 为准（如 `browser_navigate` / `browser_snapshot` / `browser_run_code_unsafe`）。
 
 <!-- END:AUTO:FEATURE_DOC -->
@@ -56,6 +56,6 @@ npm run dev -- --feature=chain-smoke
 - **不需要** `storage-state.json`。
 - 用 **`browser_navigate`** 打开 `https://example.com/`，再 **`browser_snapshot`** 或 **`browser_run_code_unsafe`** 读 `page.title()`。
 - **期望**：标题匹配 `/Example Domain/i`，与 CLI `npm run dev -- --feature=chain-smoke` 一致。
-- 实录模板：**`docs/script/mcp-session-record.md`** → **`.data/mcp-session-records/`**。
+- 实录模板：**`docs/script/code/mcp-session-record.md`** → **`.data/mcp-session-records/`**。
 
 <!-- END:MANUAL:FEATURE_DOC -->

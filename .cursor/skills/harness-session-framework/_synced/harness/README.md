@@ -11,6 +11,8 @@
 
 加载方式：**Cursor hooks** 使用 `node --import ./harness/lib/load-harness-env.mjs ...`（见 `.cursor/hooks.json`）；**`npm run harness:end`** 与 **`post-commit`** 经 **`import "../lib/load-harness-env.mjs"`** 加载。
 
+与 **`docs/` 的分工**：本目录为 **实现**；说明文档在 **`docs/harness/`**（**`human/`** 叙事、**`code/`** 写 hook 约定、**`hooks/`** 为各脚本自动生成索引）。整仓 **`docs/`** 树见 **`docs/README.md`**。
+
 修改 **`HARNESS_SKIP_PROTOCOL_SYNC`**、**`HARNESS_SKIP_PROTOCOL_INTENT_SYNC`**、**`HARNESS_SKIP_PROTOCOL_USER_INTENT`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_LOG`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL`**、**`HARNESS_COMMIT_PROTOCOL_PATCH`**、**`HARNESS_SKIP_TODOLIST_AUTO_ADD`**、**`HARNESS_SKIP_FEATURE_MCP_DOC_SYNC`**（禁用「改 Feature 源码后刷新 **`tests/mcp/features/*.md`** 与 **`src/features/*/README.md`** 的 AUTO 区块」）、**`HARNESS_HOOK_USAGE_*`** 等：编辑 **`harness/harness.env`**（或本地 **`harness/harness.local.env`**）即可。
 
 ## 双轨交接（最小方案）
@@ -32,7 +34,7 @@
 ### MCP 实录记录（与 harness-runtime 区分）
 
 - **`postToolUse` → `.data/harness-runtime.json`** 只记工具调用轨迹（名称、耗时等），**不能代替**「在页面上验证了什么」的文字结论。
-- 使用 **浏览器类 MCP**（含 **`user-playwright` / Playwright MCP**）做实录且形成结论时：按 **`docs/script/mcp-session-record.md`** 往 **`.data/mcp-session-records/`** 写一条摘要；Feature 步骤见 **`tests/mcp/features/`**；纪律见 **`.cursor/rules/local-mcp-validation.mdc`** 中的「MCP 实录后记录」。
+- 使用 **浏览器类 MCP**（含 **`user-playwright` / Playwright MCP**）做实录且形成结论时：按 **`docs/script/code/mcp-session-record.md`** 往 **`.data/mcp-session-records/`** 写一条摘要；Feature 步骤见 **`tests/mcp/features/`**；纪律见 **`.cursor/rules/local-mcp-validation.mdc`** 中的「MCP 实录后记录」。
 
 ### 向量 / RAG 边界（防污染）
 

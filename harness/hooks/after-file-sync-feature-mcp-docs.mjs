@@ -4,6 +4,7 @@
  * - tests/mcp/features/<id>.md 的 AUTO 区块
  * - src/features/<dir>/README.md 的 AUTO 区块（用户向流程说明的索引区）
  * 禁用：HARNESS_SKIP_FEATURE_MCP_DOC_SYNC=1
+ * 相关规范：docs/script/code/mcp-session-record.md；文档树：docs/README.md
  *
  * stdin: { file_path, edits? }
  */

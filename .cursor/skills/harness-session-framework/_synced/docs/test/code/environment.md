@@ -1,6 +1,6 @@
 # 环境变量控制规范
 
-抖店 **Feature 真网**不在 `npm test` 里门禁开关；由 Cursor AI 按 **`tests/mcp/features/*.md`** + Playwright MCP 执行，实录见 **`docs/script/mcp-session-record.md`**。
+抖店 **Feature 真网**不在 `npm test` 里门禁开关；由 Cursor AI 按 **`tests/mcp/features/*.md`** + Playwright MCP 执行，实录见 **`docs/script/code/mcp-session-record.md`**。
 
 下文示例中的 **`FEATURE_FLAG`** 仅为「如何用 env 控制跳过」的写法模板。
 

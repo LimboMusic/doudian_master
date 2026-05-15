@@ -12,7 +12,7 @@
 npx tsx tests/mcp/scripts/verify-offline.ts
 ```
 
-失败时脚本 **非零退出**，并在 stderr 打出具体断言说明。AI 应将输出写入会话结论或 **`.data/mcp-session-records/`**（可与真网实录同一模板 **`docs/script/mcp-session-record.md`**）。
+失败时脚本 **非零退出**，并在 stderr 打出具体断言说明。AI 应将输出写入会话结论或 **`.data/mcp-session-records/`**（可与真网实录同一模板 **`docs/script/code/mcp-session-record.md`**）。
 
 覆盖范围（与原 unit spec 一致）：
 

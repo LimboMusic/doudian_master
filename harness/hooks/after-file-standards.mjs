@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * afterFileEdit：AI 修改代码时，提醒遵循对应模块的代码规范
+ * afterFileEdit：AI 修改代码时，提醒遵循对应模块 docs/<域>/code/ 下的规范（人类导读见 human/README.md）
  * stdin: { file_path, edits? }
  * stdout: { reminder?: string, standards_files?: string[] }
  */
@@ -81,11 +81,13 @@ function detectModuleType(filePath) {
 function getStandardsFiles(root, section, keyFiles) {
   const docsDir = resolve(root, "docs");
   const sectionDir = resolve(docsDir, section);
+  const codeDir = resolve(sectionDir, "code");
 
   return {
     guide: resolve(docsDir, "CODING_GUIDE.md"),
     sectionReadme: resolve(sectionDir, "README.md"),
-    keyFiles: keyFiles.map((f) => resolve(sectionDir, f)),
+    humanReadme: resolve(sectionDir, "human", "README.md"),
+    keyFiles: keyFiles.map((f) => resolve(codeDir, f)),
     general: resolve(docsDir, "general", "README.md"),
   };
 }
@@ -132,22 +134,23 @@ function main() {
   const files = getStandardsFiles(root, moduleInfo.section, moduleInfo.keyFiles);
   const relPath = relative(root, filePath).replace(/\\/g, "/");
 
-  const keyFilesStr = moduleInfo.keyFiles.map((f) => `docs/${moduleInfo.section}/${f}`).join("\n• ");
+  const keyFilesStr = moduleInfo.keyFiles.map((f) => `docs/${moduleInfo.section}/code/${f}`).join("\n• ");
 
   const reminder = `📋 代码规范提醒
 
 你正在修改「${moduleInfo.type === "frontend" ? "前端" : moduleInfo.type === "backend" ? "后端 API" : moduleInfo.type === "test" ? "测试" : moduleInfo.type === "script" ? "脚本/功能" : "TypeScript"}」模块的文件：${relPath}
 
 请遵循以下规范：
-• docs/${moduleInfo.section}/README.md → ${moduleInfo.title}
+• docs/${moduleInfo.section}/README.md → ${moduleInfo.title}（细则在 code/）
+• docs/${moduleInfo.section}/human/README.md → 架构与特点（人类导读）
 • 关键要点：${moduleInfo.patterns.join("、")}
 
-重点规范文件：
+重点规范文件（code/）：
 • ${keyFilesStr}
 
 完整规范位置：
 • 入口指南：docs/CODING_GUIDE.md
-• 本模块目录：docs/${moduleInfo.section}/
+• 本模块：docs/${moduleInfo.section}/code/ 与 docs/${moduleInfo.section}/human/
 • 通用规范：docs/general/
 • MCP 验证：.cursor/rules/local-mcp-validation.mdc（浏览器自动化时）`;
 
@@ -155,6 +158,7 @@ function main() {
     reminder,
     guide_file: files.guide,
     section_readme: files.sectionReadme,
+    human_readme: files.humanReadme,
     key_files: files.keyFiles,
     general_readme: files.general,
     module_type: moduleInfo.type,

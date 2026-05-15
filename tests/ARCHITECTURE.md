@@ -11,7 +11,7 @@
 | 目标 | 说明 |
 |------|------|
 | **可重复离线验证** | 注册表、`xf` 契约、登录墙启发式、密码登录配置检测：一键 **`npm run test`**（含 `tsc`）。 |
-| **Feature 真网** | 全部注册在 `src/features/index.ts` 的 Feature，由 AI 在 Cursor 内按 **`tests/mcp/features/<id>.md`** 使用 **`user-playwright`** 执行；实录 **`.data/mcp-session-records/`**（**`docs/script/mcp-session-record.md`**）。 |
+| **Feature 真网** | 全部注册在 `src/features/index.ts` 的 Feature，由 AI 在 Cursor 内按 **`tests/mcp/features/<id>.md`** 使用 **`user-playwright`** 执行；实录 **`.data/mcp-session-records/`**（**`docs/script/code/mcp-session-record.md`**）。 |
 | **机读对齐** | **`tests/mcp/contracts/features-mcp-registry.ts`**、`xf-low-goods-mcp-contract.ts` 由 **`verify-offline.ts`** 与 `dist/` 对照。 |
 | **真网不经离线脚本** | 抖店 / 晓风页面不开在无头自动化 spec 里；避免 CI 误耗账号。 |
 | **人类可维护** | 重复页面步骤集中在 **`tests/actions/`**，表驱动数据在 **`tests/pure/`**。 |
@@ -44,7 +44,7 @@ tests/
 
 1. **`npm install`**
 2. **`npm run browser:install`**（仅当你要用 Playwright MCP / codegen 时）
-3. 可选 **`.env`**：见根目录 **`.env.example`**、**[`docs/test/environment.md`](../docs/test/environment.md)**
+3. 可选 **`.env`**：见根目录 **`.env.example`**、**[`docs/test/code/environment.md`](../docs/test/code/environment.md)**
 
 ### 3.2 离线校验
 
@@ -58,7 +58,7 @@ npm run test
 
 1. **`tests/mcp/features/<feature-id>.md`**
 2. Cursor 启用 **`user-playwright`**
-3. 结论落 **`docs/script/mcp-session-record.md`** 模板至 **`.data/mcp-session-records/`**
+3. 结论落 **`docs/script/code/mcp-session-record.md`** 模板至 **`.data/mcp-session-records/`**
 
 AI 离线步骤总览：**[`tests/mcp/protocols/offline-checks.md`](./mcp/protocols/offline-checks.md)**。
 

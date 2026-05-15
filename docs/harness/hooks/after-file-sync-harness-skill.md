@@ -21,6 +21,7 @@
 ```text
 afterFileEdit：保存 docs/ 或 harness/ 下文件后，把镜像同步到 Cursor Skill（_synced/）。
 禁用：HARNESS_SKIP_CURSOR_SKILL_SYNC=1
+docs 树：见 docs/README.md（各域 code/ 与 human/）。
 
 stdin: { file_path, edits? }
 ```

@@ -4,7 +4,7 @@
 
 ## 摘要
 
-afterFileEdit：按路径提示对应 docs 代码规范片段（stdout reminder）
+afterFileEdit：按路径提示 docs/<域>/code/ 规范与 human/README（stdout reminder）
 
 ## Cursor 注册（`.cursor/hooks.json`）
 
@@ -19,7 +19,7 @@ afterFileEdit：按路径提示对应 docs 代码规范片段（stdout reminder�
 ## 文件头注释（摘录）
 
 ```text
-afterFileEdit：AI 修改代码时，提醒遵循对应模块的代码规范
+afterFileEdit：AI 修改代码时，提醒遵循对应模块 docs/<域>/code/ 下的规范（人类导读见 human/README.md）
 stdin: { file_path, edits? }
 stdout: { reminder?: string, standards_files?: string[] }
 ```
