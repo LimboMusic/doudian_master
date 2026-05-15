@@ -239,10 +239,13 @@ f1add62 chore: agent turn handoff (stop hook)
 
 
 
+
+
 - **2026-05-12T00:18:57+08:00** · `4e22a91` · feat: MCP-first tests, feature README sync, xf and web UI updates
 - **2026-05-12T00:41:00+08:00** · `dce6177` · feat: storage watch autosave and commit-msg gate for stop hook
 - **2026-05-12T00:48:52+08:00** · `123afb8` · feat(harness,docs): skill mirror, hook markdown docs, and skill framework docs
 - **2026-05-15T18:17:00+08:00** · `d0bcc32` · feat(mobile): Appium 抖音商城演示与每步 hierarchy 落盘
+- **2026-05-15T18:18:46+08:00** · `1a0861b` · docs(harness): split standards into code vs human paths
 
 <!-- harness:commit-log:end -->
 
@@ -253,6 +256,8 @@ f1add62 chore: agent turn handoff (stop hook)
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -632,6 +637,177 @@ Date:   Fri May 15 18:17:00 2026 +0800
  web/src/lib/mobile-mall-demo-history.ts            |   86 +
  web/src/pages/MobileMallDemoPage.tsx               |  747 ++++++
  43 files changed, 6554 insertions(+), 130 deletions(-)
+
+~~~
+
+---
+
+#### `1a0861b` · 2026-05-15 18:18:46 +0800 · docs(harness): split standards into code vs human paths
+
+_medium + stat_
+
+~~~text
+commit 1a0861b68fc082efd5bc08dc6e144bded8a201d2
+Author: Cursor Hook <hook@local>
+Date:   Fri May 15 18:18:46 2026 +0800
+
+    docs(harness): split standards into code vs human paths
+    
+    Move module docs under code/ and human/, refresh READMEs and CODING_GUIDE,
+    update hook presets and MCP test links, and mirror changes in the harness
+    session framework skill copy.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ .../harness-session-framework/_synced/README.md    |   2 +-
+ .../_synced/docs/CODING_GUIDE.md                   | 108 +++++-----
+ .../_synced/docs/README.md                         |  12 ++
+ .../_synced/docs/backend/README.md                 |  21 +-
+ .../docs/backend/{ => code}/api-response.md        |   0
+ .../_synced/docs/backend/{ => code}/process.md     |   0
+ .../_synced/docs/backend/{ => code}/routes.md      |   0
+ .../_synced/docs/backend/{ => code}/sse.md         |   0
+ .../_synced/docs/backend/{ => code}/static-spa.md  |   0
+ .../_synced/docs/backend/{ => code}/types.md       |   0
+ .../_synced/docs/backend/human/README.md           |  15 ++
+ .../_synced/docs/frontend/README.md                |  27 +--
+ .../_synced/docs/frontend/{ => code}/api-client.md |   0
+ .../frontend/{ => code}/feature-progress-ui.md     |  14 +-
+ .../_synced/docs/frontend/{ => code}/imports.md    |   0
+ .../_synced/docs/frontend/{ => code}/layout.md     |   0
+ .../docs/frontend/{ => code}/react-components.md   |   0
+ .../_synced/docs/frontend/{ => code}/routing.md    |   0
+ .../_synced/docs/frontend/{ => code}/state.md      |   0
+ .../docs/frontend/{ => code}/tailwind-css.md       |   0
+ .../docs/frontend/{ => code}/ui-components.md      |   0
+ .../_synced/docs/frontend/human/README.md          |  15 ++
+ .../_synced/docs/general/README.md                 |  21 +-
+ .../_synced/docs/general/{ => code}/comments.md    |   0
+ .../_synced/docs/general/{ => code}/commits.md     |   0
+ .../_synced/docs/general/{ => code}/imports.md     |   0
+ .../_synced/docs/general/{ => code}/naming.md      |   0
+ .../_synced/docs/general/{ => code}/typescript.md  |   0
+ .../_synced/docs/general/human/README.md           |  15 ++
+ .../_synced/docs/harness/README.md                 |  11 +-
+ .../_synced/docs/harness/code/README.md            |  16 ++
+ .../docs/harness/hooks/after-file-standards.md     |   4 +-
+ .../hooks/after-file-sync-feature-mcp-docs.md      |   1 +
+ .../harness/hooks/after-file-sync-harness-skill.md |   1 +
+ .../harness/hooks/after-file-sync-hook-docs.md     |   3 +-
+ .../_synced/docs/harness/human/README.md           |  16 ++
+ .../_synced/docs/hook-usage-report.md              | 219 +++------------------
+ .../mobile-douyin-app/09-mall-demo-ui-spec.md      |  83 ++++++++
+ .../docs/modules/mobile-douyin-app/README.md       |  33 ++++
+ .../docs/modules/mobile-douyin-app/code/README.md  |  14 ++
+ .../mobile-douyin-app/human/01-boundaries.md       |  36 ++++
+ .../mobile-douyin-app/human/02-threat-model.md     |  31 +++
+ .../mobile-douyin-app/human/03-device-bridge.md    |  48 +++++
+ .../mobile-douyin-app/human/04-automation-stack.md |  47 +++++
+ .../human/05-selectors-and-stability.md            |  32 +++
+ .../mobile-douyin-app/human/06-scenarios.md        |  76 +++++++
+ .../human/07-integration-with-console.md           |  59 ++++++
+ .../modules/mobile-douyin-app/human/08-roadmap.md  |  34 ++++
+ .../human/09-mall-demo-ui-spec.md                  |  83 ++++++++
+ .../docs/modules/mobile-douyin-app/human/README.md |  17 ++
+ .../_synced/docs/script/README.md                  |  31 +--
+ .../_synced/docs/script/{ => code}/async-error.md  |   0
+ .../_synced/docs/script/{ => code}/browser.md      |   0
+ .../_synced/docs/script/{ => code}/config.md       |   0
+ .../_synced/docs/script/code}/feature-module.md    |   2 +-
+ .../_synced/docs/script/{ => code}/logging.md      |   0
+ .../docs/script/{ => code}/mcp-session-record.md   |   0
+ .../_synced/docs/script/{ => code}/selectors.md    |   0
+ .../_synced/docs/script/{ => code}/session.md      |   0
+ .../_synced/docs/script/human/README.md            |  15 ++
+ .../_synced/docs/test/README.md                    |  28 +--
+ .../_synced/docs/test/{ => code}/assertions.md     |   0
+ .../_synced/docs/test/{ => code}/config.md         |   0
+ .../_synced/docs/test/code}/environment.md         |   2 +-
+ .../_synced/docs/test/{ => code}/import.md         |   0
+ .../_synced/docs/test/{ => code}/naming.md         |   0
+ .../_synced/docs/test/{ => code}/structure.md      |   0
+ .../_synced/docs/test/{ => code}/tags.md           |   0
+ .../_synced/docs/test/human/README.md              |  15 ++
+ .../_synced/harness/README.md                      |   4 +-
+ .../_synced/harness/hooks/after-file-standards.mjs |  16 +-
+ .../hooks/after-file-sync-feature-mcp-docs.mjs     |   1 +
+ .../hooks/after-file-sync-harness-skill.mjs        |   1 +
+ .../harness/hooks/after-file-sync-hook-docs.mjs    |   1 +
+ .../harness/lib/feature-doc-manual-presets.mjs     |   2 +-
+ .../harness/lib/hook-script-descriptions.json      |   4 +-
+ .../_synced/harness/lib/sync-feature-mcp-docs.mjs  |   2 +-
+ docs/CODING_GUIDE.md                               | 108 +++++-----
+ docs/backend/README.md                             |  21 +-
+ docs/backend/{ => code}/api-response.md            |   0
+ docs/backend/{ => code}/process.md                 |   0
+ docs/backend/{ => code}/routes.md                  |   0
+ docs/backend/{ => code}/sse.md                     |   0
+ docs/backend/{ => code}/static-spa.md              |   0
+ docs/backend/{ => code}/types.md                   |   0
+ docs/backend/human/README.md                       |  15 ++
+ docs/frontend/{ => code}/api-client.md             |   0
+ docs/frontend/{ => code}/feature-progress-ui.md    |  14 +-
+ docs/frontend/{ => code}/imports.md                |   0
+ docs/frontend/{ => code}/routing.md                |   0
+ docs/frontend/{ => code}/state.md                  |   0
+ docs/frontend/{ => code}/tailwind-css.md           |   0
+ docs/frontend/{ => code}/ui-components.md          |   0
+ docs/frontend/human/README.md                      |  15 ++
+ docs/frontend/layout.md                            | 115 -----------
+ docs/frontend/react-components.md                  | 132 -------------
+ docs/general/README.md                             |  21 +-
+ docs/general/{ => code}/comments.md                |   0
+ docs/general/{ => code}/commits.md                 |   0
+ docs/general/{ => code}/imports.md                 |   0
+ docs/general/{ => code}/naming.md                  |   0
+ docs/general/{ => code}/typescript.md              |   0
+ docs/general/human/README.md                       |  15 ++
+ docs/harness/README.md                             |  11 +-
+ docs/harness/code/README.md                        |  16 ++
+ docs/harness/hooks/after-file-standards.md         |   4 +-
+ .../hooks/after-file-sync-feature-mcp-docs.md      |   1 +
+ .../harness/hooks/after-file-sync-harness-skill.md |   1 +
+ docs/harness/hooks/after-file-sync-hook-docs.md    |   3 +-
+ docs/harness/human/README.md                       |  16 ++
+ docs/script/README.md                              |  31 +--
+ docs/script/{ => code}/async-error.md              |   0
+ docs/script/{ => code}/browser.md                  |   0
+ docs/script/{ => code}/config.md                   |   0
+ .../script => docs/script/code}/feature-module.md  |   2 +-
+ docs/script/{ => code}/logging.md                  |   0
+ docs/script/{ => code}/mcp-session-record.md       |   0
+ docs/script/{ => code}/selectors.md                |   0
+ docs/script/{ => code}/session.md                  |   0
+ docs/script/human/README.md                        |  15 ++
+ docs/test/README.md                                |  28 +--
+ docs/test/{ => code}/assertions.md                 |   0
+ docs/test/{ => code}/config.md                     |   0
+ .../docs/test => docs/test/code}/environment.md    |   2 +-
+ docs/test/{ => code}/import.md                     |   0
+ docs/test/{ => code}/naming.md                     |   0
+ docs/test/{ => code}/structure.md                  |   0
+ docs/test/{ => code}/tags.md                       |   0
+ docs/test/human/README.md                          |  15 ++
+ harness/README.md                                  |   4 +-
+ harness/hooks/after-file-standards.mjs             |  16 +-
+ harness/hooks/after-file-sync-feature-mcp-docs.mjs |   1 +
+ harness/hooks/after-file-sync-harness-skill.mjs    |   1 +
+ harness/hooks/after-file-sync-hook-docs.mjs        |   1 +
+ harness/lib/feature-doc-manual-presets.mjs         |   2 +-
+ harness/lib/hook-script-descriptions.json          |   4 +-
+ harness/lib/sync-feature-mcp-docs.mjs              |   2 +-
+ tests/ARCHITECTURE.md                              |   6 +-
+ tests/README.md                                    |   2 +-
+ tests/mcp/README.md                                |   2 +-
+ tests/mcp/features/chain-smoke.md                  |   4 +-
+ tests/mcp/features/dashboard.md                    |   2 +-
+ tests/mcp/features/feige-workspace.md              |   2 +-
+ tests/mcp/features/login.md                        |   2 +-
+ tests/mcp/features/session-verify.md               |   2 +-
+ tests/mcp/features/xf-ali-find-low-goods.md        |   2 +-
+ tests/mcp/protocols/offline-checks.md              |   2 +-
+ ...205\245\351\227\250\346\214\207\345\215\227.md" |   2 +-
+ 148 files changed, 1209 insertions(+), 689 deletions(-)
 
 ~~~
 
