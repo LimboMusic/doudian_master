@@ -241,11 +241,14 @@ f1add62 chore: agent turn handoff (stop hook)
 
 
 
+
+
 - **2026-05-12T00:18:57+08:00** · `4e22a91` · feat: MCP-first tests, feature README sync, xf and web UI updates
 - **2026-05-12T00:41:00+08:00** · `dce6177` · feat: storage watch autosave and commit-msg gate for stop hook
 - **2026-05-12T00:48:52+08:00** · `123afb8` · feat(harness,docs): skill mirror, hook markdown docs, and skill framework docs
 - **2026-05-15T18:17:00+08:00** · `d0bcc32` · feat(mobile): Appium 抖音商城演示与每步 hierarchy 落盘
 - **2026-05-15T18:18:46+08:00** · `1a0861b` · docs(harness): split standards into code vs human paths
+- **2026-05-16T13:59:56+08:00** · `3105f98` · refactor(docs,mobile): modules under human/code only; richer step XML logs
 
 <!-- harness:commit-log:end -->
 
@@ -256,6 +259,8 @@ f1add62 chore: agent turn handoff (stop hook)
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -808,6 +813,77 @@ Date:   Fri May 15 18:18:46 2026 +0800
  tests/mcp/protocols/offline-checks.md              |   2 +-
  ...205\245\351\227\250\346\214\207\345\215\227.md" |   2 +-
  148 files changed, 1209 insertions(+), 689 deletions(-)
+
+~~~
+
+---
+
+#### `3105f98` · 2026-05-16 13:59:56 +0800 · refactor(docs,mobile): modules under human/code only; richer step XML logs
+
+_medium + stat_
+
+~~~text
+commit 3105f9813cdf473d18770318d966efc2d3ac5a4c
+Author: Cursor Hook <hook@local>
+Date:   Sat May 16 13:59:56 2026 +0800
+
+    refactor(docs,mobile): modules under human/code only; richer step XML logs
+    
+    Flatten docs/modules to human/ and code/ with mobile-douyin-app in each;
+    persist step-*.xml, meta.json, and optional list-region under .data, with
+    detailed SSE summaries and MOBILE_STEP_* env knobs; update links and skill mirror.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ .../_synced/docs/modules/README.md                 |  14 ++
+ .../_synced/docs/modules/code/README.md            |  13 ++
+ .../docs/modules/code/mobile-douyin-app}/README.md |  12 +-
+ .../mobile-douyin-app/page-xml-and-logs/README.md  |  42 ++++
+ .../_synced/docs/modules/human/README.md           |  28 +++
+ .../mobile-douyin-app}/01-boundaries.md            |   0
+ .../mobile-douyin-app}/02-threat-model.md          |   0
+ .../mobile-douyin-app}/03-device-bridge.md         |   0
+ .../mobile-douyin-app}/04-automation-stack.md      |   0
+ .../05-selectors-and-stability.md                  |   0
+ .../mobile-douyin-app}/06-scenarios.md             |   0
+ .../07-integration-with-console.md                 |   0
+ .../mobile-douyin-app}/08-roadmap.md               |   0
+ .../mobile-douyin-app/09-mall-demo-ui-spec.md      |   2 +-
+ .../modules/human}/mobile-douyin-app/README.md     |  23 +-
+ .../docs/modules/mobile-douyin-app/README.md       |  33 ---
+ .../docs/modules/mobile-douyin-app/code/README.md  |  14 --
+ .../human/09-mall-demo-ui-spec.md                  |  83 -------
+ .../docs/modules/mobile-douyin-app/human/README.md |  17 --
+ .../_synced/docs/script/README.md                  |   2 +-
+ .../_synced/docs/script/human/README.md            |   2 +-
+ .env.example                                       |   6 +
+ README.md                                          |   2 +-
+ docs/general/human/README.md                       |   1 +
+ docs/general/human/code/README.md                  |  15 ++
+ docs/modules/README.md                             |  43 +---
+ docs/modules/code/README.md                        |  13 ++
+ docs/modules/code/mobile-douyin-app/README.md      |  44 ++++
+ .../mobile-douyin-app/page-xml-and-logs/README.md  |  42 ++++
+ docs/modules/human/README.md                       |  28 +++
+ .../mobile-douyin-app}/01-boundaries.md            |   0
+ .../mobile-douyin-app}/02-threat-model.md          |   0
+ .../mobile-douyin-app}/03-device-bridge.md         |   0
+ .../mobile-douyin-app}/04-automation-stack.md      |   0
+ .../05-selectors-and-stability.md                  |   0
+ .../mobile-douyin-app}/06-scenarios.md             |   0
+ .../07-integration-with-console.md                 |   0
+ .../mobile-douyin-app}/08-roadmap.md               |   0
+ .../mobile-douyin-app/09-mall-demo-ui-spec.md      |   6 +-
+ docs/modules/human/mobile-douyin-app/README.md     | 257 +++++++++++++++++++++
+ .../human/09-mall-demo-ui-spec.md                  |  83 -------
+ docs/modules/mobile-douyin-app/human/README.md     |  17 --
+ docs/script/README.md                              |   2 +-
+ docs/script/human/README.md                        |   2 +-
+ src/mobile/README.md                               |   5 +-
+ src/mobile/config.ts                               |  16 ++
+ src/mobile/mall-demo-flow.ts                       |  33 ++-
+ src/mobile/page-diagnostics.ts                     |  60 +++++
+ 48 files changed, 655 insertions(+), 305 deletions(-)
 
 ~~~
 
