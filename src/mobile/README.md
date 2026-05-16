@@ -1,6 +1,6 @@
 # `src/mobile/` — 抖音 App 自动化（Appium）
 
-实现代码目录。**完整使用说明、环境、排错** 见 [docs/modules/mobile-douyin-app/README.md](../../docs/modules/mobile-douyin-app/README.md)。
+实现代码目录。**完整使用说明、环境、排错** 见 [docs/modules/human/mobile-douyin-app/README.md](../../docs/modules/human/mobile-douyin-app/README.md)。
 
 ## 本目录文件
 
@@ -12,6 +12,9 @@
 | `parse-products.ts` | 从 `getPageSource()` 解析商品（`¥` / `￥`） |
 | `list-fallback.ts` | 列表兜底：上滑、`RecyclerView` 首行点击 |
 | `device-logs.ts` | logcat 摘要写入 `[logcat]` 日志 |
+| `page-diagnostics.ts` | 失败诊断；每步 meta / 可选列表片段；`summarizePageXml` |
+
+每步成功后在 **`.data/mobile-job-artifacts/<jobId>/`** 写入 **`step-<id>.xml`**、**`step-<id>.meta.json`**，SSE 打详细摘要；可选 **`step-<id>-list-region.xml`**。说明见 [docs/modules/code/mobile-douyin-app/page-xml-and-logs/README.md](../../docs/modules/code/mobile-douyin-app/page-xml-and-logs/README.md)。
 
 ## 快速命令
 

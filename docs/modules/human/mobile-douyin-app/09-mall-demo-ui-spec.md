@@ -1,13 +1,13 @@
 # 09：抖音商城演示（Appium + Web 实时画面）实现说明
 
-> **已实现**：后端 `src/mobile/` + `src/server/mobile-routes.ts`，前端 `/mobile/mall-demo`；源码索引见 [src/mobile/README.md](../../src/mobile/README.md)。
+> **已实现**：后端 `src/mobile/` + `src/server/mobile-routes.ts`，前端 `/mobile/mall-demo`；源码索引见 [src/mobile/README.md](../../../../src/mobile/README.md)。
 
 ## 目标行为
 
 1. 连接本机 **Appium 2**（默认 `http://127.0.0.1:4723/`）+ **UiAutomator2**，激活 **抖音** App。
-2. 点击底部 **「商城」** tab → 打开搜索 → 输入 **「玩偶」** → 提交搜索。
+2. 点击底部 **「商城」** tab → 打开搜索 → 输入关键词 → 提交搜索 → 在结果页点 **「商品」** Tab。
 3. 解析当前列表 **pageSource** 中商品线索（含 `¥` 的节点等启发式规则）。
-4. **随机点击** 一个商品卡片（从含价格的元素集合中选）。
+4. **点击第一个**匹配的商品价签/卡片（按 XPath 候选顺序取 `index=0`），随后 **上滑屏幕约 2 次**（列表或详情内滑动）。
 5. Web 页通过 **SSE** 接收：`log`、`step`（流程状态）、`frame`（PNG base64 轮询截屏，实现「准实时」画面）、`products`、`error`（含 stack、stepId、截图路径与可选 base64）、`end`。
 
 ## 依赖

@@ -7,7 +7,7 @@
 | **[`code/`](./code/)** | **AI / 写码** 细则：FeatureModule、日志、选择器、浏览器与会话、MCP 实录模板等 |
 | **[`human/`](./human/)** | **人类** 可读：脚本层在仓库中的职责、与控制台和手机端文档的关系 |
 
-**相关模块**：手机抖音 / 抖店 App 原生自动化见 [**docs/modules/mobile-douyin-app/README.md**](../modules/mobile-douyin-app/README.md)。
+**相关模块**：手机抖音 / 抖店 App 原生自动化见 [**docs/modules/human/mobile-douyin-app/README.md**](../modules/human/mobile-douyin-app/README.md)。
 
 ## `code/` 文件列表
 

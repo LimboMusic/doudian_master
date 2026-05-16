@@ -12,4 +12,4 @@
 
 ## 与手机端文档的关系
 
-原生 App（Appium / ADB）设计与 Web **并行**，见 [../../modules/mobile-douyin-app/README.md](../../modules/mobile-douyin-app/README.md)。
+原生 App（Appium / ADB）设计与 Web **并行**，见 [../../modules/human/mobile-douyin-app/README.md](../../modules/human/mobile-douyin-app/README.md)。

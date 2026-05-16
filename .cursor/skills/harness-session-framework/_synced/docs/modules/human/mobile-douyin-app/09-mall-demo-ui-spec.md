@@ -1,6 +1,6 @@
 # 09：抖音商城演示（Appium + Web 实时画面）实现说明
 
-> **已实现**：后端 `src/mobile/` + `src/server/mobile-routes.ts`，前端 `/mobile/mall-demo`；源码索引见 [src/mobile/README.md](../../src/mobile/README.md)。
+> **已实现**：后端 `src/mobile/` + `src/server/mobile-routes.ts`，前端 `/mobile/mall-demo`；源码索引见 [src/mobile/README.md](../../../../src/mobile/README.md)。
 
 ## 目标行为
 

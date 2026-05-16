@@ -44,3 +44,19 @@ export function mobileScreenshotQuality(): number {
   if (!Number.isFinite(n)) return 45;
   return Math.min(Math.max(Math.floor(n), 20), 90);
 }
+
+/** 每步成功后写入 SSE 的「控件树摘要」最大行数（summarizePageXml） */
+export function mobileStepHierarchyLogLines(): number {
+  const n = Number(process.env.MOBILE_STEP_HIERARCHY_LOG_LINES ?? "50");
+  if (!Number.isFinite(n)) return 50;
+  return Math.min(Math.max(Math.floor(n), 10), 200);
+}
+
+/**
+ * 为 true 时，每步成功后再落盘 `step-<id>-list-region.xml`（与报错用的 error-*-list-region 同源截取逻辑）。
+ * 体积可能较大，默认关闭。
+ */
+export function mobileStepSaveListRegion(): boolean {
+  const v = (process.env.MOBILE_STEP_SAVE_LIST_REGION ?? "").trim().toLowerCase();
+  return v === "1" || v === "true" || v === "yes";
+}

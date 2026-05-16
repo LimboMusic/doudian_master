@@ -100,6 +100,66 @@ export function saveListRegionArtifact(
   return rel.split(path.sep).join("/");
 }
 
+/** 成功步骤的列表区域片段（不与 error-* 命名冲突） */
+export function saveStepListRegionArtifact(
+  repoRoot: string,
+  jobId: string,
+  stepId: string,
+  body: string,
+): string {
+  const rel = path.join(
+    ".data",
+    "mobile-job-artifacts",
+    jobId,
+    `step-${stepId}-list-region.xml`,
+  );
+  const abs = path.join(repoRoot, rel);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  fs.writeFileSync(abs, body, "utf8");
+  return rel.split(path.sep).join("/");
+}
+
+export function buildStepPageHierarchyMeta(xml: string): {
+  nodeCount: number;
+  byteLength: number;
+  listAnchor: string;
+  listStartOffset: number;
+} {
+  let nodeCount = 0;
+  NODE_RE.lastIndex = 0;
+  while (NODE_RE.exec(xml) !== null) nodeCount += 1;
+  const lr = extractListRegionSnippet(xml, 200_000);
+  return {
+    nodeCount,
+    byteLength: Buffer.byteLength(xml, "utf8"),
+    listAnchor: lr.anchor,
+    listStartOffset: lr.startOffset,
+  };
+}
+
+export function saveStepPageMetaArtifact(
+  repoRoot: string,
+  jobId: string,
+  stepId: string,
+  meta: Record<string, unknown>,
+): string {
+  const rel = path.join(
+    ".data",
+    "mobile-job-artifacts",
+    jobId,
+    `step-${stepId}.meta.json`,
+  );
+  const abs = path.join(repoRoot, rel);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  const body = JSON.stringify(
+    { savedAt: new Date().toISOString(), stepId, ...meta },
+    null,
+    2,
+  );
+  fs.writeFileSync(abs, body, "utf8");
+  return rel.split(path.sep).join("/");
+}
+
 export type ClickSelectorProbe = { label: string; xpath: string; count: number };
 
 const CLICK_PROBE_XPATHS: { label: string; xpath: string }[] = [

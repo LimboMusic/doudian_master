@@ -40,7 +40,7 @@ flowchart LR
 | `src/server/main.ts` | 本地 HTTP API，复用 `listFeatures` / 子进程跑 CLI |
 | `web/` | Vite + React 控制台前端 |
 | `docs/` | **规范与架构文档**：各子目录下 **`code/`**（AI/写码细则）与 **`human/`**（人类导读）；总览见 [**docs/README.md**](docs/README.md)、规范索引 [**docs/CODING_GUIDE.md**](docs/CODING_GUIDE.md) |
-| `docs/modules/mobile-douyin-app/` | 手机抖音 / 抖店 **App** 自动化设计文档（ADB、Appium）；与下方 Playwright Web 能力 [**分册说明**](docs/modules/mobile-douyin-app/README.md) |
+| `docs/modules/human/mobile-douyin-app/` | 手机抖音 / 抖店 **App** 自动化设计文档（ADB、Appium）；[**总览**](docs/modules/human/mobile-douyin-app/README.md) · [**写码约定**](docs/modules/code/mobile-douyin-app/README.md) |
 | `harness/` | Cursor / 收尾脚本、环境默认值（`harness.env`） |
 | `.cursor/hooks.json` | Cursor Agent hooks（含保存 feature 后刷新本文档功能表） |
 

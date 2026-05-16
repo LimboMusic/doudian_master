@@ -11,6 +11,8 @@ import {
   mobileDouyinPackage,
   mobileScreenshotIntervalMs,
   mobileScreenshotQuality,
+  mobileStepHierarchyLogLines,
+  mobileStepSaveListRegion,
 } from "./config.js";
 import { appendImportantLogcat } from "./device-logs.js";
 import {
@@ -19,8 +21,13 @@ import {
   xpathSafeFragment,
 } from "./list-fallback.js";
 import {
+  buildStepPageHierarchyMeta,
   capturePageDiagnostics,
+  extractListRegionSnippet,
   probeClickSelectors,
+  saveStepListRegionArtifact,
+  saveStepPageMetaArtifact,
+  summarizePageXml,
 } from "./page-diagnostics.js";
 import { parseProductsFromPageSource } from "./parse-products.js";
 import type {
@@ -421,7 +428,31 @@ export async function runDouyinMallDemoFlow(
             .join(".data", "mobile-job-artifacts", jobId, fileName)
             .split(path.sep)
             .join("/");
-          log(`[mobile] 本步页面 XML → ${rel}\n`);
+          const hier = buildStepPageHierarchyMeta(xml);
+          const metaRel = saveStepPageMetaArtifact(repoRoot, jobId, id, {
+            xmlRelativePath: rel,
+            hierarchy: hier,
+          });
+          log(
+            `[mobile] 本步页面 hierarchy: 全量 XML → ${rel}（UTF-8 约 ${hier.byteLength} 字节，<node> 约 ${hier.nodeCount} 个）\n`,
+          );
+          log(
+            `[mobile] 本步元数据 → ${metaRel}（列表区域锚点: ${hier.listAnchor}，起始偏移约 ${hier.listStartOffset}）\n`,
+          );
+          if (mobileStepSaveListRegion()) {
+            const lr = extractListRegionSnippet(xml, 200_000);
+            const lrRel = saveStepListRegionArtifact(
+              repoRoot,
+              jobId,
+              id,
+              lr.snippet,
+            );
+            log(`[mobile] 本步列表区域片段 → ${lrRel}\n`);
+          }
+          const sumLines = mobileStepHierarchyLogLines();
+          log(
+            `[mobile] 本步控件摘要（SSE 展示前 ${sumLines} 条；可调 MOBILE_STEP_HIERARCHY_LOG_LINES）:\n${summarizePageXml(xml, sumLines)}\n`,
+          );
         } catch (e) {
           log(
             `[mobile] 保存本步 XML 失败 (${id}): ${e instanceof Error ? e.message : String(e)}\n`,

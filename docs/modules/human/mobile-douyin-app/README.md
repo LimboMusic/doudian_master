@@ -2,7 +2,7 @@
 
 在 **Android 真机** 上通过 **Appium 2 + UiAutomator2** 驱动 **抖音** App，与仓库内 **抖店 Web 后台（Playwright）** 并行，不作为其替代品。
 
-**设计/合规/路线图** 见 [`human/`](./human/)（从 [human/README.md](./human/README.md) 开始）。**AI 写码约定** 见 [`code/`](./code/)。
+**设计/合规/路线图**：与本目录同级的 **`01-`～`09-` 主题文档**（亦见 [上级导读](../README.md)）。**AI 写码约定**：[`../../code/mobile-douyin-app/README.md`](../../code/mobile-douyin-app/README.md)。
 
 ---
 
@@ -83,7 +83,7 @@ npm run ui:dev
 
 ## 代码规范与编程注意点
 
-以下为 **本模块（Appium + 控制台）** 特有约定；通用 TypeScript 仍见 [general/code/typescript.md](../../general/code/typescript.md)。
+以下为 **本模块（Appium + 控制台）** 特有约定；通用 TypeScript 仍见 [general/code/typescript.md](../../../general/code/typescript.md)。
 
 ### 目录与职责
 
@@ -115,6 +115,7 @@ npm run ui:dev
 ### 日志与错误
 
 - 流程日志通过 `log(\`[mobile] …\`)` 写入 SSE，便于操作记录检索。
+- **每步成功** 后：`getPageSource()` → `.data/mobile-job-artifacts/<jobId>/step-<id>.xml`（整页 hierarchy），并写 **`step-<id>.meta.json`**（节点数、字节数、列表锚点等）；SSE 附带 **控件树摘要**（行数可调）。详见 [page-xml-and-logs/README.md](../../code/mobile-douyin-app/page-xml-and-logs/README.md)。
 - 用户取消使用统一文案 **`任务已取消`**（`TASK_CANCELLED_MSG`），外层 catch 单独处理，**不要**走成普通 `error` 截图逻辑（除非你需要区分）。
 - 新增 **SSE `error` 字段** 时：同步修改 `src/mobile/types.ts`、`web/src/lib/mobile-job-stream.ts`，并确认 `broadcastMobile` / `replayMobileSse` 能透传。
 
@@ -128,7 +129,7 @@ npm run ui:dev
 
 ### 合规与安全
 
-- 变更 **自动化行为**（搜索、点击、滑动频率）前阅读 [human/01-boundaries.md](./human/01-boundaries.md)、[human/02-threat-model.md](./human/02-threat-model.md)。
+- 变更 **自动化行为**（搜索、点击、滑动频率）前阅读 [01-boundaries.md](./01-boundaries.md)、[02-threat-model.md](./02-threat-model.md)。
 - 文档与日志 **禁止** 指导绕过风控、批量骚扰或明显违反平台条款的操作。
 
 ### Windows / 本地脚本
@@ -160,6 +161,8 @@ npm run ui:dev
 | `MOBILE_DOUYIN_APP_ACTIVITY` | （空） | 可选启动 Activity |
 | `MOBILE_SCREEN_MS` | `3000` | 步骤间隙截屏轮询间隔（ms）；**步骤执行中会暂停截屏** |
 | `MOBILE_SCREEN_QUALITY` | `45` | UiAutomator2 压缩截屏 JPEG 质量（1–100） |
+| `MOBILE_STEP_HIERARCHY_LOG_LINES` | `50` | 每步成功后 SSE 中控件摘要最大行数（10–200） |
+| `MOBILE_STEP_SAVE_LIST_REGION` | （空） | `1`/`true`/`yes` 时每步额外落盘 `step-*-list-region.xml`（体积可能较大） |
 
 ---
 
@@ -193,6 +196,7 @@ npm run ui:dev
 - 截屏为 **串行**，且 **步骤执行期间暂停**，避免 Appium 命令队列堆积（历史上曾出现 100+ `getScreenshot` 排队导致每步极慢）
 - 默认 **3s** 一轮间隙截屏；可加大 `MOBILE_SCREEN_MS`
 - 会话启用 `compressScreenshots`、`disableWindowAnimation` 等设置
+- 每步成功会 **`getPageSource()`** 并落盘 `step-*.xml` / `*.meta.json`；提高 `MOBILE_STEP_HIERARCHY_LOG_LINES` 或开启 `MOBILE_STEP_SAVE_LIST_REGION` 会增大磁盘与 SSE 体积
 
 端口占用（`3847` / `5173` / `4723`）：结束旧 `mobile:dev` 或 `taskkill` 对应 `node`/`appium` 后再启。
 
@@ -206,7 +210,10 @@ npm run ui:dev
 |------|-------------------|
 | 报错截屏 | `.data/mobile-job-artifacts/<jobId>/error-<stepId>.png` |
 | 控件树 XML（整页 hierarchy） | `.data/mobile-job-artifacts/<jobId>/error-<stepId>.xml` |
+| **每步成功** 时的整页 hierarchy | `.data/mobile-job-artifacts/<jobId>/step-<stepId>.xml` |
+| **每步成功** 时的元数据（节点数、字节数、列表锚点等） | `.data/mobile-job-artifacts/<jobId>/step-<stepId>.meta.json` |
 | **列表区域片段**（从 RecyclerView/WebView/列表 resource-id 锚点起截取，至多约 20 万字符） | `.data/mobile-job-artifacts/<jobId>/error-<stepId>-list-region.xml` |
+| **每步** 列表片段（可选，`MOBILE_STEP_SAVE_LIST_REGION`） | `.data/mobile-job-artifacts/<jobId>/step-<stepId>-list-region.xml` |
 
 页面 **报错信息** 卡片展示：
 
@@ -235,16 +242,16 @@ Appium 全量进程日志：`.data/mobile-appium-process.log`（已在 `.gitigno
 
 ## 模块目标与非目标（摘要）
 
-**目标**：在本地 Web 控制台编排、触发、观察手机自动化（步骤、截屏、日志、失败快照）。详见 `human/06-scenarios.md`、`human/07-integration-with-console.md`。
+**目标**：在本地 Web 控制台编排、触发、观察手机自动化（步骤、截屏、日志、失败快照）。详见 [06-scenarios.md](./06-scenarios.md)、[07-integration-with-console.md](./07-integration-with-console.md)。
 
-**非目标**：逆向/破解、骚扰爬私、违反平台条款的操作手册。详见 `human/01-boundaries.md`、`human/02-threat-model.md`。
+**非目标**：逆向/破解、骚扰爬私、违反平台条款的操作手册。详见 [01-boundaries.md](./01-boundaries.md)、[02-threat-model.md](./02-threat-model.md)。
 
-**技术栈**：Android 真机 + Appium 2 + UiAutomator2 + Node（WebdriverIO）。详见 `human/04-automation-stack.md`。
+**技术栈**：Android 真机 + Appium 2 + UiAutomator2 + Node（WebdriverIO）。详见 [04-automation-stack.md](./04-automation-stack.md)。
 
 ---
 
 ## 相关文档
 
-- UI 规格：[09-mall-demo-ui-spec.md](./09-mall-demo-ui-spec.md) / [human/09-mall-demo-ui-spec.md](./human/09-mall-demo-ui-spec.md)
-- 实现索引：[src/mobile/README.md](../../../src/mobile/README.md)
+- UI 规格：[09-mall-demo-ui-spec.md](./09-mall-demo-ui-spec.md)
+- 实现索引：[src/mobile/README.md](../../../../src/mobile/README.md)
 - 仓库本地验证纪律：根目录 `.cursor/rules/local-mcp-validation.mdc`（Web 端 MCP；手机端以 Appium + 本页流程为准）

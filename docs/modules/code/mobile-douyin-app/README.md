@@ -4,7 +4,7 @@
 
 实现向 **`src/mobile/`** 收敛：配置、类型、流程脚本与控制台集成接口放在该目录下，与 Playwright `FeatureModule` **并行**，不强行合并进 `run({ page })` 签名。
 
-**运维向说明**（启动、`mobile:dev`、环境变量、日志、停止、诊断产物）：见同模块 [总览 README](../README.md)（文件路径：`docs/modules/mobile-douyin-app/README.md`）。
+**运维向说明**（启动、`mobile:dev`、环境变量、日志、停止、诊断产物）：见同模块 [人类可读总览](../../human/mobile-douyin-app/README.md)（路径：`docs/modules/human/mobile-douyin-app/README.md`）。
 
 | 区域 | 路径 |
 |------|------|
@@ -20,13 +20,19 @@
 
 ## 设计边界
 
-合规、风控与非目标见 [../human/](../human/) 下各篇；修改行为前必读 **威胁模型与边界** 文档。
+合规、风控与非目标见 [../../human/mobile-douyin-app/README.md](../../human/mobile-douyin-app/README.md) 及同目录 `01-`～`08-` 各篇；修改行为前必读 **威胁模型与边界** 文档。
+
+---
+
+## 每步页面 XML 与详细日志
+
+- [page-xml-and-logs/README.md](./page-xml-and-logs/README.md)：`.data/mobile-job-artifacts/<jobId>/` 下 `step-*.xml` / `step-*.meta.json`、SSE 控件摘要、环境变量 `MOBILE_STEP_*`。
 
 ---
 
 ## 代码规范（摘要）
 
-完整规范见同模块上一级 **[总览 README](../README.md#mobile-douyin-code-standards)**（路径：`docs/modules/mobile-douyin-app/README.md`，锚点 `mobile-douyin-code-standards`）。若编辑器无法跳转相对链接，请在仓库中直接打开该文件并搜索「代码规范与编程注意点」。
+完整规范见 **[人类可读总览](../../human/mobile-douyin-app/README.md#mobile-douyin-code-standards)**（路径：`docs/modules/human/mobile-douyin-app/README.md`，锚点 `mobile-douyin-code-standards`）。若编辑器无法跳转相对链接，请在仓库中直接打开该文件并搜索「代码规范与编程注意点」。
 
 涵盖：目录职责、步骤三处同步、Appium 队列与取消、选择器/XPath、SSE 类型同步、失败诊断、合规、Windows 脚本等。
 
