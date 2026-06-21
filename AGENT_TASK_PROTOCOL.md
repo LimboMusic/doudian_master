@@ -245,6 +245,8 @@ f1add62 chore: agent turn handoff (stop hook)
 
 
 
+
+
 - **2026-05-12T00:18:57+08:00** · `4e22a91` · feat: MCP-first tests, feature README sync, xf and web UI updates
 - **2026-05-12T00:41:00+08:00** · `dce6177` · feat: storage watch autosave and commit-msg gate for stop hook
 - **2026-05-12T00:48:52+08:00** · `123afb8` · feat(harness,docs): skill mirror, hook markdown docs, and skill framework docs
@@ -252,6 +254,7 @@ f1add62 chore: agent turn handoff (stop hook)
 - **2026-05-15T18:18:46+08:00** · `1a0861b` · docs(harness): split standards into code vs human paths
 - **2026-05-16T13:59:56+08:00** · `3105f98` · refactor(docs,mobile): modules under human/code only; richer step XML logs
 - **2026-06-21T23:42:06+08:00** · `d22b2a7` · chore: 会话收尾 2026-06-21 15:42
+- **2026-06-21T23:44:11+08:00** · `936cc19` · chore: agent turn handoff (stop hook)
 
 <!-- harness:commit-log:end -->
 
@@ -262,6 +265,8 @@ f1add62 chore: agent turn handoff (stop hook)
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -991,6 +996,24 @@ Date:   Sun Jun 21 23:42:06 2026 +0800
  src/mobile/mall-demo-flow.ts                       | 117 +++++--
  src/mobile/parse-products.ts                       | 172 ++++++++--
  83 files changed, 5030 insertions(+), 1392 deletions(-)
+
+~~~
+
+---
+
+#### `936cc19` · 2026-06-21 23:44:11 +0800 · chore: agent turn handoff (stop hook)
+
+_medium + stat_
+
+~~~text
+commit 936cc19918c967fe8947893fd1bc698547058eb3
+Author: Cursor Hook <hook@local>
+Date:   Sun Jun 21 23:44:11 2026 +0800
+
+    chore: agent turn handoff (stop hook)
+
+ HANDOFF.json | 900 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 885 insertions(+), 15 deletions(-)
 
 ~~~
 
