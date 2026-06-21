@@ -243,12 +243,15 @@ f1add62 chore: agent turn handoff (stop hook)
 
 
 
+
+
 - **2026-05-12T00:18:57+08:00** · `4e22a91` · feat: MCP-first tests, feature README sync, xf and web UI updates
 - **2026-05-12T00:41:00+08:00** · `dce6177` · feat: storage watch autosave and commit-msg gate for stop hook
 - **2026-05-12T00:48:52+08:00** · `123afb8` · feat(harness,docs): skill mirror, hook markdown docs, and skill framework docs
 - **2026-05-15T18:17:00+08:00** · `d0bcc32` · feat(mobile): Appium 抖音商城演示与每步 hierarchy 落盘
 - **2026-05-15T18:18:46+08:00** · `1a0861b` · docs(harness): split standards into code vs human paths
 - **2026-05-16T13:59:56+08:00** · `3105f98` · refactor(docs,mobile): modules under human/code only; richer step XML logs
+- **2026-06-21T23:42:06+08:00** · `d22b2a7` · chore: 会话收尾 2026-06-21 15:42
 
 <!-- harness:commit-log:end -->
 
@@ -259,6 +262,8 @@ f1add62 chore: agent turn handoff (stop hook)
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -884,6 +889,108 @@ Date:   Sat May 16 13:59:56 2026 +0800
  src/mobile/mall-demo-flow.ts                       |  33 ++-
  src/mobile/page-diagnostics.ts                     |  60 +++++
  48 files changed, 655 insertions(+), 305 deletions(-)
+
+~~~
+
+---
+
+#### `d22b2a7` · 2026-06-21 23:42:06 +0800 · chore: 会话收尾 2026-06-21 15:42
+
+_medium + stat_
+
+~~~text
+commit d22b2a774359766b8acf620f2e74614b72a3bea5
+Author: Cursor Hook <hook@local>
+Date:   Sun Jun 21 23:42:06 2026 +0800
+
+    chore: 会话收尾 2026-06-21 15:42
+    
+    先commit
+
+ .claude/settings.json                              |  96 ++++++
+ .../harness-session-framework/SKILL.draft.md       | 338 +++++++++++++++++++
+ .../harness-session-framework/SKILL.draft.md.bak   | 338 +++++++++++++++++++
+ .cursor/skills/harness-session-framework/SKILL.md  | 360 +++------------------
+ .../harness-session-framework/_synced/README.md    |   2 +-
+ .../_synced/docs/README.md                         |   2 +
+ .../_synced/docs/frontend/README.md                |   1 +
+ .../_synced/docs/frontend/code/layout.md           |  25 ++
+ .../_synced/docs/frontend/code/module-history.md   |  21 ++
+ .../_synced/docs/frontend/code/react-components.md |   4 +
+ .../_synced/docs/general/human/README.md           |   1 +
+ .../_synced/docs/general/human/code/README.md      |  15 +
+ .../_synced/docs/hook-usage-report.md              |  96 ++++--
+ .../_synced/docs/script/human/README.md            |   2 +-
+ .../_synced/harness/README.md                      |  28 +-
+ .../_synced/harness/cli/commit.mjs                 |  36 +++
+ .../_synced/harness/harness.env                    |   3 +
+ .../_synced/harness/hooks/after-agent-response.mjs |  33 +-
+ .../harness/hooks/after-file-readme-features.mjs   |  36 +--
+ .../_synced/harness/hooks/after-file-standards.mjs |  29 +-
+ .../hooks/after-file-sync-feature-mcp-docs.mjs     |  38 +--
+ .../hooks/after-file-sync-harness-skill.mjs        |  36 +--
+ .../harness/hooks/after-file-sync-hook-docs.mjs    |  36 +--
+ .../_synced/harness/hooks/after-file-verify.mjs    |  34 +-
+ .../_synced/harness/hooks/agent-stop.mjs           |  81 ++---
+ .../_synced/harness/hooks/before-shell-safety.mjs  |  27 +-
+ .../harness/hooks/post-tool-failure-runtime.mjs    |  30 +-
+ .../_synced/harness/hooks/post-tool-runtime.mjs    |  30 +-
+ .../_synced/harness/hooks/pre-tool-safety.mjs      |  40 +--
+ .../_synced/harness/hooks/prompt-session-end.mjs   |  35 +-
+ .../harness/hooks/session-start-context.mjs        |  30 +-
+ .../_synced/harness/lib/io.mjs                     | 211 ++++++++++++
+ .../_synced/harness/lib/session-phrases.mjs        |  53 +++
+ .../_synced/harness/lib/trace.mjs                  |  25 ++
+ .../_synced/harness/test/session-phrases.test.mjs  |  15 +
+ .../harness-session-framework/architecture.md      | 343 ++++++++++++++------
+ .../skills/harness-session-framework/env-config.md | 345 +++++++++++++++-----
+ .cursor/skills/harness-session-framework/hooks.md  | 263 +++++++++------
+ .../references/configuration.md                    | 129 ++++++++
+ .../references/core-concepts.md                    | 125 +++++++
+ .../references/dual-track-hooks.md                 | 124 +++++++
+ .../references/hook-integration.md                 | 135 ++++++++
+ .../references/hot-state-openspec.md               |  82 +++++
+ .../references/intent-updates.md                   | 123 +++++++
+ .../references/new-project-setup.md                | 179 ++++++++++
+ .../references/quick-start.md                      | 131 ++++++++
+ .../references/rag-boundaries.md                   |  17 +
+ .../references/repo-mirror.md                      |  73 +++++
+ .../references/stop-followups.md                   |  69 ++++
+ .../references/token-budget.md                     | 213 ++++++++++++
+ .../references/verification-gates.md               |  39 +++
+ .../harness-session-framework/scripts/install.mjs  |   4 +-
+ .../scripts/split_skill_md.py                      | 172 ++++++++++
+ .serena/.gitignore                                 |   2 +
+ .serena/project.yml                                | 133 ++++++++
+ HANDOFF.json                                       |  13 +-
+ harness/README.md                                  |  28 +-
+ harness/cli/commit.mjs                             |  36 +++
+ harness/harness.env                                |   3 +
+ harness/hooks/after-agent-response.mjs             |  33 +-
+ harness/hooks/after-file-readme-features.mjs       |  36 +--
+ harness/hooks/after-file-standards.mjs             |  29 +-
+ harness/hooks/after-file-sync-feature-mcp-docs.mjs |  38 +--
+ harness/hooks/after-file-sync-harness-skill.mjs    |  36 +--
+ harness/hooks/after-file-sync-hook-docs.mjs        |  36 +--
+ harness/hooks/after-file-verify.mjs                |  34 +-
+ harness/hooks/agent-stop.mjs                       |  81 ++---
+ harness/hooks/before-shell-safety.mjs              |  27 +-
+ harness/hooks/post-tool-failure-runtime.mjs        |  30 +-
+ harness/hooks/post-tool-runtime.mjs                |  30 +-
+ harness/hooks/pre-tool-safety.mjs                  |  40 +--
+ harness/hooks/prompt-session-end.mjs               |  35 +-
+ harness/hooks/session-start-context.mjs            |  30 +-
+ harness/lib/io.mjs                                 | 211 ++++++++++++
+ harness/lib/session-phrases.mjs                    |  53 +++
+ harness/lib/trace.mjs                              |  25 ++
+ harness/test/session-phrases.test.mjs              |  15 +
+ package.json                                       |   4 +-
+ scripts/mobile-crawl.mjs                           | 291 +++++++++++++++++
+ src/mobile/config.ts                               |  11 +
+ src/mobile/list-fallback.ts                        |  40 ++-
+ src/mobile/mall-demo-flow.ts                       | 117 +++++--
+ src/mobile/parse-products.ts                       | 172 ++++++++--
+ 83 files changed, 5030 insertions(+), 1392 deletions(-)
 
 ~~~
 
