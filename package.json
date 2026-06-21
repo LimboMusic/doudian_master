@@ -27,7 +27,9 @@
     "setup:hooks": "git config core.hooksPath .githooks",
     "post-commit:run": "node harness/git/run-post-commit.mjs",
     "harness:end": "node harness/cli/end-session.mjs",
-    "harness:end:full": "node harness/cli/end-session.mjs --full"
+    "harness:end:full": "node harness/cli/end-session.mjs --full",
+    "harness:commit": "node harness/cli/commit.mjs",
+    "harness:test": "node --test \"harness/test/**/*.test.mjs\""
   },
   "dependencies": {
     "@radix-ui/react-scroll-area": "^1.2.10",

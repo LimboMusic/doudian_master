@@ -1,190 +1,349 @@
 # Architecture Details
 
+
+
 ## Design Philosophy
+
+
 
 The harness framework follows three principles:
 
+
+
 1. **Deterministic Boundaries**: Session start/end are explicit events with structured outputs
-2. **Minimal Overhead**: Hot state files are Markdown/JSON for human inspection; no databases
-3. **Git-Native**: All long-term history lives in git; harness just provides session-scoped context
 
-## Dual-Track Design
+2. **Minimal Overhead**: Hot state is git-tracked markdown/JSON; runtime is git-ignored
 
-### Why Two Tracks?
+3. **Git-Native**: Long-term history lives in git; harness provides session-scoped context
 
-| Aspect | Intent Track | Field Track |
-|--------|--------------|-------------|
-| **Written by** | Human (user/assistant) | Machine (hooks) |
-| **Frequency** | On milestone/intention change | Every tool use |
-| **Content** | Goals, plans, blockers | Success/failure metrics |
-| **Persistence** | Committed (session boundary) | Git-ignored (runtime only) |
-| **Purpose** | Reorientation on session start | Debugging, pattern detection |
 
-### File Relationships
+
+## State tiers
+
+
 
 ```
+
 ┌─────────────────────────────────────┐
-│  AGENT_TASK_PROTOCOL.md (Intent)   │
-│  - Current feature                 │
-│  - Completed steps                  │
-│  - Next steps                       │
-│  - Blockers                         │
-│  - Commit log (auto)               │
+
+│  HOT: openspec/changes/ (default)   │
+
+│  or AGENT_TASK_PROTOCOL intent      │
+
+│  - Active tasks (checkboxes)        │
+
+│  - Proposal why / blockers          │
+
 └─────────────────────────────────────┘
-           ↓ (on handoff)
+
+           ↓ (on demand Read)
+
 ┌─────────────────────────────────────┐
-│  HANDOFF.json (Machine Summary)      │
-│  - git_digest_markdown             │
-│  - last_agent_turn                 │
-│  - handoff_tier                    │
+
+│  WARM: docs/features/...            │
+
+│  - Phase checklists, backlogs       │
+
+│  - Not injected at sessionStart     │
+
 └─────────────────────────────────────┘
+
+           ↓ (on handoff / stop)
+
+┌─────────────────────────────────────┐
+
+│  COLD: HANDOFF.json                 │
+
+│  - last_agent_turn, next_suggested  │
+
+│  - git_digest on disk only          │
+
+└─────────────────────────────────────┘
+
            ↓ (runtime, git-ignored)
+
 ┌─────────────────────────────────────┐
+
 │  .data/harness-runtime.json        │
-│  - tool_success events             │
-│  - tool_failure events             │
-│  - failure counts                  │
+
+│  - tool success/failure events      │
+
 └─────────────────────────────────────┘
+
 ```
+
+
+
+## Dual-track hooks
+
+
+
+```
+
+Track A (hooks/)          Track B (harness/hooks/)
+
+  afterFileEdit             sessionStart
+
+  prompt-auto-commit        prompt-session-end
+
+  agent-stop-auto-commit    agent-stop (+ followups)
+
+                            postToolUse*
+
+                            beforeShellExecution
+
+```
+
+
+
+See [references/dual-track-hooks.md](references/dual-track-hooks.md).
+
+
 
 ## State Transitions
 
+
+
 ### Normal Flow
 
+
+
 ```
-User: "开始新功能 X"
+
+User: "开始新功能 X" / openspec new change
+
   ↓
+
 sessionStart hook
-  - Read HANDOFF.json → context injection
-  - Read AGENT_TASK_PROTOCOL.md → context injection
-  - git status → context injection
+
+  - OpenSpec active changes OR harness:intent excerpt
+
+  - Slim HANDOFF.json (omit git_digest on inject)
+
+  - Optional runtime tail (HARNESS_SESSION_START_RUNTIME=1)
+
+  - Agent runs git status -sb when needed (not injected)
+
   ↓
+
 [Assistant provides briefing]
+
   ↓
+
 [Tool operations...]
+
   ↓
+
 postToolUse/postToolUseFailure hooks
+
   - Append to harness-runtime.json
+
   ↓
+
 stop hook (each assistant turn ends)
+
   - merge HANDOFF.last_agent_turn
-  - optional: git commit "chore: agent turn handoff (stop hook)"
-  - optional: commit-msg rejects trivial handoff-only commits → files stay dirty
+
+  - optional: followup_message (code review OR doc sync, one max)
+
   ↓
-User: "完成了" (or "收尾" / "handoff")
+
+User: "完成了" (SESSION_END_PHRASES)
+
   ↓
-beforeSubmitPrompt hook (end-session word detected)
-  - Debounce check
-  - May block with continue:false (if verification required)
+
+beforeSubmitPrompt hook (session-end word detected)
+
   ↓
+
 npm run harness:end (or auto-triggered)
+
   - Write HANDOFF.json
-  - Update AGENT_TASK_PROTOCOL.md "last handoff" anchor
-  - Optional: git commit
+
+  - Legacy: update AGENT_TASK_PROTOCOL harness:auto
+
+  - OpenSpec: progress already in tasks.md
+
   ↓
-Git commit (if user commits)
+
+Git commit (user or Track A auto-commit)
+
   ↓
-post-commit hook
+
+post-commit hook (when protocol sync enabled)
+
   - Append commit line to protocol
-  - Append git show --stat to commit detail section
+
 ```
+
+
+
+### Stop followup flow
+
+
+
+```
+
+stop hook: status=completed, loop_count=0
+
+  ↓
+
+HARNESS_STOP_CODE_REVIEW=1 && uncommitted source diff?
+
+  yes → followup_message (progressive code review)
+
+  no  ↓
+
+HARNESS_STOP_DOC_SYNC=1 && domain source changed without docs?
+
+  yes → followup_message (doc sync reminder)
+
+  no  → {}
+
+```
+
+
+
+See [references/stop-followups.md](references/stop-followups.md).
+
+
 
 ### Frustration Flow (if HARNESS_AUTO_MODE_SWITCH=1)
 
+
+
 ```
+
 [Repeated tool failures...]
+
   ↓
+
 stop hook detects frustration pattern
+
   ↓
-Add followup_message to HANDOFF.last_agent_turn
+
+followup_message (cognitive mode switch)
+
   ↓
-Cursor sends followup_message as user message
-  ↓
-Assistant suggests mode switch or gets extra context
+
+(no code review / doc sync followup this turn)
+
 ```
+
+
 
 ## Data Formats
 
+
+
 ### HANDOFF.json
 
+
+
 ```json
+
 {
+
   "version": 1,
+
   "schema": "project-handoff",
+
   "handoff_tier": "fast",
-  "updated_at": "2026-05-11T02:45:00.000Z",
+
   "updated_at_local": "2026-05-11 10:45",
-  "session_end_prompt": "完成了",
-  "conversation_id": "abc-123",
-  "git": {
-    "head": "caefa927...",
-    "head_short": "caefa92",
-    "anchor_before": "4d18ce2..."
-  },
-  "todolist": {
-    "task_ids_in_prompt": [],
-    "updated": [],
-    "skipped": []
-  },
-  "files_touched": [...],
-  "next_suggested": [...],
+
+  "files_touched": ["..."],
+
+  "next_suggested": ["OpenSpec `my-change`: next task..."],
+
   "git_digest_markdown": "...",
+
   "last_agent_turn": {
+
     "timestamp": "...",
+
     "summary": "...",
-    "followup_message": null
-  },
-  "last_verification": {
-    "timestamp": "...",
-    "workspace_sig": "sha256:...",
-    "cmd": "npm run build"
+
+    "source": "stop_hook"
+
   }
+
 }
+
 ```
 
-### AGENT_TASK_PROTOCOL.md Anchors
+
+
+`git_digest_markdown` stored on disk; stripped from sessionStart injection.
+
+
+
+### OpenSpec tasks.md (hot state)
+
+
 
 ```markdown
+
+## Implementation
+
+
+
+- [x] Add API route
+
+- [ ] Update openapi-notes.md
+
+- [ ] Mirror FE docs
+
+```
+
+
+
+### AGENT_TASK_PROTOCOL.md Anchors (legacy)
+
+
+
+```markdown
+
 <!-- harness:intent:start -->
+
 ## Current Feature
+
 ...
+
 <!-- harness:intent:end -->
 
-<!-- harness:commit-log:start -->
-- **2026-05-11** · `abc1234` · feat: something
-<!-- harness:commit-log:end -->
 
-<!-- harness:commit-detail:start -->
-#### `abc1234` · feat: something
-...
-<!-- harness:commit-detail:end -->
 
-<!-- harness:last-handoff:start -->
+<!-- harness:auto:start -->
+
 ...
-<!-- harness:last-handoff:end -->
+
+<!-- harness:auto:end -->
+
 ```
 
-### harness-runtime.json
 
-```json
-{
-  "session_start": "2026-05-11T02:30:00.000Z",
-  "events": [
-    {"type": "tool_use", "tool": "Read", "success": true, "timestamp": "..."},
-    {"type": "tool_failure", "tool": "Shell", "error": "exit 1", "timestamp": "..."}
-  ],
-  "tool_failure_total": 1
-}
-```
 
 ## Security Considerations
 
-1. **HANDOFF.json may contain user messages** - review before sharing
-2. **Never commit credentials** - use harness.local.env for secrets
-3. **Runtime files are git-ignored** - prevents accidental leakage of tool outputs
+
+
+1. **HANDOFF.json may contain user messages** — review before sharing
+
+2. **Never commit credentials** — use harness.local.env for secrets
+
+3. **Runtime files are git-ignored** — prevents accidental leakage of tool outputs
+
+
 
 ## Performance
 
+
+
 - All file operations are local (no network)
-- JSON append uses read-modify-write (suitable for single-user Cursor sessions)
-- Debouncing prevents duplicate handoffs (HARNESS_DEBOUNCE_MS default: 45s)
+
+- sessionStart capped at 14_000 chars
+
+- Debouncing prevents duplicate handoffs (`HARNESS_DEBOUNCE_MS` default: 45s)
+
+

@@ -4,35 +4,20 @@
  * stdin: Cursor JSON（prompt、workspace_roots、conversation_id、generation_id、cwd 等）
  * stdout: { "continue": true }
  */
-import { readFileSync } from "node:fs";
-import { resolveHarnessRepoRoot } from "../lib/workspace-root.mjs";
+import { runHook, readInput, getPrompt, emitContinue, emitBlock } from "../lib/io.mjs";
 import { runUserTriggeredSessionEnd, shouldTriggerCommit } from "../lib/session-end-core.mjs";
 import { getVerifyBlockReason } from "../lib/verify-evidence.mjs";
 import { recordUserPromptSignal } from "../lib/cognitive-modes.mjs";
+import { trace } from "../lib/trace.mjs";
 import {
   applyProtocolIntentFromUserPrompt,
   shouldTriggerProtocolIntentFromUserPrompt,
 } from "../lib/protocol-intent-user-prompt.mjs";
 
-function readStdin() {
-  try {
-    return readFileSync(0, "utf8");
-  } catch {
-    return "";
-  }
-}
+runHook(() => {
+  const { data, host, root } = readInput();
 
-function main() {
-  let data = {};
-  try {
-    data = JSON.parse(readStdin() || "{}");
-  } catch {
-    /* ignore */
-  }
-
-  const prompt = typeof data.prompt === "string" ? data.prompt : "";
-  const roots = Array.isArray(data.workspace_roots) ? data.workspace_roots : [];
-  const root = resolveHarnessRepoRoot(roots, data.cwd || process.cwd());
+  const prompt = getPrompt(data);
   const conversationId = typeof data.conversation_id === "string" ? data.conversation_id : "";
   const generationId =
     typeof data.generation_id === "string"
@@ -59,7 +44,8 @@ function main() {
   if (shouldTriggerCommit(prompt)) {
     const verifyBlock = getVerifyBlockReason(root);
     if (verifyBlock) {
-      console.log(JSON.stringify({ continue: false, user_message: verifyBlock }));
+      trace(root, "prompt", { host, blocked: "verify" });
+      emitBlock(host, verifyBlock);
       return;
     }
   }
@@ -75,7 +61,6 @@ function main() {
     handoffTier,
   });
 
-  console.log(JSON.stringify({ continue: true }));
-}
-
-main();
+  trace(root, "prompt", { host, commit: shouldTriggerCommit(prompt) });
+  emitContinue(host);
+}, { continue: true });

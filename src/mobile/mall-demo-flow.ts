@@ -9,6 +9,7 @@ import {
   mobileDeviceUdid,
   mobileDouyinActivity,
   mobileDouyinPackage,
+  mobileParseScrollPasses,
   mobileScreenshotIntervalMs,
   mobileScreenshotQuality,
   mobileStepHierarchyLogLines,
@@ -29,7 +30,7 @@ import {
   saveStepPageMetaArtifact,
   summarizePageXml,
 } from "./page-diagnostics.js";
-import { parseProductsFromPageSource } from "./parse-products.js";
+import { extractProductCardCenters, parseProductsFromPageSource } from "./parse-products.js";
 import type {
   MobileProductItem,
   MobileStepId,
@@ -532,18 +533,36 @@ export async function runDouyinMallDemoFlow(
     });
 
     await run("mall_tab", async () => {
-      await tryClickOne(
-        d,
-        [
-          'android=new UiSelector().text("商城")',
-          'android=new UiSelector().textContains("商城")',
-          'android=new UiSelector().descriptionContains("商城")',
-          '//*[@text="商城"]',
-        ],
-        log,
-        "商城Tab",
-        shouldStop,
-      );
+      // 如果 app 上次停在搜索结果页，底部导航栏不显示，需先返回主页
+      // 连按几次 back 直到底部「商城」Tab 出现，或达到上限
+      const mallTabSelectors = [
+        'android=new UiSelector().text("商城")',
+        'android=new UiSelector().textContains("商城")',
+        'android=new UiSelector().descriptionContains("商城")',
+        '//*[@text="商城"]',
+      ];
+      const isMallTabVisible = async (): Promise<boolean> => {
+        for (const sel of mallTabSelectors) {
+          try {
+            const el = await d.$(sel);
+            if (await el.isDisplayed()) return true;
+          } catch { /* not found */ }
+        }
+        return false;
+      };
+      if (!(await isMallTabVisible())) {
+        log("[mobile] 底部商城Tab不可见（可能停留在子页面），尝试连按返回键回到主页…\n");
+        for (let i = 0; i < 5; i++) {
+          throwIfStop(shouldStop);
+          try { await d.back(); } catch { /* ignore */ }
+          await interruptiblePause(d, 600, shouldStop);
+          if (await isMallTabVisible()) {
+            log(`[mobile] 第 ${i + 1} 次返回后商城Tab已出现\n`);
+            break;
+          }
+        }
+      }
+      await tryClickOne(d, mallTabSelectors, log, "商城Tab", shouldStop);
       await interruptiblePause(d, 600, shouldStop);
     });
 
@@ -643,11 +662,38 @@ export async function runDouyinMallDemoFlow(
       } catch {
         /* ignore */
       }
-      throwIfStop(shouldStop);
-      const xml = await d.getPageSource();
-      listItems = parseProductsFromPageSource(xml);
-      onPayload({ type: "products", items: listItems });
-      log(`[mobile] 解析到 ${listItems.length} 条商品线索\n`);
+      // 抖音结果是双列瀑布流，单屏控件树只含 ~3 张卡（其余被 RecyclerView 回收），
+      // 必须边下滑边累积去重，否则永远只解析到 3 条。
+      const passes = mobileParseScrollPasses();
+      const seenKeys = new Set<string>();
+      const acc: MobileProductItem[] = [];
+      const mergeFromCurrentScreen = async (): Promise<number> => {
+        throwIfStop(shouldStop);
+        const xml = await d.getPageSource();
+        let added = 0;
+        for (const p of parseProductsFromPageSource(xml)) {
+          const key = p.title ?? p.price ?? "";
+          if (!key || seenKeys.has(key)) continue;
+          seenKeys.add(key);
+          acc.push(p);
+          added++;
+        }
+        return added;
+      };
+
+      for (let i = 0; i <= passes; i++) {
+        const added = await mergeFromCurrentScreen();
+        log(
+          `[mobile] 解析第 ${i + 1}/${passes + 1} 屏：本屏新增 ${added} 条，累计 ${acc.length} 条\n`,
+        );
+        onPayload({ type: "products", items: [...acc] });
+        if (i < passes) {
+          await swipeResultsUp(d);
+          await interruptiblePause(d, 900, shouldStop);
+        }
+      }
+      listItems = acc;
+      log(`[mobile] 滚动累积共解析到 ${listItems.length} 条商品线索\n`);
     });
 
     await run("random_click", async () => {
@@ -656,6 +702,9 @@ export async function runDouyinMallDemoFlow(
       await interruptiblePause(d, 400, shouldStop);
 
       const clickXpaths = [
+        // 抖音 38.x：通过商品标题 content-desc 找到卡片（最可靠）
+        '//androidx.recyclerview.widget.RecyclerView[@resource-id="com.ss.android.ugc.aweme:id/e-k"]//android.view.ViewGroup[@focusable="true" and string-length(@content-desc)>8][1]',
+        // 兜底 text 含价格符号（旧版抖音 / 部分页面）
         '//*[contains(@text,"¥")]',
         '//*[contains(@text,"￥")]',
         '//*[contains(@content-desc,"¥")]',
@@ -756,6 +805,22 @@ export async function runDouyinMallDemoFlow(
         return;
       }
 
+      // 坐标兜底：从 pageSource 提取商品卡 FrameLayout 的中心坐标，直接 tap
+      // 适用于抖音 38.x 商品卡 clickable=false 但坐标可点击的情况
+      try {
+        const xmlForTap = await d.getPageSource();
+        const centers = extractProductCardCenters(xmlForTap);
+        if (centers.length > 0) {
+          const card = centers[0]!;
+          log(`[mobile] 坐标兜底 tap 第一张商品卡: bounds=${card.bounds} center=(${card.x},${card.y})\n`);
+          await d.touchAction({ action: "tap", x: card.x, y: card.y });
+          await afterFirstCardClick();
+          return;
+        }
+      } catch (tapErr) {
+        log(`[mobile] 坐标兜底 tap 失败: ${tapErr instanceof Error ? tapErr.message : String(tapErr)}\n`);
+      }
+
       const probes = await probeClickSelectors(d);
       const diag = await capturePageDiagnostics(d, repoRoot, jobId, "random_click", {
         probes,
@@ -779,8 +844,20 @@ export async function runDouyinMallDemoFlow(
       throwIfStop(shouldStop);
       const xml2 = await d.getPageSource();
       const after = parseProductsFromPageSource(xml2);
-      onPayload({ type: "products", items: after.length ? after : listItems });
-      log(`[mobile] 点击后解析 ${after.length} 条\n`);
+      // 点击后多在商品详情页，解析结果较少；合并进列表累积结果而非覆盖，
+      // 否则 UI 表格会从几十条掉回个位数。
+      const merged = [...listItems];
+      const seen = new Set(listItems.map((p) => p.title ?? p.price ?? ""));
+      for (const p of after) {
+        const key = p.title ?? p.price ?? "";
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        merged.push(p);
+      }
+      onPayload({ type: "products", items: merged });
+      log(
+        `[mobile] 点击后解析 ${after.length} 条，合并后共 ${merged.length} 条\n`,
+      );
     });
 
     onPayload({ type: "end", ok: true });

@@ -4,16 +4,8 @@
  * stdin: { file_path, edits? }
  * stdout: { reminder?: string, standards_files?: string[] }
  */
-import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
-
-function readStdin() {
-  try {
-    return readFileSync(0, "utf8");
-  } catch {
-    return "";
-  }
-}
+import { runHook, readInput, emitEmpty, emitReminder } from "../lib/io.mjs";
 
 function detectModuleType(filePath) {
   const normalized = filePath.replace(/\\/g, "/");
@@ -92,23 +84,18 @@ function getStandardsFiles(root, section, keyFiles) {
   };
 }
 
-function main() {
-  let data = {};
-  try {
-    data = JSON.parse(readStdin() || "{}");
-  } catch {
-    /* ignore */
-  }
+runHook(() => {
+  const { data, host } = readInput();
 
   const filePath = typeof data.file_path === "string" ? data.file_path : "";
   if (!filePath) {
-    console.log(JSON.stringify({}));
+    emitEmpty();
     return;
   }
 
   const moduleInfo = detectModuleType(filePath);
   if (!moduleInfo) {
-    console.log(JSON.stringify({}));
+    emitEmpty();
     return;
   }
 
@@ -166,7 +153,5 @@ function main() {
     target_file: relPath,
   };
 
-  console.log(JSON.stringify(output, null, 2));
-}
-
-main();
+  emitReminder(host, "PostToolUse", output);
+}, {});

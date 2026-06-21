@@ -245,9 +245,9 @@ None
 
 ## Last Handoff (Auto-generated)
 
-<!-- harness:last-handoff:start -->
+<!-- harness:auto:start -->
 *No handoff recorded yet.*
-<!-- harness:last-handoff:end -->
+<!-- harness:auto:end -->
 `;
 
   await writeFile(join(targetDir, 'AGENT_TASK_PROTOCOL.md'), protocol);

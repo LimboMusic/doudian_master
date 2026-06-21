@@ -1,6 +1,30 @@
 # Agent Harness（会话交接与确定性边界）
 
-本目录存放 **Cursor Agent 交接、hook、CLI**；业务代码在 `src/` 等目录。
+本目录存放 **Agent 会话交接、hook、CLI**；业务代码在 `src/` 等目录。
+
+## 双宿主（Cursor + Claude Code）
+
+同一套 `lib/` 与 `hooks/` **两个宿主共用**，只有「注册文件」分叉：
+
+| | Cursor | Claude Code |
+|---|--------|-------------|
+| 注册文件 | `.cursor/hooks.json` | `.claude/settings.json` 的 `hooks` 键 |
+| 会话开始 | `sessionStart` | `SessionStart` |
+| 用户发消息 | `beforeSubmitPrompt` | `UserPromptSubmit` |
+| 一轮结束 | `stop` | `Stop` |
+| 回复后缓存 | `afterAgentResponse` | ❌ 无此事件 → 在 `Stop` 读 `transcript_path` 补写 |
+| Shell 拦截 | `beforeShellExecution` / `preToolUse(Shell)` | `PreToolUse(Bash)` |
+| 编辑后 | `afterFileEdit(Write\|StrReplace)` | `PostToolUse(Write\|Edit)` |
+| 工具轨迹 | `postToolUse` / `postToolUseFailure` | `PostToolUse(*)`（CC 无独立 failure 事件，失败按成功记，差异见下）|
+
+**适配靠 [`lib/io.mjs`](lib/io.mjs)**：`readInput()` 自动检测宿主（Claude Code stdin 带 `hook_event_name`，Cursor 不带），并把 Claude 的 `tool_input.{command,file_path}` 归一化成 Cursor 扁平字段，使既有 hook 逻辑几乎零改动；`emit*` 系列按宿主输出正确协议。任何 hook 异常都被 `runHook()` 隔离，绝不阻断会话。
+
+**宿主差异（已知取舍）：**
+- Claude Code 无 `afterAgentResponse`，`last_agent_turn` 改由 `Stop` 钩子读 transcript JSONL 末条 assistant 文本补写。
+- Claude Code 的 `PostToolUse` 不区分成功/失败，故 `post-tool-failure-runtime` 仅在 Cursor 注册；CC 下失败会被 `post-tool-runtime` 计为成功。
+- followup 循环保护：Cursor 用 `loop_count` + `loop_limit`，Claude 用 `stop_hook_active`。
+
+测试：`npm run harness:test`（触发词匹配器回归，见 `test/session-phrases.test.mjs`）。确定性入口：`npm run harness:end` / `npm run harness:commit`。
 
 ## 仓库环境配置（统一生效）
 
@@ -9,7 +33,7 @@
 | **`harness/harness.env`** | 团队默认 `HARNESS_*`（可提交）。仅当某变量在进程里**尚未设置**时才注入，系统 / Cursor 全局环境仍优先。 |
 | **`harness/harness.local.env`** | 个人覆盖（**gitignore**）；与上格式相同，键会覆盖 `harness.env` 中的默认值（仍不覆盖已设置的 `process.env`）。 |
 
-加载方式：**Cursor hooks** 使用 `node --import ./harness/lib/load-harness-env.mjs ...`（见 `.cursor/hooks.json`）；**`npm run harness:end`** 与 **`post-commit`** 经 **`import "../lib/load-harness-env.mjs"`** 加载。
+加载方式：**Cursor hooks**（`.cursor/hooks.json`）与 **Claude Code hooks**（`.claude/settings.json`）都用 `node --import ./harness/lib/load-harness-env.mjs ...`；**`npm run harness:end`** 与 **`post-commit`** 经 **`import "../lib/load-harness-env.mjs"`** 加载。
 
 与 **`docs/` 的分工**：本目录为 **实现**；说明文档在 **`docs/harness/`**（**`human/`** 叙事、**`code/`** 写 hook 约定、**`hooks/`** 为各脚本自动生成索引）。整仓 **`docs/`** 树见 **`docs/README.md`**。
 

@@ -6,18 +6,10 @@
  *
  * stdin: { file_path, edits? }
  */
-import { readFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
+import { runHook, readInput, emitEmpty } from "../lib/io.mjs";
 import { syncCursorHarnessSkill } from "../lib/sync-cursor-harness-skill.mjs";
-
-function readStdin() {
-  try {
-    return readFileSync(0, "utf8");
-  } catch {
-    return "";
-  }
-}
 
 function gitRootFromFile(absolutePath) {
   const dir = dirname(resolve(absolutePath));
@@ -48,45 +40,37 @@ function shouldSync(rel) {
   return false;
 }
 
-function main() {
+runHook(() => {
   if (process.env.HARNESS_SKIP_CURSOR_SKILL_SYNC === "1") {
-    console.log(JSON.stringify({}));
+    emitEmpty();
     return;
   }
 
-  let data = {};
-  try {
-    data = JSON.parse(readStdin() || "{}");
-  } catch {
-    /* ignore */
-  }
-
+  const { data } = readInput();
   const filePath = typeof data.file_path === "string" ? data.file_path : "";
   if (!filePath) {
-    console.log(JSON.stringify({}));
+    emitEmpty();
     return;
   }
 
   const root = gitRootFromFile(filePath);
   if (!root) {
-    console.log(JSON.stringify({}));
+    emitEmpty();
     return;
   }
 
   const rel = normRel(root, filePath);
   if (!shouldSync(rel)) {
-    console.log(JSON.stringify({}));
+    emitEmpty();
     return;
   }
 
   try {
     syncCursorHarnessSkill(root);
   } catch (e) {
-    console.error("[after-file-sync-harness-skill]", e?.message || e);
+    process.stderr.write(`[after-file-sync-harness-skill] ${e?.message || e}\n`);
     process.exitCode = 1;
   }
 
-  console.log(JSON.stringify({}));
-}
-
-main();
+  emitEmpty();
+}, {});

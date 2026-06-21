@@ -8,6 +8,7 @@
 
 - **单仓多栈**：Node CLI + Playwright（`src/`）、Express API（`src/server/`）、Vite React 控制台（`web/`）共享同一套类型与工具链；通用规范保证跨目录时**读起来像同一团队写的**。
 - **AI 辅助友好**：细则放在 [../code/](../code/)，便于 hook（如 `after-file-standards`）按文件路径提示对应条目，而不把长文塞进聊天窗口。
+- **调试产物与 hierarchy 落盘**（`.data/`、每步 XML 等）：见同级 [code/README.md](./code/README.md)（人类可读入口；细则链到手机模块文档）。
 
 ## 和相邻文档怎么配合
 

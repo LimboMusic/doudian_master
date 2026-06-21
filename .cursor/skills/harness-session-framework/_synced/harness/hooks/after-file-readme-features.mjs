@@ -5,18 +5,10 @@
  *
  * stdin: { file_path, edits? }
  */
-import { readFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
+import { runHook, readInput, emitEmpty } from "../lib/io.mjs";
 import { syncReadmeFeatures } from "../lib/sync-readme-features.mjs";
-
-function readStdin() {
-  try {
-    return readFileSync(0, "utf8");
-  } catch {
-    return "";
-  }
-}
 
 function gitRootFromFile(absolutePath) {
   const dir = dirname(resolve(absolutePath));
@@ -46,44 +38,36 @@ function shouldSyncReadme(rel) {
   return /^src\/features\/[^/]+\/index\.ts$/.test(rel);
 }
 
-function main() {
+runHook(() => {
   if (process.env.HARNESS_SKIP_README_FEATURES_SYNC === "1") {
-    console.log(JSON.stringify({}));
+    emitEmpty();
     return;
   }
 
-  let data = {};
-  try {
-    data = JSON.parse(readStdin() || "{}");
-  } catch {
-    /* ignore */
-  }
-
+  const { data } = readInput();
   const filePath = typeof data.file_path === "string" ? data.file_path : "";
   if (!filePath) {
-    console.log(JSON.stringify({}));
+    emitEmpty();
     return;
   }
 
   const root = gitRootFromFile(filePath);
   if (!root) {
-    console.log(JSON.stringify({}));
+    emitEmpty();
     return;
   }
 
   const rel = normRel(root, filePath);
   if (!shouldSyncReadme(rel)) {
-    console.log(JSON.stringify({}));
+    emitEmpty();
     return;
   }
 
   try {
     syncReadmeFeatures(root);
   } catch (err) {
-    console.error("[readme-features-hook]", err instanceof Error ? err.message : err);
+    process.stderr.write(`[readme-features-hook] ${err instanceof Error ? err.message : err}\n`);
   }
 
-  console.log(JSON.stringify({}));
-}
-
-main();
+  emitEmpty();
+}, {});

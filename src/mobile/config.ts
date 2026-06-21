@@ -31,6 +31,17 @@ export function mobileDeviceUdid(): string | undefined {
   return u || undefined;
 }
 
+/**
+ * parse_products 步骤滚动累积的「额外下滑次数」。
+ * 抖音结果是双列瀑布流，单屏控件树只含 ~3 张卡，需边滑边累积去重。
+ * 默认 6（即首屏 + 6 屏 = 共 7 屏）；设 0 则只解析当前屏。
+ */
+export function mobileParseScrollPasses(): number {
+  const n = Number(process.env.MOBILE_PARSE_SCROLL_PASSES ?? "6");
+  if (!Number.isFinite(n)) return 6;
+  return Math.min(Math.max(Math.floor(n), 0), 30);
+}
+
 /** 步骤间隙轮询截屏间隔（默认 3s；执行步骤时会暂停截屏） */
 export function mobileScreenshotIntervalMs(): number {
   const n = Number(process.env.MOBILE_SCREEN_MS ?? "3000");

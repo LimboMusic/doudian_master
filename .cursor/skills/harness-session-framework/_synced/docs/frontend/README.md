@@ -20,3 +20,4 @@
 | [routing.md](./code/routing.md) | 路由 |
 | [layout.md](./code/layout.md) | 布局组件 |
 | [feature-progress-ui.md](./code/feature-progress-ui.md) | Feature 详情页进度与 `__JOB_STEP__` 约定 |
+| [module-history.md](./code/module-history.md) | 按任务追溯的页面须提供本地历史记录（localStorage 约定） |

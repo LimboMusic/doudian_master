@@ -9,4 +9,6 @@
 
 **总入口（规范索引）**：[CODING_GUIDE.md](./CODING_GUIDE.md)（指向各域 `code/` 下的具体文件）。
 
+**垂直业务模块（`src/mobile` 等）阅读顺序**：[modules/README.md](./modules/README.md)。
+
 **与仓库根文档的关系**：根目录 [README.md](../README.md) 仍是「项目怎么用」的主入口；`docs/` 负责**分层细化**与**规范落盘**。

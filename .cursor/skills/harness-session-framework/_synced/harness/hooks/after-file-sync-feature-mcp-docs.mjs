@@ -8,23 +8,15 @@
  *
  * stdin: { file_path, edits? }
  */
-import { readFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
+import { runHook, readInput, emitEmpty } from "../lib/io.mjs";
 import { syncAllFeatureMcpDocs, syncOneFeatureMcpDoc } from "../lib/sync-feature-mcp-docs.mjs";
 import {
   syncAllFeatureFolderReadmes,
   syncOneFeatureFolderReadme,
 } from "../lib/sync-feature-folder-readme.mjs";
 import { listOrderedFeatureModules } from "../lib/sync-readme-features.mjs";
-
-function readStdin() {
-  try {
-    return readFileSync(0, "utf8");
-  } catch {
-    return "";
-  }
-}
 
 function gitRootFromFile(absolutePath) {
   const dir = dirname(resolve(absolutePath));
@@ -53,34 +45,28 @@ function resolveFeatureDirFromRel(rel) {
   return m ? m[1] : null;
 }
 
-function main() {
+runHook(() => {
   if (process.env.HARNESS_SKIP_FEATURE_MCP_DOC_SYNC === "1") {
-    console.log(JSON.stringify({}));
+    emitEmpty();
     return;
   }
 
-  let data = {};
-  try {
-    data = JSON.parse(readStdin() || "{}");
-  } catch {
-    /* ignore */
-  }
-
+  const { data } = readInput();
   const filePath = typeof data.file_path === "string" ? data.file_path : "";
   if (!filePath) {
-    console.log(JSON.stringify({}));
+    emitEmpty();
     return;
   }
 
   const root = gitRootFromFile(filePath);
   if (!root) {
-    console.log(JSON.stringify({}));
+    emitEmpty();
     return;
   }
 
   const rel = normRel(root, filePath);
   if (!rel || rel.startsWith("..")) {
-    console.log(JSON.stringify({}));
+    emitEmpty();
     return;
   }
 
@@ -91,7 +77,7 @@ function main() {
     } else {
       const dir = resolveFeatureDirFromRel(rel);
       if (!dir) {
-        console.log(JSON.stringify({}));
+        emitEmpty();
         return;
       }
       const mods = listOrderedFeatureModules(root);
@@ -102,10 +88,8 @@ function main() {
       }
     }
   } catch (err) {
-    console.error("[feature-docs-hook]", err instanceof Error ? err.message : err);
+    process.stderr.write(`[feature-docs-hook] ${err instanceof Error ? err.message : err}\n`);
   }
 
-  console.log(JSON.stringify({}));
-}
-
-main();
+  emitEmpty();
+}, {});

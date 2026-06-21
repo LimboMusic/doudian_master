@@ -1,5 +1,30 @@
 # 布局组件规范
 
+## 含「控制台 / 历史记录」的任务页（Tabs）
+
+任务型页面（Feature 详情、手机商城演示等）将**实时运行区**与 **localStorage 任务历史**拆到两个 Tab，与 [`FeatureDetailPage.tsx`](../../../web/src/pages/FeatureDetailPage.tsx)、[`MobileMallDemoPage.tsx`](../../../web/src/pages/MobileMallDemoPage.tsx) 保持一致：
+
+- 使用 `@/components/ui/tabs`（`Tabs` / `TabsList` / `TabsTrigger` / `TabsContent`）。
+- 约定 **`value`**：`console`（控制台：步骤、日志、产物、报错等）与 `history`（历史记录列表）。
+- 外层：`Tabs defaultValue="console" className="w-full"`；`TabsList` 使用 `className="flex w-full flex-wrap justify-start gap-1"`，便于窄屏换行。
+- 面板：`TabsContent value="console"` 与 `TabsContent value="history"` 均使用 `className="space-y-4"` 保持与 Feature 详情页垂直节奏一致。
+- 历史条目规范见 [module-history.md](./module-history.md)。
+
+```tsx
+<Tabs defaultValue="console" className="w-full">
+  <TabsList className="flex w-full flex-wrap justify-start gap-1">
+    <TabsTrigger value="console">控制台</TabsTrigger>
+    <TabsTrigger value="history">历史记录</TabsTrigger>
+  </TabsList>
+  <TabsContent value="console" className="space-y-4">
+    {/* 运行区卡片 */}
+  </TabsContent>
+  <TabsContent value="history" className="space-y-4">
+    {/* 历史表格等 */}
+  </TabsContent>
+</Tabs>
+```
+
 ## 布局壳组件
 
 ```typescript

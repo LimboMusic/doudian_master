@@ -4,17 +4,10 @@
  */
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { resolveHarnessRepoRoot } from "../lib/workspace-root.mjs";
+import { runHook, readInput, emitContext } from "../lib/io.mjs";
+import { trace } from "../lib/trace.mjs";
 
 const MAX_CTX = 14_000;
-
-function readStdin() {
-  try {
-    return readFileSync(0, "utf8");
-  } catch {
-    return "";
-  }
-}
 
 function formatRuntimeExcerpt(raw) {
   try {
@@ -37,16 +30,8 @@ function formatRuntimeExcerpt(raw) {
   }
 }
 
-function main() {
-  let input = {};
-  try {
-    input = JSON.parse(readStdin() || "{}");
-  } catch {
-    /* ignore */
-  }
-
-  const roots = Array.isArray(input.workspace_roots) ? input.workspace_roots : [];
-  const root = resolveHarnessRepoRoot(roots, input.cwd || process.cwd());
+runHook(() => {
+  const { data: input, host, root } = readInput();
 
   const handoffPath = join(root, "HANDOFF.json");
   const protocolPath = join(root, "AGENT_TASK_PROTOCOL.md");
@@ -91,7 +76,6 @@ function main() {
     ctx = `${ctx.slice(0, MAX_CTX)}\n\n…(truncated — read files from disk)`;
   }
 
-  console.log(JSON.stringify({ additional_context: ctx }));
-}
-
-main();
+  trace(root, "sessionStart", { host, chars: ctx.length });
+  emitContext(host, "SessionStart", ctx);
+}, {});

@@ -1,178 +1,255 @@
 # Hook Reference
 
+
+
 ## Hook Inventory
 
+
+
 | Hook | Trigger | Script | Key Behavior |
+
 |------|---------|--------|--------------|
-| `sessionStart` | New Composer/Agent session | `session-start-context.mjs` | Inject HANDOFF + protocol + runtime context |
-| `stop` | Assistant stops (error/complete) | `agent-stop.mjs` | Merge `HANDOFF.last_agent_turn`; optional `git commit` |
-| `beforeSubmitPrompt` | User sends message | `prompt-session-end.mjs` | Detect end words; may block with `continue:false` |
+
+| `sessionStart` | New Composer/Agent session | `session-start-context.mjs` | Inject OpenSpec summary **or** legacy `harness:intent` → slim HANDOFF → optional runtime |
+
+| `stop` | Assistant stops (error/complete) | `agent-stop.mjs` | Merge `HANDOFF.last_agent_turn`; optional `followup_message` (code review / doc sync) |
+
+| `beforeSubmitPrompt` | User sends message | `prompt-session-end.mjs` | Detect session-end words; legacy protocol update words |
+
+| `afterAgentResponse` | Assistant reply | `after-agent-response.mjs` | Optional `<agent_protocol_intent>` sync (legacy, usually disabled) |
+
 | `postToolUse` | Tool succeeds | `post-tool-runtime.mjs` | Append success event to runtime |
+
 | `postToolUseFailure` | Tool fails | `post-tool-failure-runtime.mjs` | Append failure event; increment counter |
+
 | Git `commit-msg` | `git commit` | `.githooks/commit-msg` → `harness/git/check-commit-msg-stop-hook.mjs` | Optional: block trivial stop-hook handoff-only commits |
+
+
+
+Track A hooks (repo-root `hooks/`) are separate — see [references/dual-track-hooks.md](references/dual-track-hooks.md).
+
+
 
 ## Detailed Hook Behaviors
 
+
+
 ### sessionStart
+
+
 
 **Trigger:** New Cursor Agent session begins
 
-**Actions:**
-1. Load harness environment variables
-2. Resolve repository root (from `workspace_roots` or git)
-3. Read `HANDOFF.json` → inject as context
-4. Read `AGENT_TASK_PROTOCOL.md` → inject as context
-5. (Optional) Read `.data/harness-runtime.json` excerpt
-6. (Optional) Read `AGENT_TODOLIST.md`
-7. Generate git status + recent log summary
 
-**Context Injected:**
-- Git digest from last handoff
-- Current task protocol
-- Suggested next steps
-- Recent commits
+
+**Injection order** (superscope-services reference; port to `harness/hooks/session-start-context.mjs`):
+
+
+
+1. Load harness env; resolve repo root
+
+2. **OpenSpec active changes** (`HARNESS_HOT_STATE=openspec`) via `buildOpenSpecHotStateMarkdown()` **or** legacy `extractIntentSection(AGENT_TASK_PROTOCOL.md)`
+
+3. **Slim `HANDOFF.json`** — omit `git_digest_markdown`; cap `files_touched` (8) and `next_suggested` (3)
+
+4. **Optional runtime excerpt** — ≤5 `recent_events` only if `HARNESS_SESSION_START_RUNTIME=1`
+
+
+
+**Caps:** `MAX_CTX = 14_000` chars total.
+
+
+
+**Do not inject:** git digest, full protocol, full `git status -sb`. Prompt Agent to run `git status -sb` when needed.
+
+
+
+See [references/token-budget.md](references/token-budget.md) and [references/hot-state-openspec.md](references/hot-state-openspec.md).
+
+
 
 ### stop
 
+
+
 **Trigger:** Assistant turn ends (`completed`, `error`, or `aborted`).
+
+
 
 **Script:** `harness/hooks/agent-stop.mjs` → `runAgentStopHandoff` in `harness/lib/session-end-core.mjs`.
 
+
+
 **Actions (order matters):**
+
 1. Load environment (`load-harness-env`).
+
 2. **Cognitive mode:** If `HARNESS_AUTO_MODE_SWITCH=1` yields a `followup_message`, emit it and **return** (no handoff write this turn).
-3. **Debounce:** Compute fingerprint (`getAgentStopFingerprint`): status, loop count, `HEAD` short, last assistant reply excerpt (~500 chars), `git diff --stat`. If same fingerprint within `HARNESS_AGENT_STOP_DEBOUNCE_MS` (default 12s), skip entirely (`shouldThrottleAgentStop`).
-4. **Handoff merge:** `mergeHandoffLastAgentTurn` — writes `HANDOFF.last_agent_turn` (source `stop_hook`, excerpt, diff stat, timestamps).
-5. **Git commit attempt:** `commitHandoffArtifacts(root, "chore: agent turn handoff (stop hook)")` — `git add` only changed files among `HANDOFF.json`, `AGENT_TASK_PROTOCOL.md`, then `git commit`. Failures are non-fatal (logged).
-6. Record fingerprint timestamp for debounce (`recordAgentStop`).
-7. **Optional:** `HARNESS_STOP_CODE_REVIEW` may append a `followup_message` for another assistant turn.
 
-**Why many commits?** Each turn usually changes `last_agent_turn` JSON → staged diff exists → commit runs. Debounce only helps when fingerprint repeats within the window.
+3. **Debounce:** Fingerprint dedup within `HARNESS_AGENT_STOP_DEBOUNCE_MS` (default 12s).
 
-**Output:** Updated `HANDOFF.json`; optional git commit.
+4. **Handoff merge:** `mergeHandoffLastAgentTurn` — writes `HANDOFF.last_agent_turn`.
+
+5. Record fingerprint for debounce.
+
+6. **Optional followups** (completed, loop_count=0):
+
+   - `HARNESS_STOP_CODE_REVIEW=1` → progressive code review followup
+
+   - else `HARNESS_STOP_DOC_SYNC=1` → domain doc sync followup
+
+   - **At most one** followup per turn
+
+
+
+See [references/stop-followups.md](references/stop-followups.md).
+
+
+
+**Output:** Updated `HANDOFF.json`; optional `followup_message`.
+
+
 
 ### Git `commit-msg` hook (repository, not Cursor)
 
-**Purpose:** Reduce git history noise from step 5 above.
 
-**Files:** `.githooks/commit-msg` → `harness/git/check-commit-msg-stop-hook.mjs` (loads `harness/harness.env` / `harness.local.env`).
 
-**Behavior:** Rejects commits whose **subject** is exactly `chore: agent turn handoff (stop hook)` when **all** staged paths are only `HANDOFF.json` and/or `AGENT_TASK_PROTOCOL.md` **and** total churn (insertions + deletions from `git diff --cached --numstat`) is **≤ `HARNESS_STOP_HOOK_COMMIT_MAX_CHURN`** (default 120). Mixed commits (e.g. `src/` included) are allowed.
+**Purpose:** Reduce git history noise from legacy stop-hook auto-commits.
 
-**Bypass:** `HARNESS_ALLOW_STOP_HOOK_COMMIT=1`. **Requires** `git config core.hooksPath .githooks` (e.g. `npm run setup:hooks`).
+
+
+**Behavior:** Rejects trivial handoff-only commits when churn ≤ `HARNESS_STOP_HOOK_COMMIT_MAX_CHURN` (default 120).
+
+
+
+**Bypass:** `HARNESS_ALLOW_STOP_HOOK_COMMIT=1`. Requires `npm run setup:hooks`.
+
+
+
+Reference default: `HARNESS_SKIP_HANDOFF_COMMIT=1` — no handoff git commits.
+
+
 
 ### beforeSubmitPrompt
 
+
+
 **Trigger:** User submits a message
 
-**Actions:**
-1. Debounce check (prevents duplicate processing)
-2. Detect end-session words:
-   - "完成了", "结束", "收工", "交接", "handoff"
-   - "保存进度", "今天到这", "done", "wrap up"
-3. Detect protocol update words:
-   - "更新协议", "同步任务协议", "/protocol"
-4. If end word detected:
-   - Run `harness:end` (or block if verification required)
-5. If protocol word detected:
-   - Parse message content (natural language or JSON)
-   - Update `AGENT_TASK_PROTOCOL.md` intent anchor
 
-**Blocking:**
-- If `HARNESS_REQUIRE_VERIFY=1` and no valid verification:
-  - Return `{continue: false, message: "Verification required..."}`
+
+**Actions:**
+
+1. Debounce check
+
+2. Detect **session-end** words (`SESSION_END_PHRASES`): `完成`, `收尾`, `done`, etc.
+
+3. Detect **legacy protocol** words: `更新协议`, `/protocol` (when `HARNESS_SKIP_PROTOCOL_USER_INTENT=0`)
+
+4. Session-end → run handoff / `harness:end`
+
+5. Protocol word → update `AGENT_TASK_PROTOCOL.md` intent (legacy mode)
+
+
+
+**Note:** Explicit **commit** phrases (`提交`, `commit`) are handled by Track A `prompt-auto-commit.mjs`, not this hook.
+
+
+
+**Blocking:** If `HARNESS_REQUIRE_VERIFY=1` and no valid verification → `{continue: false}`.
+
+
 
 ### postToolUse / postToolUseFailure
 
-**Trigger:** After every tool execution
 
-**Actions:**
-1. Load environment
-2. Append event to `.data/harness-runtime.json`:
-   ```json
-   {"type": "tool_use", "tool": "Read", "file": "...", "timestamp": "..."}
-   ```
-3. For failures, increment `tool_failure_total`
 
-**Purpose:**
-- Debugging trail
-- Frustration detection (failure frequency)
-- Usage analytics
+Append events to `.data/harness-runtime.json` for debugging and optional sessionStart excerpt.
+
+
 
 ## Utility Hooks
 
-### afterFileEdit (Optional)
 
-Trigger: After any file edit by agent
 
-Script: `after-file-verify.mjs`
+| Hook | Script | Purpose |
 
-Actions:
-- If `HARNESS_AFTER_EDIT_VERIFY=1`:
-  - Run `HARNESS_VERIFY_CMD`
-  - Update `.data/harness-verify.json`
+|------|--------|---------|
 
-### preToolSafety (Optional)
+| `beforeShellExecution` | `before-shell-safety.mjs` | Shell audit |
 
-Trigger: Before Shell tool execution
+| `afterFileEdit` | `after-file-sync-harness-skill.mjs` | Mirror to skill `_synced/` |
 
-Script: `pre-tool-safety.mjs` or `before-shell-safety.mjs`
+| `afterFileEdit` | domain sync scripts | Track A doc regen |
 
-Actions:
-- Audit command for dangerous patterns
-- May block or warn
+
 
 ## Hook Configuration
 
+
+
 ### Loop Limits
 
-Some hooks have `loop_limit` to prevent infinite loops:
+
 
 ```json
+
 {
+
   "hooks": {
+
     "stop": {
+
       "command": "...",
-      "loop_limit": 3
+
+      "loop_limit": 5
+
     }
+
   }
+
 }
+
 ```
 
-### Exit Codes
 
-Hooks communicate via exit codes and stdout:
 
-| Exit | Meaning |
-|------|---------|
-| 0 | Success (continue) |
-| 1 | Block with `continue:false` |
-| Other | Error (may be retried) |
+Increase if code-review followup rounds are truncated.
+
+
 
 ### Debouncing
 
-Controlled via environment:
 
-- `HARNESS_DEBOUNCE_SHORT_MS`: 8000 (8s) - for quick successive events
-- `HARNESS_DEBOUNCE_MS`: 45000 (45s) - for end-session detection
-- `HARNESS_AGENT_STOP_DEBOUNCE_MS`: 12000 (12s) - for stop hook **fingerprint** dedup (`HARNESS_FORCE_STOP=1` skips)
+
+| Variable | Default | Purpose |
+
+|----------|---------|---------|
+
+| `HARNESS_DEBOUNCE_SHORT_MS` | 8000 | Quick successive events |
+
+| `HARNESS_DEBOUNCE_MS` | 45000 | End-session detection |
+
+| `HARNESS_AGENT_STOP_DEBOUNCE_MS` | 12000 | Stop hook fingerprint dedup |
+
+
 
 ## Hook Wrapper
 
-For tracking usage statistics, hooks can be wrapped:
+
 
 ```json
+
 {
-  "hooks": {
-    "sessionStart": {
-      "command": "node harness/lib/run-hook.mjs sessionStart harness/hooks/session-start-context.mjs"
-    }
-  }
+
+  "command": "node harness/lib/run-hook.mjs sessionStart harness/hooks/session-start-context.mjs"
+
 }
+
 ```
 
-The wrapper:
-1. Times execution
-2. Records success/failure
-3. Updates `.data/hook-usage.json`
-4. Generates Markdown report (if enabled)
+
+
+The wrapper times execution, records usage to `.data/hook-usage.json`, optional Markdown report.
+
+
