@@ -121,7 +121,120 @@ Date:   Mon Jun 22 12:01:25 2026 +0800
 
 <!-- harness:auto:start -->
 
-_尚无收尾记录。_
+- **本地时间**：`2026-06-22 12:01`
+- **handoff_tier**：`fast`
+- **session_prompt**：`连好了`
+- **hook_note**：`已检测收尾关键词（tier=fast）。 已执行 git add -A 并提交。`
+- **head_short**：`37be228`
+- **conversation_id**：`(空)`
+
+**git_digest_excerpt**
+
+```text
+#### `git status -sb`
+
+```text
+## main...origin/main [ahead 6]
+```
+
+#### 自上一 Session 起的新提交（`b0d07b3…→37be228`）
+
+```text
+37be228 chore: sync handoff files
+9f82103 chore: 会话收尾 2026-06-22 04:01
+0534c06 chore: sync handoff files
+936cc19 chore: agent turn handoff (stop hook)
+c9c1b0e chore: sync handoff files
+d22b2a7 chore: 会话收尾 2026-06-21 15:42
+1c25b40 chore: sync handoff files
+3105f98 refactor(docs,mobile): modules under human/code only; richer step XML logs
+2f1f034 chore: sync handoff files
+1a0861b docs(harness): split standards into code vs human paths
+2124fe7 chore: sync handoff files
+d0bcc32 feat(mobile): Appium 抖音商城演示与每步 hierarchy 落盘
+8c34afa chore: sync handoff files
+123afb8 feat(harness,docs): skill mirror, hook markdown docs, and skill framework docs
+5668d3b chore: sync handoff files
+dce6177 feat: storage watch autosave and commit-msg gate for stop hook
+01d40d5 chore: sync handoff files
+4e22a91 feat: MCP-first tests, feature README sync, xf and web UI updates
+fd7d3fa chore: agent turn handoff (stop hook)
+5e46941 chore: handoff (cursor hook)
+210dc91 chore: 会话收尾 2026-05-11 07:42
+b5f3fd5 chore: agent turn handoff (stop hook)
+a45780c chore: agent turn handoff (stop hook)
+daaecbc chore: agent turn handoff (stop hook)
+129931c chore: agent turn handoff (stop hook)
+48c8a1d chore: agent turn handoff (stop hook)
+d81108a chore: agent turn handoff (stop hook)
+46a51c8 chore: agent turn handoff (stop hook)
+c82613d chore: agent turn handoff (stop hook)
+ff459db chore: agent turn handoff (stop hook)
+7da201c chore: agent turn handoff (stop hook)
+4ce03c9 chore: agent turn handoff (stop hook)
+f1add62 chore: agent turn handoff (stop hook)
+7c252cf chore: agent turn handoff (stop hook)
+36bc05b chore: agent turn handoff (stop hook)
+52976f6 chore: agent turn handoff (stop hook)
+dfdd038 chore: agent turn handoff (stop hook)
+3e7bce0 chore: agent turn handoff (stop hook)
+523ad73 chore: agent turn handoff (stop hook)
+b345b99 chore: agent turn handoff (stop hook)
+da40290 chore: agent turn handoff (stop hook)
+e69881f chore: agent turn handoff (stop hook)
+e4cfcea chore: agent turn handoff (stop hook)
+5069534 chore: agent turn handoff (stop hook)
+d4ee18c chore: agent turn handoff (stop hook)
+f40e8e3 chore: agent turn handoff (stop hook)
+082173f chore: agent turn handoff (stop hook)
+70c6295 chore: agent turn handoff (stop hook)
+4bf7eba chore: agent turn handoff (stop hook)
+70925ce chore: agent turn handoff (stop hook)
+ac1eef1 chore: agent turn handoff (stop hook)
+affe0ce chore: agent turn handoff (stop hook)
+3d69ac6 chore: agent turn handoff (stop hook)
+419b7dc chore: sync handoff files
+730b22a docs: add harness-session-framework skill and evaluation documentation
+6cf18b2 chore: sync handoff files
+211edd3 docs: remove CODING_STANDARDS.md in favor of split docs/
+6cdbdde chore: sync handoff files
+ef40f88 docs: add human-readable summary to coding standards commit
+59282ad chore: sync handoff files
+755a155 docs: add coding standards and automatic reminder hook
+ee8a909 chore: sync handoff files
+807aef2 feat(cli,web): feature run history and admin UI improvements
+cf7c700 chore: sync handoff files
+c5c7b9c feat(config,session,login): auto-login support and env loading fixes
+5bab98a chore: sync handoff files
+5274cdb feat(tests,login): Playwright E2E tests and password login module
+7067a4c chore: sync handoff files
+859a2ef feat(harness,web): hook trigger summaries and provenance UI
+79fece6 chore: sync handoff files
+8b4e182 feat(web): Tailwind admin shell, shadcn UI, router pages
+168c914 chore: sync handoff files
+8b8026c feat: hook usage tracking wrapper and dashboard charts
+e11fe76 chore: sync handoff files
+b9a2656 feat(harness): optional stop-triggered code review followup
+8e82922 chore: sync handoff files
+bf18e9b feat: web console, API server, feige & xf features
+ea19d5a chore: sync handoff files
+da16676 feat(harness): commit-detail sessions in AGENT_TASK_PROTOCOL
+eb5800e chore: sync handoff files
+01d63fb feat: smoke and session-verify features, MCP login workflow rule
+6e03530 chore: sync handoff files
+aa6c1f9 feat(harness): sync protocol intent from assistant reply and user phrases
+906cd93 chore: sync handoff files
+6ea8d01 refactor(harness): task protocol as Markdown + commit log on post-commit
+148b6bb fix(harness): resolve repo root with git when hooks omit workspace_roots
+```
+
+#### 上述提交的累计 `diff --stat`
+
+```text
+.DS_Store                                          |  Bin 0 -> 6148 bytes
+ .claude/commands/opsx/apply.md                     |  155 +
+ .claud
+```
 
 <!-- harness:auto:end -->
 
