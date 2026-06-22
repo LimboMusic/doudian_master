@@ -156,19 +156,15 @@ async function main(): Promise<void> {
     await settle(page, 1200);
     await dumpStage(page, dir, "01-landing");
 
-    log.info("[probe] 2) 进入「选品中心」");
-    await dismissPopupsUntilClear(page, 6000);
-    const ok = await clickByTextAnyFrame(page, "选品中心");
-    if (!ok) log.warn("[probe] 未点到「选品中心」菜单（看 01-landing dump 找真实文案）");
-    await settle(page, 3500);
+    log.info("[probe] 当前页就是「1688低价货源」，不再点选品中心。");
+    log.info("[probe] ===== 浏览器保持 180s，请在 Edge 里手动操作 =====");
+    log.info("[probe] ① 所属类目 → 玩具 → 公仔、玩偶、娃娃");
+    log.info("[probe] ② 设代发价 ≤ 15（更多筛选里找价格区间）");
+    log.info("[probe] ③ 点底部「全选」");
+    log.info("[probe] 操作完静置，脚本会自动 dump 展开后的真实 DOM（air.1688 iframe）。先别点批量铺货。");
+    await new Promise((r) => setTimeout(r, 180_000));
     await dismissPopups(page);
-    await settle(page, 1500);
-    await dumpStage(page, dir, "02-xuanpin");
-
-    log.info("[probe] 完成首轮 dump。浏览器保持 150s——");
-    log.info("[probe] 请手动:①点开/设置 福利品+玩偶+价格筛选 ②找到「立即铺货」按钮（先别点）让我看真实样子。");
-    await new Promise((r) => setTimeout(r, 150_000));
-    await dumpStage(page, dir, "03-manual");
+    await dumpStage(page, dir, "02-after-filters");
   } catch (err) {
     log.error("[probe] 出错:", err);
     await dumpStage(page, dir, "99-error").catch(() => {});
