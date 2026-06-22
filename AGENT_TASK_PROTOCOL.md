@@ -38,8 +38,11 @@
 
 
 
+
+
 - **2026-06-22T12:01:25+08:00** · `9f82103` · chore: 会话收尾 2026-06-22 04:01
 - **2026-06-22T12:01:29+08:00** · `bfd38c1` · chore: handoff (cursor hook)
+- **2026-06-22T13:08:58+08:00** · `6a0fdbe` · @ feat(xiaofeng): 批量加草稿箱半自动脚本 + 晓风自动化 skill
 
 <!-- harness:commit-log:end -->
 
@@ -50,6 +53,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -131,6 +136,36 @@ Date:   Mon Jun 22 12:01:29 2026 +0800
  AGENT_TASK_PROTOCOL.md | 115 ++++++++++++++++++++++++++++++++++++++++++++++++-
  HANDOFF.json           |  52 +++++++++++++++++++---
  2 files changed, 160 insertions(+), 7 deletions(-)
+
+~~~
+
+---
+
+#### `6a0fdbe` · 2026-06-22 13:08:58 +0800 · @ feat(xiaofeng): 批量加草稿箱半自动脚本 + 晓风自动化 skill
+
+_medium + stat_
+
+~~~text
+commit 6a0fdbe9bb1379ab385587c6979b654d6dcc614a
+Author: Cursor Hook <hook@local>
+Date:   Mon Jun 22 13:08:58 2026 +0800
+
+    @
+    feat(xiaofeng): 批量加草稿箱半自动脚本 + 晓风自动化 skill
+    
+    - scripts/xf-draft-bulk.ts: 半自动 v1。系统 Edge profile 启动，自动筛选
+      玩具>公仔玩偶娃娃 + 密文面单抖音 + 代发价15元以下 + 全选，停住等人工点铺货。
+    - scripts/xf-probe-draft.ts: 晓风探路脚本（逐 frame dump DOM）。
+    - .claude/skills/xiaofeng-uploader: 沉淀晓风自动化经验（运行环境/iframe拓扑/
+      选择器坑/完整铺货管线），供后续晓风脚本复用。
+    
+    Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
+    @
+
+ .claude/skills/xiaofeng-uploader/SKILL.md |  71 +++++++++
+ scripts/xf-draft-bulk.ts                  | 249 ++++++++++++++++++++++++++++++
+ scripts/xf-probe-draft.ts                 |  20 +--
+ 3 files changed, 328 insertions(+), 12 deletions(-)
 
 ~~~
 
