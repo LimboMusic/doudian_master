@@ -1,0 +1,83 @@
+schema: spec-driven
+
+context: |
+  # 仓库边界（doudian-master）
+  - 主代码仓：`src/`（Node.js + Playwright 抖店后台自动化）。
+  - CLI 入口：`src/cli.ts` → feature 注册表 `src/features/index.ts` → 各 feature `src/features/<id>/index.ts`（实现 `FeatureModule`，见 `src/features/types.ts`）。
+  - 运行时：Playwright Chromium + 持久化登录态 `storage-state.json`；配置 `src/utils/config.ts`。
+  - 可选 Web 控制台：`src/server/main.ts`（Express）+ `web/`（Vite + React），仅用于本地触发 CLI。
+  - 移动端自动化：`src/mobile/`（垂直业务模块，阅读顺序见 `docs/modules/README.md`）。
+  - OpenSpec + 会话热状态：仓库根（`openspec/`、`harness/`、`HANDOFF.json`）。
+  - 规范文档总入口：`docs/CODING_GUIDE.md`；分层结构见 `docs/README.md`（各域 `code/` 面向 AI，`human/` 面向人）。
+  - Feature 文档：`src/features/<id>/README.md`（保存时 Cursor afterFileEdit hook 自动刷新 AUTO 区块）；MCP 实测清单：`tests/mcp/features/<id>.md`。
+
+  # 技术栈
+  - 语言/运行时：TypeScript（ES2022 / NodeNext，strict）、Node ≥ 20，用 `tsx` 直接跑。
+  - 浏览器自动化：Playwright（Chromium），登录态持久化到 `storage-state.json`。
+  - 常用命令（仓库根执行）：
+    - `npm run dev`（= `tsx src/cli.ts`）、`npm run smoke`（chain-smoke）。
+    - 跑单个 feature：`tsx src/cli.ts -- --feature=<id>`（如 `npm run xf:low-goods`）。
+    - Web UI：`npm run ui:dev`（server + vite 并行）。
+    - 构建：`npm run build`（tsc）；离线校验：`npm run test`（build + `tests/mcp/scripts/verify-offline.ts`）。
+  - 测试：`tests/`，含 Playwright（`playwright.config.ts`）与 MCP 离线契约 `tests/mcp/`。
+
+  # 领域术语
+  - Feature：一个已在 CLI 注册的自动化能力，独占 `src/features/<id>/` 目录并实现 `FeatureModule`。
+  - FeatureModule：feature 的统一接口（id、描述、run 等），见 `src/features/types.ts`。
+  - storage-state：Playwright 持久化的登录态文件，避免每次重新登录抖店后台。
+  - chain-smoke：串联多个 feature 的冒烟流程（`src/features/chain-smoke/`）。
+  - 现有 features：`login`、`session-verify`、`dashboard`、`xf-ali-find-low-goods`、`feige-workspace`、`chain-smoke`。
+
+  # 安全与合规
+  - 机密只放 `.env`（已 gitignore）；`.env.example` 维护占位。绝不把 cookie、登录态、token 写进 git、日志或 OpenSpec 工件。
+  - `storage-state.json`、`.data/` 属敏感运行态，不入库、不进 RAG/向量索引。
+  - 代码规范：英文注释；最小 diff；文档落在 `docs/` 下；提交不含机密。详见 `docs/CODING_GUIDE.md`。
+  - 改代码后同步文档：当变更影响 feature 行为/CLI 契约时，同一改动里更新对应 `src/features/<id>/README.md` 与 `tests/mcp/features/<id>.md`；新增 feature 还须更新 `tests/mcp/contracts/features-mcp-registry.ts`（与 `npm run test` 离线校验一致）。
+  - 会话热状态：`HANDOFF.json` 由 harness hook 维护（机读摘要）；`AGENT_TASK_PROTOCOL.md` 记意图。两者勿入 RAG。
+
+  # 交付策略（默认：端到端可跑）
+  - 默认每个 change 在 `/opsx:apply` 后应可从 CLI（`tsx src/cli.ts -- --feature=<id>`）或既有入口实际跑通，而非孤立 helper。
+  - "可跑" = 接入调用链（CLI 注册表 / feature run）+ 有可观测验证（离线契约或手动跑步骤）+ 契约变更时同步 feature 文档。
+  - foundation-only 例外：仅当 proposal 标注 **交付模式: foundation-only** 且 Non-goals 显式延后接线（点名后续 change）时允许。
+
+  # 工件语言（团队偏好）
+  - OpenSpec 工件（proposal、design、specs、tasks）正文用简体中文。
+  - 结构关键词保持英文以便工具校验：Requirement、Scenario、SHALL、MUST、WHEN、THEN、ADDED/MODIFIED/REMOVED/RENAMED。
+  - 代码路径、模块名、命令、feature 的 kebab-case id 保持英文。
+
+rules:
+  proposal:
+    - "正文用简体中文。章节标题用双语形式以便 CLI 校验，如 `## 为什么 (Why)`、`## 变更内容 (What Changes)`、`## 非目标 (Non-goals)`。"
+    - "默认交付模式为端到端可跑。What Changes 必须描述用户/CLI 可见的结果，而非仅新增文件或 helper。"
+    - "包含一条 **可上线标准 (Shippable)**：入口（feature id / CLI 命令）、成功路径、如何验证（跑命令或离线校验）。"
+    - "包含 Why、What Changes、Capabilities（New/Modified）、Impact、Non-goals；控制在 1-2 页，无实现细节。"
+    - "仅当 spec 级行为变化时列出 Modified Capabilities；填写前先看 `openspec/specs/`。"
+    - "Impact 须覆盖：受影响的 feature、CLI 注册表、storage-state/登录态、`.env` 变量、相关 feature 文档。"
+    - "为不接线的纯基建变更标注 **交付模式: foundation-only** 并点名后续 change。"
+
+  specs:
+    - "默认 requirement 须描述可观测行为（CLI 输出、feature run 结果、页面状态），而非仅内部模块存在。"
+    - "每个用户可见能力至少有一个 #### Scenario，含具体 WHEN/THEN。"
+    - "requirement 描述与 scenario 叙述用简体中文；保留 `### Requirement:`、`#### Scenario:`、SHALL/MUST、WHEN/THEN 标签为英文。"
+    - "规范性要求用 SHALL/MUST，避免 should/may。"
+    - "每个 requirement 用 `### Requirement: <name>`，至少一个 `#### Scenario:`（恰好 4 个井号），用 WHEN/THEN 列点。"
+    - "Delta 区块：ADDED、MODIFIED（整段复制后再改）、REMOVED（含 Reason + Migration）、RENAMED（FROM:/TO:）。"
+    - "每个 scenario 应能映射到一个离线契约断言或手动验证步骤。"
+
+  design:
+    - "包含 **集成路径 (Integration path)** 一节：入口（CLI 注册表 / feature run）→ feature 实现 → Playwright/storage-state/外部依赖；点名 import 与调用点。"
+    - "正文用简体中文。章节标题可用中文（背景、目标/非目标、技术决策、风险与权衡）。"
+    - "包含 Context、Goals/Non-Goals、Decisions（含备选方案）、Risks/Trade-offs；跨模块或安全变更加 Migration Plan。"
+    - "决策指向具体模块（`src/features/<id>/`、`src/utils/config.ts`、`src/mobile/` 等），不要逐行代码。"
+    - "新增 `.env` 变量须在 `.env.example` 登记并说明用途。"
+    - "引用 spec requirement 名称而非复制 requirement 文本。"
+
+  tasks:
+    - "默认 tasks 须覆盖完整接线：feature 实现 → CLI 注册（`src/features/index.ts`）→ 测试/离线契约 → feature 文档。若代码无法从入口跑通则 apply 不完整。"
+    - "除非 proposal 标注 **交付模式: foundation-only**，否则须包含显式 **接入** 任务组（CLI 注册 + 调用链）。"
+    - "任务描述用简体中文；保留 checkbox 格式与验证命令不变。"
+    - '严格 checkbox 格式："- [ ] X.Y 任务描述" —— apply 阶段按此解析。'
+    - "分组顺序：feature 实现 → CLI 注册 → 测试/离线契约 → feature 文档/MCP 清单。"
+    - "apply 期间：代码任务待测试通过后标 [x]；文档任务待对应 README/MCP 文档更新到工作区后标 [x]。"
+    - "新增 feature 的任务须包含更新 `tests/mcp/contracts/features-mcp-registry.ts`。"
+    - "每个任务可在一个会话内完成；附验证命令（`tsx src/cli.ts -- --feature=<id>` / `npm run test`）。"

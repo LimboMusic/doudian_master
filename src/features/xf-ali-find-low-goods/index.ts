@@ -148,7 +148,7 @@ async function settle(page: Page): Promise<void> {
 }
 
 /** 先落抖店工作台首页（不 assert 登录，避免无头场景直接抛错） */
-async function openDoudianWorkbenchHomeFirst(
+export async function openDoudianWorkbenchHomeFirst(
   page: Page,
   baseUrl: string,
 ): Promise<void> {
@@ -414,7 +414,7 @@ async function clickXiaofengFromFuWuMarketPage(page: Page): Promise<boolean> {
  * 可选：抖店后台 → 服务市场 → 点击晓风入口（新标签页则切换到最新页）。
  * `clickedXiaofeng`: null 表示未尝试点击（无 URL）；true/false 表示是否点到晓风入口。
  */
-async function navigateViaDouyinServiceMarket(
+export async function navigateViaDouyinServiceMarket(
   entryPage: Page,
 ): Promise<{ page: Page; clickedXiaofeng: boolean | null }> {
   let page = entryPage;

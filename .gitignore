@@ -9,3 +9,9 @@ test-results/
 .playwright/
 web/dist/
 docs/hook-usage-report.md
+
+# Obsidian KB — 瞬时状态不入库，配置与笔记入库
+obsidian-kb/.obsidian/workspace.json
+obsidian-kb/.obsidian/workspace*.json
+obsidian-kb/.obsidian/cache
+obsidian-kb/.trash/
