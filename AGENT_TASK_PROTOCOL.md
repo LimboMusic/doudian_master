@@ -36,7 +36,10 @@
 
 <!-- harness:commit-log:start -->
 
+
+
 - **2026-06-23T12:01:30+08:00** · `d2d6a3a` · chore: 会话收尾 2026-06-23 04:01
+- **2026-06-23T12:01:31+08:00** · `1b95567` · chore: handoff (cursor hook)
 
 <!-- harness:commit-log:end -->
 
@@ -47,6 +50,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 #### `d2d6a3a` · 2026-06-23 12:01:30 +0800 · chore: 会话收尾 2026-06-23 04:01
 
@@ -73,6 +78,25 @@ Date:   Tue Jun 23 12:01:30 2026 +0800
  tests/mcp/features/login.md                  |   1 +
  tests/mcp/features/xf-ali-find-low-goods.md  |   3 +-
  11 files changed, 722 insertions(+), 610 deletions(-)
+
+~~~
+
+---
+
+#### `1b95567` · 2026-06-23 12:01:31 +0800 · chore: handoff (cursor hook)
+
+_medium + stat_
+
+~~~text
+commit 1b9556785f318fb4614ac0759ed1cef5174b662e
+Author: Cursor Hook <hook@local>
+Date:   Tue Jun 23 12:01:31 2026 +0800
+
+    chore: handoff (cursor hook)
+
+ AGENT_TASK_PROTOCOL.md |  46 ++-
+ HANDOFF.json           | 922 +------------------------------------------------
+ 2 files changed, 57 insertions(+), 911 deletions(-)
 
 ~~~
 
