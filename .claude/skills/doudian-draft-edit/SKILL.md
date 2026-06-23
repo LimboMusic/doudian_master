@@ -10,77 +10,116 @@ metadata:
 
 用 Claude-in-Chrome 的 `javascript_tool` 驱动抖店发品页，尽量减少截图，全程 JS 操作 DOM。
 
-## 0. 前置：工具加载
+## 0. 前置：工具加载（一次性全部加载）
 
-开始前必须 ToolSearch 加载 `mcp__Claude_in_Chrome__browser_batch` 和 `mcp__Claude_in_Chrome__javascript_tool`：
+开始前**一次 ToolSearch 加载所有工具**，不要分多次调用：
 
 ```
-ToolSearch: select:mcp__Claude_in_Chrome__browser_batch,mcp__Claude_in_Chrome__javascript_tool,mcp__Claude_in_Chrome__navigate
+ToolSearch: select:mcp__Claude_in_Chrome__javascript_tool,mcp__Claude_in_Chrome__navigate,mcp__Claude_in_Chrome__get_page_text,mcp__Claude_in_Chrome__find,mcp__Claude_in_Chrome__tabs_context_mcp,mcp__Claude_in_Chrome__browser_batch
 ```
 
-tabId 由用户提供，固定使用，**不要**调用 `tabs_context_mcp`。
-
-> ⚠️ **navigate 的域名限制**：Claude in Chrome 的 `navigate` 工具**只允许在已打开的域名内跳转**，不能从零导航到新域名（会报 "Navigation to this domain is not allowed"）。所有目标页面必须由**用户手动在 Chrome 里打开**，Claude 拿到 tabId 后用 `javascript_tool` / `find` / `browser_batch` 操作已打开的页面。`navigate` 只用于同域名内的 URL 切换（如草稿箱页面换 product_id）。
+> ℹ️ **navigate 域名说明**（实测）：
+> - `xfdyorder.zzbtool.com` ✅ 可直接 navigate（不带 tabId，自动返回 tabId）
+> - `fxg.jinritemai.com` ✅ 可在已有 tabId 上 navigate（同一 tab 跳转）
+> - 其他陌生域名 ❌ 会报 "Navigation to this domain is not allowed"
 
 ---
 
-## 1. 入口：从晓风上货列表进入编辑页
+## 1. 前置：查看晓风草稿记录列表
 
-### 1a. 导航到晓风上货记录页
+**入口始终是晓风上货记录页，而非抖店自己的草稿箱。**
+
+### 1a. 导航到晓风上货记录页（实测可直接 navigate）
 
 ```
-navigate: https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/move_list?activeKey=moveList
+navigate（不带 tabId）: https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/move_list?activeKey=moveList
 ```
 
-tabId 固定为晓风页面的 tab，**不要**调用 `tabs_context_mcp`。
+返回结果中包含 `tabId`，记录下来用于后续操作。等待约 2 秒让列表渲染。
 
-**关闭弹窗（如有）：** 页面加载后可能弹出"温馨提示"等对话框，用 `find` 找到"关闭"按钮点击，或点击对话框右上角 X。
+**关闭弹窗（如有）：** 页面加载后可能弹出"温馨提示"等对话框，用 `find` 找到"关闭"按钮点击。
 
-```js
-// 用 find 找关闭按钮
-find: { query: "关闭弹窗 或 关闭按钮", tabId }
-// 若找不到则截图确认是否有弹窗
-```
+### 1b. 读取草稿记录列表（JS 优先，get_page_text 备用）
 
-### 1b. 点击"快速编辑"
-
-在上货记录表格的操作列找目标行的"快速编辑"按钮：
-
-```js
-// 用 find 定位
-find: { query: "快速编辑", tabId }
-// 点击第一个（或指定行的）"快速编辑"按钮
-```
-
-点击后右侧弹出"快捷编辑商品"侧边面板，面板左侧列出所有商品条目。
-
-### 1c. 点击"去抖店编辑"
-
-侧边面板中每条商品下方都有"去抖店编辑 >"按钮/链接，点击目标商品的该按钮：
-
-```js
-find: { query: "去抖店编辑", tabId }
-// 点击第一个（或目标商品对应的）"去抖店编辑"按钮
-```
-
-点击后**自动在新标签页**打开抖店后台编辑页，URL 形如：  
-`https://fxg.jinritemai.com/ffa/g/create?product_id=<ID>&entrance=draft`
-
-**记录新标签页的 tabId**，后续所有 JS 操作都在这个新 tab 里执行。
-
-### 1d. 等待编辑页加载
-
-切换到新 tabId，轮询直到标题输入框有值：
+**先用 JS 提取**（token 低，只返回需要的字段）：
 
 ```js
 await new Promise(r => setTimeout(r, 2000));
+// 抖店商品ID 在每行 td 里，格式固定
+const rows = Array.from(document.querySelectorAll('tr')).filter(tr => tr.querySelectorAll('td').length >= 4);
+const items = rows.map((tr, i) => {
+  const tds = tr.querySelectorAll('td');
+  const name = tds[1]?.innerText?.trim().split('\n')[0] || '';
+  const doudianId = tds[1]?.innerText?.match(/(\d{16,})/)?.[1] || '';
+  const status = tds[3]?.innerText?.trim() || '';
+  return { i: i+1, name: name.slice(0, 25), doudianId, status };
+}).filter(x => x.name && x.status === '草稿箱');
+return items;
+```
+
+若 JS 返回空数组，**退回 `get_page_text`**（token 较多，约 3000–4000），从文本中按格式解析（`ID: <数字>` 后跟 `草稿箱` 的行）。
+
+**只展示"草稿箱"状态**，输出格式：
+
+```
+序号 | 商品名（前25字） | 抖店商品ID
+1    | 创意新款洗脸猪猪玩偶...  | 3827035110444762036
+2    | 可爱薯片小猫包包挂件...  | 3827035140450812397
+共 N 条草稿箱待处理
+```
+
+若用户未指定，**默认从第1条开始逐条处理**，无需等待确认直接开始。
+
+---
+
+## 2. 入口：从晓风列表进入抖店编辑页
+
+> ⚠️ **不要点"去抖店编辑"**（实测：点击会在组外新窗口打开，MCP 拿不到 tabId）。  
+> **正确做法：从侧边面板读取商品 ID，然后直接 navigate 到 fxg 编辑 URL。**
+
+### 2a. 点"快速编辑"，读取面板里的 product_id（合并一次 JS）
+
+已知 product_id（从 §1b 列表中已提取）时，**直接跳到 §2b**，无需打开侧边面板。
+
+若 product_id 未知，一次 JS 点击 + 等待 + 读取：
+
+```js
+// 第 N 条（0-indexed）：btns[N]
+Array.from(document.querySelectorAll('button')).filter(b => b.textContent.trim() === '快速编辑')[0]?.click();
+await new Promise(r => setTimeout(r, 1200));
+const panel = document.querySelector('.ant-drawer-body, [class*="drawer"]');
+// 抖店 product_id 是 15+ 位数字（面板里第一个"ID: <数字>"）
+const ids = [...panel.innerText.matchAll(/ID:\s*(\d{15,})/g)].map(m => m[1]);
+return ids; // 返回面板里所有商品的 product_id 列表
+```
+
+### 2b. 直接 navigate 进入编辑页（同一 tabId）
+
+```
+navigate(tabId=晓风tabId, url=https://fxg.jinritemai.com/ffa/g/create?product_id=<ID>&entrance=draft)
+```
+
+此后所有操作继续用**同一 tabId**，无需记录新 tab。  
+处理完后用同一 tabId navigate 回晓风，继续下一条。
+
+### 2c. 等待编辑页加载
+
+```js
+await new Promise(r => setTimeout(r, 4000));
 const title = document.getElementById('pg-title-input')?.value;
-return title;
+return title; // 有值说明页面已就绪
+```
+
+处理完保存后，用同样方式 navigate 回晓风，再处理下一条：
+
+```js
+navigate(tabId=同一tab, url='https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/move_list?activeKey=moveList')
+// 再点快速编辑 → 读取下一条 ID → navigate 到下一条编辑页
 ```
 
 ---
 
-## 2. 平台字符计数规则（重要！）
+## 3. 平台字符计数规则（重要！）
 
 抖店平台的字符数 ≠ JS `.length`。规则：
 
@@ -111,9 +150,18 @@ function platformLen(str) {
 
 添加前缀（如 `【福利款】`）前，先计算前缀的平台字符数（`【福利款】` = 8），再从原标题末尾裁掉等量字符，保证总长 ≤ 60。
 
+> ⚠️ **短标题必须用 `platformLen()` 计算，不能口算**（实测多次算错）。短标题上限 24，`【福利款】` 占 8，正文最多 8 个汉字（=16 平台字符）。
+>
+> **短标题 JS 自动裁剪模板**（用在 §10 大批量模板里，永不超限）：
+> ```js
+> let shortBody = '关键词关键词关键词关键词'; // 从商品名提炼，可稍长
+> while (platformLen(prefix + shortBody) > 24) shortBody = shortBody.slice(0, -1);
+> const shortTitle = prefix + shortBody;
+> ```
+
 ---
 
-## 3. 修改商品标题
+## 4. 修改商品标题
 
 ```js
 // React 受控输入必须用 nativeInputSetter，否则 React 不感知变化
@@ -129,7 +177,7 @@ return { value: titleInput.value, length: titleInput.value.length };
 
 ---
 
-## 4. 修改导购短标题
+## 5. 修改导购短标题
 
 短标题输入框无 id，靠 placeholder 识别：
 
@@ -143,7 +191,7 @@ const shortInput = Array.from(document.querySelectorAll('input.ecom-g-input'))
 
 ---
 
-## 5. 类目属性：设置无品牌
+## 6. 类目属性：设置无品牌
 
 品牌字段是下拉，但有快捷链接：
 
@@ -160,7 +208,7 @@ await new Promise(r => setTimeout(r, 500));
 
 ---
 
-## 6. 主图3:4 智能裁剪
+## 7. 主图3:4 智能裁剪
 
 主图3:4 区域在"图文信息"标签下，但**不需要手动切换标签**，直接用 JS 找文本节点点击：
 
@@ -181,7 +229,7 @@ while ((node = walker.nextNode())) {
 
 ---
 
-## 7. 商品详情图片清理（保留前 N 张）
+## 8. 商品详情图片清理 + 保存草稿（合并调用）
 
 详情图删除按钮选择器：`i.styles_iconDelete__y_88a`
 
@@ -210,11 +258,35 @@ return await deleteDetailImagesAfter(3);
 
 **检查前 3 张是否有品牌背景：**
 
-截一张缩略图区域的截图（这是允许截图的少数场景之一），目视检查是否有品牌水印文字（如 "oisisisne"、"WORK & LEISURE SPACE"、"freedom" 等）。若有，用同样方式删除对应图片（点 index=0/1/2 的按钮）。
+目视检查图片缩略图是否有品牌水印文字（如 "oisisisne"、"WORK & LEISURE SPACE"、"freedom" 等）。若有，用同样方式删除对应图片（点 index=0/1/2 的按钮）。截图权限不可用时跳过，提示用户自行检查。
+
+**详情图清理 + 保存草稿合并为一次 JS 调用（实测更高效）：**
+
+```js
+// 清理详情图
+const keepCount = 3;
+let count = document.querySelectorAll('i.styles_iconDelete__y_88a').length;
+const initial = count;
+while (count > keepCount) {
+  const btns = document.querySelectorAll('i.styles_iconDelete__y_88a');
+  if (btns.length <= keepCount) break;
+  btns[keepCount].click();
+  await new Promise(r => setTimeout(r, 150));
+  count = document.querySelectorAll('i.styles_iconDelete__y_88a').length;
+}
+// 直接保存草稿
+const saveBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === '保存草稿');
+saveBtn?.click();
+await new Promise(r => setTimeout(r, 2500));
+const saved = document.body.innerText.includes('草稿最后保存于');
+return { imgInitial: initial, imgFinal: count, saved };
+```
 
 ---
 
-## 8. 满件折扣：采纳 9折
+## 9. 满件折扣：采纳 9折
+
+> 折扣在编辑页中段，和标题/品牌/主图同一次加载，实测可与无品牌、主图裁剪合并到同一 JS 调用（见下方大批量模板）。
 
 ```js
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -228,46 +300,81 @@ while ((node = walker.nextNode())) {
   }
 }
 await new Promise(r => setTimeout(r, 500));
-// 验证：检查"满2件"输入框的值是否变为推荐折扣数字
 ```
 
 ---
 
-## 9. 保存草稿
+## 10. 大批量模板（每件商品的完整单次 JS）
+
+每件商品在编辑页上的操作可压缩为**两次 JS 调用**，大幅减少 token 往返：
+
+**第一次调用（标题+短标题+无品牌+主图+折扣）：**
 
 ```js
-const btn = Array.from(document.querySelectorAll('button'))
-  .find(b => b.textContent.trim() === '保存草稿');
-btn?.click();
-await new Promise(r => setTimeout(r, 2000));
-// 成功标志：页面出现"草稿最后保存于 YYYY-MM-DD HH:mm:ss"
-const saved = document.body.innerText.includes('草稿最后保存于');
-return { saved };
+function platformLen(str) {
+  let c = 0;
+  for (const ch of str) { const cp = ch.codePointAt(0); c += (cp===0x3010||cp===0x3011) ? 1 : cp>0x7F ? 2 : 1; }
+  return c;
+}
+const prefix = '【福利款】';
+const orig = document.getElementById('pg-title-input').value;
+let body = orig;
+while (platformLen(body) > 60 - platformLen(prefix)) body = body.slice(0, -1);
+const newTitle = prefix + body;
+// 短标题：从原标题前段提炼关键词，JS 自动裁剪到 ≤24
+let shortBody = orig.slice(0, 10); // 取前10字作为候选，足够覆盖8字上限
+while (platformLen(prefix + shortBody) > 24) shortBody = shortBody.slice(0, -1);
+const shortTitle = prefix + shortBody;
+
+const ns = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+const ti = document.getElementById('pg-title-input');
+ns.call(ti, newTitle); ti.dispatchEvent(new Event('input',{bubbles:true})); ti.dispatchEvent(new Event('change',{bubbles:true}));
+await new Promise(r=>setTimeout(r,300));
+const si = Array.from(document.querySelectorAll('input')).find(el=>el.placeholder?.includes('建议填写简明准确'));
+ns.call(si, shortTitle); si.dispatchEvent(new Event('input',{bubbles:true})); si.dispatchEvent(new Event('change',{bubbles:true}));
+await new Promise(r=>setTimeout(r,300));
+for (const a of document.querySelectorAll('a')) { if (a.textContent.trim()==='无品牌'){a.click();break;} }
+await new Promise(r=>setTimeout(r,600));
+const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); let n;
+while((n=w.nextNode())) { if(n.textContent.trim()==='从1:1主图智能裁剪'){n.parentElement.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,400));n.parentElement.click();await new Promise(r=>setTimeout(r,800));break;} }
+const w2=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); let n2;
+while((n2=w2.nextNode())) { if(n2.textContent.trim()==='一键采纳'){n2.parentElement.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,400));n2.parentElement.click();break;} }
+await new Promise(r=>setTimeout(r,500));
+return { newTitle, titleLen: platformLen(newTitle), shortTitle, shortLen: platformLen(shortTitle) };
+```
+
+**第二次调用（详情图清理 + 保存草稿）：**
+
+```js
+const keep=3; let cnt=document.querySelectorAll('i.styles_iconDelete__y_88a').length, init=cnt;
+while(cnt>keep){const b=document.querySelectorAll('i.styles_iconDelete__y_88a');if(b.length<=keep)break;b[keep].click();await new Promise(r=>setTimeout(r,150));cnt=document.querySelectorAll('i.styles_iconDelete__y_88a').length;}
+Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='保存草稿')?.click();
+await new Promise(r=>setTimeout(r,2500));
+return { imgInitial:init, imgFinal:cnt, saved: document.body.innerText.includes('草稿最后保存于') };
 ```
 
 ---
 
-## 10. 执行顺序 & 截图节点
+## 11. 执行顺序 & 截图节点
 
 | 步骤 | 方式 | 截图？ |
 |------|------|--------|
-| 进入晓风上货列表 | navigate 到 xfdyorder.zzbtool.com | ❌ |
+| 进入晓风上货列表 | navigate（不带 tabId）直接跳转，从返回结果取 tabId | ❌ |
 | 关闭弹窗（如有） | find + click 关闭按钮 | ❌ |
-| 点快速编辑 | find + click "快速编辑" | ❌ |
-| 点去抖店编辑 | find + click "去抖店编辑" | ❌ |
-| 等待编辑页加载 | JS 轮询 title 输入框（新 tabId）| ❌ |
-| 标题/短标题 | JS nativeInputSetter | ❌（JS 返回值验证）|
-| 无品牌 | JS click "无品牌"链接 | ❌ |
-| 主图3:4 | JS 文本节点 click | ❌ |
-| 详情图清理 | JS 循环 click | ✅ 清理后截一张确认 |
-| 满件折扣 | JS 文本节点 click | ❌ |
-| 保存草稿 | JS button click | ✅ 确认"草稿最后保存于"出现 |
+| 读取草稿列表 | get_page_text 解析（JS 选择器在此页失效） | ❌ |
+| 点快速编辑 | JS click 第N个"快速编辑"按钮 | ❌ |
+| 从面板读取 product_id | JS 读面板 innerText 提取 ID | ❌ |
+| 进入编辑页 | navigate(同一tabId, fxg...product_id) | ❌ |
+| 等待编辑页加载 | JS 读 pg-title-input.value（等4s）| ❌ |
+| 标题+短标题+无品牌+主图+折扣 | **合并一次 JS 调用**（见§10模板） | ❌（JS 返回值验证）|
+| 详情图清理 + 保存草稿 | **合并一次 JS 调用**（见§10模板） | ❌（JS 返回 saved=true 验证）|
+| 处理下一条 | navigate 回晓风，重复上述流程 | ❌ |
 
-**只截 2 次图：详情图清理完成后 + 保存成功后。**
+**全程无需截图**（水印检查可选，请求权限时很慢）。
 
 ---
 
-## 11. 完成后汇报格式
+## 12. 完成后汇报格式
 
 ```
 ✅ 草稿已保存（2026-06-23 10:53:58）
@@ -283,11 +390,14 @@ return { saved };
 
 ---
 
-## 12. 常见坑
+## 13. 常见坑
 
 | 问题 | 原因 | 解法 |
 |------|------|------|
-| "Navigation to this domain is not allowed" | 扩展不允许 navigate 跳转到新域名 | 用户手动打开页面，Claude 只操作已打开的 tab |
+| xfdyorder 列表 JS 选择器返回空 | `.ant-table-tbody tr.ant-table-row` 在此页不生效 | 改用 `get_page_text` 读文本后解析 |
+| "Navigation to this domain is not allowed" | 扩展不允许 navigate 跳转到陌生新域名 | xfdyorder 和 fxg.jinritemai.com 实测均可直接 navigate（同一 tabId）|
+| 点"去抖店编辑"后拿不到新 tabId | 新 tab 在组外新窗口 | 从面板文字取 product_id，直接 navigate 到 fxg 编辑 URL |
+| 短标题超限 | 口算平台字符数 | 必须用 `platformLen()`；`【福利款】`=8，正文最多8汉字=16，合计24 |
 | 导航被"离开页面?"拦截 | 页面有未保存更改 | `navigate` 加 `force: true`（同域名内跳转时有效）|
 | 标题改了但 React 没感知 | 直接赋值不触发 onChange | 用 `nativeInputSetter + dispatchEvent` |
 | 标题超出60字符报错 | 忘记考虑前缀的平台字符数 | 提前用 `platformLen()` 计算，从原标题末尾裁剪 |

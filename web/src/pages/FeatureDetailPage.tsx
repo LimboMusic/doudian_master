@@ -20,15 +20,26 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { XfLowGoodsProgress } from "@/components/features/XfLowGoodsProgress";
-import { SAVE_SESSION_FEATURE_ID, XF_LOW_GOODS_FEATURE_ID } from "@/lib/feature-routes";
+import { SetDirectDiscountProgress } from "@/components/features/SetDirectDiscountProgress";
+import { SetCouponGoodsProgress } from "@/components/features/SetCouponGoodsProgress";
+import { EditDraftGoodsProgress } from "@/components/features/EditDraftGoodsProgress";
+import { SAVE_SESSION_FEATURE_ID, XF_LOW_GOODS_FEATURE_ID, SET_DIRECT_DISCOUNT_FEATURE_ID, SET_COUPON_GOODS_FEATURE_ID, EDIT_DRAFT_GOODS_FEATURE_ID } from "@/lib/feature-routes";
 import { formatAsiaShanghai } from "@/lib/format-time";
 import { subscribeJobLogs } from "@/lib/job-log-stream";
-import { createJobStepLineParser, mergeProgressFold, parseLogToFold, type XfLowGoodsProgressFold } from "@/lib/parse-job-steps";
+import {
+  createJobStepLineParser, mergeProgressFold, parseLogToFold, type XfLowGoodsProgressFold,
+  createDirectDiscountLineParser, mergeDirectDiscountFold, parseLogToDirectDiscountFold, type SetDirectDiscountProgressFold,
+  createCouponGoodsLineParser, mergeCouponGoodsFold, parseLogToCouponGoodsFold, type SetCouponGoodsProgressFold,
+  createEditDraftGoodsLineParser, mergeEditDraftGoodsFold, parseLogToEditDraftGoodsFold, type EditDraftGoodsProgressFold,
+} from "@/lib/parse-job-steps";
 
 export function FeatureDetailPage() {
   const { featureId = "" } = useParams<{ featureId: string }>();
   const isSaveSession = featureId === SAVE_SESSION_FEATURE_ID;
   const isXfLowGoods = featureId === XF_LOW_GOODS_FEATURE_ID;
+  const isSetDirectDiscount = featureId === SET_DIRECT_DISCOUNT_FEATURE_ID;
+  const isSetCouponGoods = featureId === SET_COUPON_GOODS_FEATURE_ID;
+  const isEditDraftGoods = featureId === EDIT_DRAFT_GOODS_FEATURE_ID;
 
   const [features, setFeatures] = useState<FeatureRow[]>([]);
   const [featuresLoaded, setFeaturesLoaded] = useState(false);
@@ -42,6 +53,9 @@ export function FeatureDetailPage() {
   const [detail, setDetail] = useState<FeatureJobRunDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [xfProgressFold, setXfProgressFold] = useState<XfLowGoodsProgressFold>({});
+  const [directDiscountFold, setDirectDiscountFold] = useState<SetDirectDiscountProgressFold>({});
+  const [couponGoodsFold, setCouponGoodsFold] = useState<SetCouponGoodsProgressFold>({});
+  const [editDraftGoodsFold, setEditDraftGoodsFold] = useState<EditDraftGoodsProgressFold>({});
   const [uiReportError, setUiReportError] = useState<string | null>(null);
   const [artifactPaths, setArtifactPaths] = useState<{
     artifactDir: string;
@@ -53,11 +67,29 @@ export function FeatureDetailPage() {
 
   const unsubRef = useRef<(() => void) | null>(null);
   const xfStepParserRef = useRef(createJobStepLineParser());
+  const directDiscountParserRef = useRef(createDirectDiscountLineParser());
+  const couponGoodsParserRef = useRef(createCouponGoodsLineParser());
+  const editDraftGoodsParserRef = useRef(createEditDraftGoodsLineParser());
 
   const historyProgressFold = useMemo(() => {
     if (!isXfLowGoods || !detail?.log) return {};
     return parseLogToFold(detail.log);
   }, [isXfLowGoods, detail?.log]);
+
+  const historyDirectDiscountFold = useMemo(() => {
+    if (!isSetDirectDiscount || !detail?.log) return {};
+    return parseLogToDirectDiscountFold(detail.log);
+  }, [isSetDirectDiscount, detail?.log]);
+
+  const historyCouponGoodsFold = useMemo(() => {
+    if (!isSetCouponGoods || !detail?.log) return {};
+    return parseLogToCouponGoodsFold(detail.log);
+  }, [isSetCouponGoods, detail?.log]);
+
+  const historyEditDraftGoodsFold = useMemo(() => {
+    if (!isEditDraftGoods || !detail?.log) return {};
+    return parseLogToEditDraftGoodsFold(detail.log);
+  }, [isEditDraftGoods, detail?.log]);
 
   const refreshSession = useCallback(async () => {
     await fetchSession();
@@ -112,6 +144,24 @@ export function FeatureDetailPage() {
     setXfProgressFold({});
   }, [isXfLowGoods]);
 
+  useEffect(() => {
+    if (isSetDirectDiscount) return;
+    directDiscountParserRef.current.reset();
+    setDirectDiscountFold({});
+  }, [isSetDirectDiscount]);
+
+  useEffect(() => {
+    if (isSetCouponGoods) return;
+    couponGoodsParserRef.current.reset();
+    setCouponGoodsFold({});
+  }, [isSetCouponGoods]);
+
+  useEffect(() => {
+    if (isEditDraftGoods) return;
+    editDraftGoodsParserRef.current.reset();
+    setEditDraftGoodsFold({});
+  }, [isEditDraftGoods]);
+
   function attachLogStream(jobId: string) {
     unsubRef.current?.();
     setLogText("");
@@ -121,6 +171,15 @@ export function FeatureDetailPage() {
         if (featureId === XF_LOW_GOODS_FEATURE_ID) {
           const ev = xfStepParserRef.current.push(t);
           if (ev.length) setXfProgressFold((f) => mergeProgressFold(f, ev));
+        } else if (featureId === SET_DIRECT_DISCOUNT_FEATURE_ID) {
+          const ev = directDiscountParserRef.current.push(t);
+          if (ev.length) setDirectDiscountFold((f) => mergeDirectDiscountFold(f, ev));
+        } else if (featureId === SET_COUPON_GOODS_FEATURE_ID) {
+          const ev = couponGoodsParserRef.current.push(t);
+          if (ev.length) setCouponGoodsFold((f) => mergeCouponGoodsFold(f, ev));
+        } else if (featureId === EDIT_DRAFT_GOODS_FEATURE_ID) {
+          const ev = editDraftGoodsParserRef.current.push(t);
+          if (ev.length) setEditDraftGoodsFold((f) => mergeEditDraftGoodsFold(f, ev));
         }
       },
       onEnd: (code) => {
@@ -128,6 +187,15 @@ export function FeatureDetailPage() {
         if (featureId === XF_LOW_GOODS_FEATURE_ID) {
           const tail = xfStepParserRef.current.flush();
           if (tail.length) setXfProgressFold((f) => mergeProgressFold(f, tail));
+        } else if (featureId === SET_DIRECT_DISCOUNT_FEATURE_ID) {
+          const tail = directDiscountParserRef.current.flush();
+          if (tail.length) setDirectDiscountFold((f) => mergeDirectDiscountFold(f, tail));
+        } else if (featureId === SET_COUPON_GOODS_FEATURE_ID) {
+          const tail = couponGoodsParserRef.current.flush();
+          if (tail.length) setCouponGoodsFold((f) => mergeCouponGoodsFold(f, tail));
+        } else if (featureId === EDIT_DRAFT_GOODS_FEATURE_ID) {
+          const tail = editDraftGoodsParserRef.current.flush();
+          if (tail.length) setEditDraftGoodsFold((f) => mergeEditDraftGoodsFold(f, tail));
         }
         unsubRef.current = null;
         void refreshSession();
@@ -143,6 +211,15 @@ export function FeatureDetailPage() {
     if (featureId === XF_LOW_GOODS_FEATURE_ID) {
       xfStepParserRef.current.reset();
       setXfProgressFold({});
+    } else if (featureId === SET_DIRECT_DISCOUNT_FEATURE_ID) {
+      directDiscountParserRef.current.reset();
+      setDirectDiscountFold({});
+    } else if (featureId === SET_COUPON_GOODS_FEATURE_ID) {
+      couponGoodsParserRef.current.reset();
+      setCouponGoodsFold({});
+    } else if (featureId === EDIT_DRAFT_GOODS_FEATURE_ID) {
+      editDraftGoodsParserRef.current.reset();
+      setEditDraftGoodsFold({});
     }
     const j = await postRunJob(featureId, headed);
     if ("error" in j) {
@@ -380,6 +457,15 @@ export function FeatureDetailPage() {
               {isXfLowGoods ? (
                 <XfLowGoodsProgress fold={xfProgressFold} subtitle="当前控制台任务日志的实时解析（__JOB_STEP__）" />
               ) : null}
+              {isSetDirectDiscount ? (
+                <SetDirectDiscountProgress fold={directDiscountFold} subtitle="当前控制台任务日志的实时解析（__JOB_STEP__）" />
+              ) : null}
+              {isSetCouponGoods ? (
+                <SetCouponGoodsProgress fold={couponGoodsFold} subtitle="当前控制台任务日志的实时解析（__JOB_STEP__）" />
+              ) : null}
+              {isEditDraftGoods ? (
+                <EditDraftGoodsProgress fold={editDraftGoodsFold} subtitle="当前控制台任务日志的实时解析（__JOB_STEP__）" />
+              ) : null}
 
               <div>
                 <h3 className="mb-2 text-sm font-semibold text-foreground">日志</h3>
@@ -471,6 +557,15 @@ export function FeatureDetailPage() {
                       <>
                         {isXfLowGoods ? (
                           <XfLowGoodsProgress fold={historyProgressFold} subtitle="所选运行记录的日志解析" />
+                        ) : null}
+                        {isSetDirectDiscount ? (
+                          <SetDirectDiscountProgress fold={historyDirectDiscountFold} subtitle="所选运行记录的日志解析" />
+                        ) : null}
+                        {isSetCouponGoods ? (
+                          <SetCouponGoodsProgress fold={historyCouponGoodsFold} subtitle="所选运行记录的日志解析" />
+                        ) : null}
+                        {isEditDraftGoods ? (
+                          <EditDraftGoodsProgress fold={historyEditDraftGoodsFold} subtitle="所选运行记录的日志解析" />
                         ) : null}
                         <ScrollArea className="h-[min(360px,50vh)] rounded-lg border bg-slate-950">
                         <pre className="break-words p-3 font-mono text-[0.72rem] leading-relaxed whitespace-pre-wrap text-slate-100">

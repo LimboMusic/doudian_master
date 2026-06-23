@@ -85,5 +85,8 @@ flowchart LR
 | `session-verify` | 登录态校验（工作台） |
 | `feige-workspace` | 飞鸽工作台 |
 | `xf-ali-find-low-goods` | 晓风上货·低价好物筛选（1.1） |
+| `set-direct-discount` | 单品直降（添加商品到福利品通用促销） |
+| `set-coupon-goods` | 优惠券添加商品（8折券模板） |
+| `edit-draft-goods` | 编辑草稿商品（改标题/无品牌/裁主图/删详情图/保存） |
 
 <!-- AUTO:FEATURES:end -->
