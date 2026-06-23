@@ -143,10 +143,19 @@ async function main(): Promise<void> {
     return;
   }
 
-  const launched =
-    saveSession.enabled && saveSession.mode === "edge"
-      ? await launchEdgePersistentContext()
-      : await launchContext();
+  /** 提前解析 feature，以便据其 engine 选择浏览器引擎（晓风等需系统 Edge 持久化 profile） */
+  const feature = featureId ? getFeature(featureId) : undefined;
+  const featureWantsEdge = feature?.engine === "edge-persistent";
+  if (featureWantsEdge && !(process.env.EDGE_USER_DATA_DIR ?? "").trim()) {
+    /** edge-persistent feature 默认用本机系统 Edge（带插件/登录/授权）；须先完全退出 Edge */
+    process.env.EDGE_USER_DATA_DIR = "system";
+  }
+
+  const useEdgePersistent =
+    (saveSession.enabled && saveSession.mode === "edge") || featureWantsEdge;
+  const launched = useEdgePersistent
+    ? await launchEdgePersistentContext()
+    : await launchContext();
   const { context, page, close } = launched;
 
   let shutdownOnceRan = false;
@@ -256,7 +265,6 @@ async function main(): Promise<void> {
       return;
     }
 
-    const feature = getFeature(featureId!);
     if (!feature) {
       log.error("未知功能:", featureId);
       process.exitCode = 1;

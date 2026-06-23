@@ -15,5 +15,12 @@ export type FeatureModule = {
   id: string;
   /** 中文说明：对应后台哪一页 */
   displayName: string;
+  /**
+   * 启动用哪种浏览器引擎（runner / cli.ts 据此选择）：
+   * - 省略或 "chromium"：默认，普通 Chromium + storageState（launchContext）。
+   * - "edge-persistent"：系统 Edge 持久化 profile（带本机插件/登录/授权），用于晓风等
+   *   依赖浏览器插件与第三方登录态的页面（须先完全退出 Edge）。
+   */
+  engine?: "chromium" | "edge-persistent";
   run: (ctx: FeatureRunContext) => Promise<void>;
 };

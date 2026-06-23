@@ -47,10 +47,6 @@ function emitJobStep(
 const DEFAULT_LOW_GOODS_URL =
   "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/home/aliFindLowGoods";
 
-function candidatesDir(): string {
-  return path.join(appConfig.root, ".data", "xf-candidates");
-}
-
 function xfSuperGoodsUrl(): string {
   return (process.env.XF_SUPER_GOODS_URL ?? DEFAULT_LOW_GOODS_URL).trim();
 }
@@ -474,156 +470,177 @@ export async function navigateViaDouyinServiceMarket(
   return { page, clickedXiaofeng: true };
 }
 
-async function tryClickText(
-  page: Page,
-  labels: string[],
-  timeoutEachMs: number,
-): Promise<string | null> {
-  for (const label of labels) {
-    const loc = page.getByText(label, { exact: false }).first();
-    try {
-      await loc.waitFor({ state: "visible", timeout: timeoutEachMs });
-      await loc.click();
-      log.info("[xf-1.1] 已点击:", label);
-      await settle(page);
-      return label;
-    } catch {
-      /* try next */
+/* ====================== 批量加草稿箱（半自动：脚本筛选 + 人工点铺货）====================== */
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+/** 反复关掉「去授权 / 插件未安装 / 促销」等异步晚弹的弹窗（盖住操作区） */
+async function dismissPopups(page: Page, rounds = 4): Promise<void> {
+  const labels = ["取消", "关闭窗口", "不再显示", "我知道了", "稍后再说", "关闭"];
+  const closeCss = [".el-dialog__close", ".ant-modal-close", "[aria-label='Close']", ".close-btn"];
+  for (let r = 0; r < rounds; r++) {
+    let acted = false;
+    for (const f of page.frames()) {
+      for (const label of labels) {
+        const loc = f.getByText(label, { exact: true }).first();
+        if (await loc.isVisible({ timeout: 400 }).catch(() => false)) {
+          await loc.click({ timeout: 2000 }).catch(() => {});
+          log.info("[xf-1.1] 关弹窗:", label);
+          acted = true;
+          await sleep(400);
+        }
+      }
+      for (const css of closeCss) {
+        const x = f.locator(css).first();
+        if (await x.isVisible({ timeout: 300 }).catch(() => false)) {
+          await x.click({ timeout: 1500 }).catch(() => {});
+          acted = true;
+          await sleep(400);
+        }
+      }
     }
+    if (!acted) break;
+    await sleep(800);
+  }
+}
+
+/** 等内嵌的 air.1688 商品 iframe 出现并返回它（商品/筛选/全选都在此 frame） */
+async function waitAirFrame(page: Page, timeoutMs = 30_000): Promise<Frame | null> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const f = page.frames().find((fr) => fr.url().includes("air.1688.com"));
+    if (f) return f;
+    await sleep(800);
   }
   return null;
 }
 
-async function tryFillPriceRange(
-  page: Page,
-  minYuan: number,
-  maxYuan: number,
-): Promise<boolean> {
-  const pairs: [Locator, string][] = [
-    [page.locator('input[placeholder*="进货"]').first(), String(minYuan)],
-    [page.locator('input[placeholder*="最低"]').first(), String(minYuan)],
-    [page.locator('input[placeholder*="最小"]').first(), String(minYuan)],
-  ];
-  const maxPairs: [Locator, string][] = [
-    [page.locator('input[placeholder*="最高"]').first(), String(maxYuan)],
-    [page.locator('input[placeholder*="最大"]').first(), String(maxYuan)],
-    [page.locator('input[placeholder*="进货"]').nth(1), String(maxYuan)],
-  ];
-
-  let filled = false;
-  for (const [loc, val] of [...pairs, ...maxPairs]) {
-    try {
-      if (await loc.isVisible({ timeout: 800 }).catch(() => false)) {
-        await loc.fill(val);
-        filled = true;
-      }
-    } catch {
-      /* continue */
+/** 所属类目 → 玩具 → 公仔、玩偶、娃娃（级联菜单 fx-cascader，须等动画 + force 点击） */
+async function selectDollCategory(air: Frame): Promise<boolean> {
+  try {
+    const toy = air.getByText("玩具", { exact: true }).first();
+    if (!(await toy.isVisible({ timeout: 4000 }).catch(() => false))) {
+      log.warn("[xf-1.1] 未找到「玩具」类目入口，请手动选类目");
+      return false;
     }
+    await toy.scrollIntoViewIfNeeded({ timeout: 4000 }).catch(() => {});
+    await toy.hover({ timeout: 4000 }).catch(() => {});
+    await sleep(800);
+    const sub = air.getByText("公仔、玩偶、娃娃", { exact: true }).first();
+    const target = (await sub.isVisible({ timeout: 2500 }).catch(() => false))
+      ? sub
+      : air.getByText(/公仔.*玩偶|玩偶.*娃娃/).first();
+    if (await target.isVisible({ timeout: 2500 }).catch(() => false)) {
+      await sleep(700); // 等级联菜单滑入稳定，否则 not stable 点不中
+      await target.click({ timeout: 5000, force: true });
+      log.info("[xf-1.1] 已选类目: 玩具 → 公仔、玩偶、娃娃");
+      return true;
+    }
+    await toy.click({ timeout: 4000 }).catch(() => {});
+    log.warn("[xf-1.1] 未出现「公仔、玩偶、娃娃」子项，已退而选「玩具」，请手动细化");
+    return false;
+  } catch (e) {
+    log.warn("[xf-1.1] 选类目失败，请手动:", String(e));
+    return false;
   }
-  if (filled) log.info("[xf-1.1] 已尝试填写进货价:", minYuan, "-", maxYuan);
-  return filled;
 }
 
-async function trySortBySales(page: Page): Promise<string | null> {
-  for (const label of ["销量", "最近销量", "月销量", "热销"]) {
-    const btn = page.locator(`button:has-text("${label}")`).first();
-    const tab = page.locator(`[role="tab"]:has-text("${label}")`).first();
-    const span = page.locator(`span:has-text("${label}")`).first();
-    for (const loc of [btn, tab, span]) {
-      try {
-        if (await loc.isVisible({ timeout: 600 }).catch(() => false)) {
-          await loc.click();
-          log.info("[xf-1.1] 已尝试排序:", label);
-          await settle(page);
-          return label;
-        }
-      } catch {
-        /* next */
-      }
+/** 密文面单支持 → 抖音（先在「密文面单支持」行内点，兜底全局 first） */
+async function selectCiphertextDouyin(air: Frame): Promise<boolean> {
+  try {
+    const row = air.locator("div, section, li").filter({ hasText: "密文面单支持" }).last();
+    const inRow = row.getByText("抖音", { exact: true }).first();
+    if (await inRow.isVisible({ timeout: 2500 }).catch(() => false)) {
+      await inRow.click({ timeout: 4000 });
+      log.info("[xf-1.1] 已选 密文面单支持: 抖音（行内）");
+      return true;
     }
+    const any = air.getByText("抖音", { exact: true }).first();
+    if (await any.isVisible({ timeout: 2000 }).catch(() => false)) {
+      await any.click({ timeout: 4000 });
+      log.info("[xf-1.1] 已选 密文面单支持: 抖音（兜底）");
+      return true;
+    }
+  } catch (e) {
+    log.warn("[xf-1.1] 选密文面单抖音失败:", String(e));
   }
-  return null;
+  log.warn("[xf-1.1] 未选到「密文面单支持: 抖音」，请手动");
+  return false;
 }
 
-async function addVisibleRowsToPool(
-  page: Page,
-  maxItems: number,
-): Promise<{
-  items: { title: string; snippet: string }[];
-  poolClicks: number;
-}> {
-  const picked: { title: string; snippet: string }[] = [];
-  let poolClicks = 0;
+/** 展开「更多筛选」（代发价格区间藏在里面） */
+async function clickMoreFilters(air: Frame): Promise<void> {
+  const btn = air.getByText(/更多筛选/).first();
+  if (await btn.isVisible({ timeout: 2500 }).catch(() => false)) {
+    await btn.click({ timeout: 4000 }).catch(() => {});
+    log.info("[xf-1.1] 已展开「更多筛选」");
+    await sleep(1000);
+  } else {
+    log.warn("[xf-1.1] 未找到「更多筛选」按钮");
+  }
+}
 
-  const candidateButtons = page
-    .locator("button, a[role='button'], .el-button")
-    .filter({ hasText: /加入候选|候选池|加入.*候选/ });
+/**
+ * 代发价上限 = max。代发价格是预设区间 chip（3/5/15/20/50/100元以下 + 自定义）。
+ * 优先点「{max}元以下」chip；无精确档位时退到「自定义」第二个「请输入」填上限。
+ */
+async function setPriceMax(air: Frame, max: number): Promise<boolean> {
+  const chip = air.getByText(`${max}元以下`, { exact: true }).first();
+  if (await chip.isVisible({ timeout: 2500 }).catch(() => false)) {
+    await chip.click({ timeout: 4000 }).catch(() => {});
+    log.info("[xf-1.1] 已点代发价区间 chip:", `${max}元以下`);
+    return true;
+  }
+  const customInputs = air.locator('input[placeholder="请输入"]');
+  if ((await customInputs.count().catch(() => 0)) >= 2) {
+    await customInputs.nth(1).fill(String(max)).catch(() => {});
+    log.info("[xf-1.1] 已在自定义代发价上限填:", max);
+    return true;
+  }
+  log.warn("[xf-1.1] 未找到代发价区间 chip / 自定义框，请手动设≤", max);
+  return false;
+}
 
-  const count = await candidateButtons.count();
-  const limit = Math.min(count, maxItems);
-  for (let i = 0; i < limit; i++) {
-    try {
-      const btn = candidateButtons.nth(i);
-      const snippet = await btn.evaluate((el) => {
-        let n: unknown = el;
-        for (let d = 0; d < 8; d++) {
-          if (!n || typeof n !== "object") break;
-          const rec = n as {
-            innerText?: string;
-            textContent?: string | null;
-            parentElement?: unknown;
-          };
-          const t = String(rec.innerText ?? "").trim();
-          if (t.length > 30) return t.slice(0, 600);
-          n = rec.parentElement;
-        }
-        const leaf = el as { textContent?: string | null };
-        return String(leaf.textContent ?? "")
-          .trim()
-          .slice(0, 200);
-      });
-      await btn.click();
-      poolClicks += 1;
-      const title =
-        snippet
-          .split(/\r?\n/)
-          .find((l: string) => l.trim().length > 2)
-          ?.trim()
-          .slice(0, 120) || `item_${i}`;
-      picked.push({
-        title,
-        snippet: snippet.replace(/\s+/g, " ").slice(0, 500),
-      });
-      log.info("[xf-1.1] 候选池点击:", title);
-      await settle(page);
-    } catch (e) {
-      log.warn("[xf-1.1] 第", i + 1, "条入池失败:", String(e));
+/** 点查询/搜索/筛选 应用筛选 */
+async function clickSearchInFrame(air: Frame): Promise<void> {
+  for (const name of [/查询/, /筛选/, /搜索/]) {
+    const btn = air.getByRole("button", { name }).first();
+    if (await btn.isVisible({ timeout: 800 }).catch(() => false)) {
+      await btn.click({ timeout: 4000 }).catch(() => {});
+      log.info("[xf-1.1] 已点查询/搜索");
+      return;
     }
   }
+}
 
-  if (picked.length === 0) {
-    const rows = page.locator(
-      "tbody tr, .goods-list .goods-item, .el-table__body tr",
-    );
-    const rowCount = await rows.count();
-    for (let i = 0; i < Math.min(rowCount, maxItems); i++) {
-      const row = rows.nth(i);
-      const text = (await row.innerText().catch(() => ""))
-        .replace(/\s+/g, " ")
-        .slice(0, 500);
-      if (text.length > 10)
-        picked.push({ title: text.slice(0, 80), snippet: text });
+/** 点「全选」（在 air.1688 frame 内） */
+async function clickSelectAll(page: Page): Promise<boolean> {
+  for (const f of page.frames()) {
+    const byText = f.getByText("全选", { exact: true }).first();
+    if (await byText.isVisible({ timeout: 600 }).catch(() => false)) {
+      await byText.click({ timeout: 3000 }).catch(() => {});
+      log.info("[xf-1.1] 已点全选");
+      return true;
+    }
+    const cb = f.locator("label:has-text('全选'), .select-all, [class*='selectAll']").first();
+    if (await cb.isVisible({ timeout: 600 }).catch(() => false)) {
+      await cb.click({ timeout: 3000 }).catch(() => {});
+      log.info("[xf-1.1] 已点全选(css)");
+      return true;
     }
   }
-
-  return { items: picked, poolClicks };
+  log.warn("[xf-1.1] 未找到「全选」，请手动勾选");
+  return false;
 }
 
 export const xfAliFindLowGoodsFeature: FeatureModule = {
   id: "xf-ali-find-low-goods",
   displayName: "晓风上货·低价好物筛选（1.1）",
-  async run({ page, baseUrl, browserContext }) {
+  /** 晓风依赖本机 Edge 插件 + 1688/抖店登录态，必须用系统 Edge 持久化 profile（须先退出 Edge） */
+  engine: "edge-persistent",
+  async run({ page, browserContext }) {
     const traceActive: XfTraceFlag = { current: false };
     if (xfArtifactsEnabled() && browserContext && !xfUiUnifiedArtifacts()) {
       await browserContext.tracing.start({
@@ -635,180 +652,62 @@ export const xfAliFindLowGoodsFeature: FeatureModule = {
 
     try {
       const lowUrl = xfSuperGoodsUrl();
-      const skipDoudianHome = truthyEnv("XF_SKIP_DOUDIAN_HOME");
-      let openedDoudianHome = false;
-      const origin = baseUrl.replace(/\/$/, "");
-      const homeUrl = `${origin}/ffa/mshop/homepage/index`;
+      const priceMax = Number(process.env.XF_PRICE_MAX || "15") || 15;
+      const holdMs = Number(process.env.XF_HOLD_MS || "300000") || 300_000;
 
-      if (!skipDoudianHome) {
-        emitJobStep("doudian_home", "start", "打开抖店工作台首页");
-        await openDoudianWorkbenchHomeFirst(page, baseUrl);
-        emitJobStep("doudian_home", "done", undefined, { url: homeUrl });
-        openedDoudianHome = true;
-      } else {
-        emitJobStep("doudian_home", "skipped", "XF_SKIP_DOUDIAN_HOME=1");
-      }
-
-      if (truthyEnv("XF_NAV_VIA_DOUYIN")) {
-        emitJobStep("service_market", "start", "服务市场导航");
-        const sm = await navigateViaDouyinServiceMarket(page);
-        page = sm.page;
-        if (sm.clickedXiaofeng === false) {
-          const detail =
-            "未点到晓风入口（右侧「常用服务」或「已购服务」列表）；请 headed 对照页面或 codegen 校准 DOM";
-          emitJobStep("service_market", "error", detail);
-          throw new Error(
-            `[xf-1.1] service_market:${detail}。也可暂时关闭 XF_NAV_VIA_DOUYIN 使用直达低价好物 URL（登录域可能不同）。`,
-          );
-        }
-      } else {
-        emitJobStep(
-          "service_market",
-          "done",
-          "直达链路：未开启 XF_NAV_VIA_DOUYIN，不经服务市场，随后将直接打开低价好物页 URL",
-        );
-      }
-
+      /* ① 打开 1688低价货源页（晓风外壳 + 内嵌 air.1688 货盘 iframe），关默认弹窗 */
       emitJobStep("open_low_goods", "start", undefined, { url: lowUrl });
-      log.info("[xf-1.1] 打开低价好物页:", lowUrl);
-      await page.goto(lowUrl, {
-        waitUntil: "domcontentloaded",
-        timeout: 180_000,
-      });
+      log.info("[xf-1.1] 打开 1688低价货源:", lowUrl);
+      await page.goto(lowUrl, { waitUntil: "domcontentloaded", timeout: 180_000 });
       await settle(page);
-      emitJobStep("open_low_goods", "done", undefined, { url: lowUrl });
-
-      const loginHintVisible = await page
-        .locator("text=登录")
-        .first()
-        .isVisible({ timeout: 2500 })
-        .catch(() => false);
-      if (loginHintVisible) {
-        emitJobStep(
-          "page_login_hint",
-          "warn",
-          "可能出现登录墙；请 headed save-session 完成抖店→晓风登录链",
-        );
-        log.warn(
-          "[xf-1.1] 页面可能出现登录墙；请 PLAYWRIGHT_HEADED=1 执行 save-session，并在同一浏览器完成抖店→服务市场→晓风登录。",
-        );
-      } else {
-        emitJobStep("page_login_hint", "done", "未检测到明显「登录」入口");
-      }
-
-      emitJobStep("tab_navigation", "start", "切换低价好物 / 类目 Tab");
-      const primaryTab = await tryClickText(
-        page,
-        ["低价好物", "低价", "阿里找货"],
-        8000,
-      );
-      const categoryTab = await tryClickText(
-        page,
-        ["毛绒玩具类", "毛绒玩具", "玩具/毛绒"],
-        8000,
-      );
-      emitJobStep("tab_navigation", "done", undefined, {
-        primaryTab,
-        categoryTab,
-      });
-
-      emitJobStep("filters", "start", "进货价、排序、查询");
-      const priceFilled = await tryFillPriceRange(page, 0, 15);
-      const sortLabel = await trySortBySales(page);
-      let queryClicked = false;
-      try {
-        const queryBtn = page
-          .getByRole("button", { name: /查询|搜索|筛选/ })
-          .first();
-        if (await queryBtn.isVisible({ timeout: 2500 }).catch(() => false)) {
-          await queryBtn.click();
-          queryClicked = true;
-          await settle(page);
-        }
-      } catch {
-        /* optional */
-      }
-      emitJobStep("filters", "done", undefined, {
-        priceMin: 0,
-        priceMax: 15,
-        priceFilled,
-        sortLabel,
-        queryClicked,
-      });
-
-      emitJobStep("pool_snapshot", "start", "加入候选池并写入本地 JSON");
-      const maxPick = Number(process.env.XF_PICK_COUNT || "10") || 10;
-      const { items: picked, poolClicks } = await addVisibleRowsToPool(
-        page,
-        maxPick,
-      );
-
-      const dir = candidatesDir();
-      fs.mkdirSync(dir, { recursive: true });
-      const out = path.join(dir, `candidates-${Date.now()}.json`);
-      fs.writeFileSync(
-        out,
-        JSON.stringify(
-          {
-            source: lowUrl,
-            openedDoudianHome,
-            navViaDouyin: truthyEnv("XF_NAV_VIA_DOUYIN"),
-            filters: {
-              category: "毛绒玩具类",
-              costYuan: [0, 15],
-              note: "排序依赖页面控件；候选池为站内按钮 + 本地 JSON 快照",
-            },
-            pickedAt: new Date().toISOString(),
-            poolClicks,
-            items: picked,
-          },
-          null,
-          2,
-        ),
-        "utf8",
-      );
-      log.info(
-        "[xf-1.1] 快照:",
-        out,
-        "条数:",
-        picked.length,
-        "poolClicks:",
-        poolClicks,
-      );
-
-      const poolMeta = {
-        path: out,
-        itemCount: picked.length,
-        poolClicks,
-        openedDoudianHome,
-        navViaDouyin: truthyEnv("XF_NAV_VIA_DOUYIN"),
-      };
-
-      if (picked.length === 0) {
-        emitJobStep(
-          "pool_snapshot",
-          "error",
-          "无列表数据或未入池；请 headed 登录或校准选择器 / 服务市场 URL",
-          poolMeta,
-        );
-        throw new Error(
-          "[xf-1.1] 无列表数据或未入池。请 headed 登录后重试，或配置 XF_SERVICE_MARKET_URL / 选择器。",
-        );
-      }
-
-      const poolWarn = poolClicks === 0 && picked.length > 0;
+      await dismissPopups(page);
+      const air = await waitAirFrame(page);
       emitJobStep(
-        "pool_snapshot",
-        poolWarn ? "warn" : "done",
-        poolWarn ? "未命中「加入候选」按钮，仅列表文案快照" : undefined,
-        poolMeta,
+        "open_low_goods",
+        air ? "done" : "warn",
+        air ? undefined : "未找到 air.1688 货盘 iframe（可能未登录1688/插件未装）",
+        { url: lowUrl },
       );
 
-      if (poolWarn) {
-        log.warn(
-          "[xf-1.1] 未命中「加入候选」按钮，仅列表文案快照；请 codegen 校准或使用浏览器 MCP 对照 DOM。",
-        );
+      /* ② 自动筛选：玩偶类目 + 密文面单抖音 + 代发价≤max */
+      emitJobStep("filters", "start", `玩偶类目 + 密文面单抖音 + 代发价≤${priceMax}`);
+      let catOk = false;
+      let douyinOk = false;
+      let priceOk = false;
+      if (air) {
+        await dismissPopups(page, 2);
+        catOk = await selectDollCategory(air);
+        await sleep(1200);
+        douyinOk = await selectCiphertextDouyin(air);
+        await sleep(1000);
+        await clickMoreFilters(air);
+        priceOk = await setPriceMax(air, priceMax);
+        await clickSearchInFrame(air);
+        await settle(page);
+        await dismissPopups(page, 2);
       }
+      emitJobStep("filters", "done", undefined, { catOk, douyinOk, priceOk });
+
+      /* ③ 全选，然后保持窗口打开，由人工点「批量铺货」（跨 frame 协调，疑依赖晓风插件） */
+      emitJobStep("pool_snapshot", "start", "全选 + 等待人工点批量铺货");
+      const selectedAll = air ? await clickSelectAll(page) : false;
+      log.info("==========================================================");
+      log.info("[xf-1.1] 自动筛选完成，请在窗口里手动完成铺货：");
+      log.info(`[xf-1.1] ① 检查筛选：玩具→公仔玩偶娃娃、密文面单抖音、代发价≤${priceMax}`);
+      log.info("[xf-1.1] ② 确认底部「全选」已勾（已选 N 个商品）");
+      log.info("[xf-1.1] ③ 点「批量铺货」（确认上货模板：首次定价>进货价）");
+      log.info("[xf-1.1] ④ 商品进「铺货预览」(?activeKey=newpreview) → 点「单店铺货」→ 等完成");
+      log.info("[xf-1.1] ⑤ 抖店草稿箱查看：https://fxg.jinritemai.com/ffa/g/draft");
+      log.info(`[xf-1.1] 浏览器保持打开 ${Math.round(holdMs / 1000)} 秒（XF_HOLD_MS 可调）。`);
+      log.info("==========================================================");
+      await sleep(holdMs);
+      emitJobStep("pool_snapshot", "done", "半自动：筛选已完成，铺货由人工在窗口内点击", {
+        catOk,
+        douyinOk,
+        priceOk,
+        selectedAll,
+        holdMs,
+      });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       await xfSaveFailArtifacts(page, browserContext, traceActive, msg);

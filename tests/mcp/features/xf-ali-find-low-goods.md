@@ -34,11 +34,12 @@
 
 ### 文中出现的 URL（自动抓取，便于 MCP 对照）
 
+- https://fxg.jinritemai.com/ffa/g/draft
 - https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/home/aliFindLowGoods
 
 ### 涉及的 `process.env.*`（自动抓取）
 
-`DOUDIAN_UI_ARTIFACT_DIR`、`XF_PICK_COUNT`、`XF_SERVICE_MARKET_PATH`、`XF_SERVICE_MARKET_URL`、`XF_SUPER_GOODS_URL`
+`DOUDIAN_UI_ARTIFACT_DIR`、`XF_HOLD_MS`、`XF_PRICE_MAX`、`XF_SERVICE_MARKET_PATH`、`XF_SERVICE_MARKET_URL`、`XF_SUPER_GOODS_URL`
 
 ### CLI 快速对照
 

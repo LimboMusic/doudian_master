@@ -44,11 +44,12 @@ npm run dev -- --feature=xf-ali-find-low-goods
 
 ### 代码里出现的网址（自动列出）
 
+- https://fxg.jinritemai.com/ffa/g/draft
 - https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/home/aliFindLowGoods
 
 ### 代码里读过的环境变量名（自动列出）
 
-`DOUDIAN_UI_ARTIFACT_DIR`、`XF_PICK_COUNT`、`XF_SERVICE_MARKET_PATH`、`XF_SERVICE_MARKET_URL`、`XF_SUPER_GOODS_URL`
+`DOUDIAN_UI_ARTIFACT_DIR`、`XF_HOLD_MS`、`XF_PRICE_MAX`、`XF_SERVICE_MARKET_PATH`、`XF_SERVICE_MARKET_URL`、`XF_SUPER_GOODS_URL`
 
 ### 契约（对齐 MCP / 离线校验）
 
