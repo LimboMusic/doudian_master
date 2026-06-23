@@ -160,11 +160,11 @@ Date:   Tue Jun 23 22:49:52 2026 +0800
 
 <!-- harness:auto:start -->
 
-- **本地时间**：`2026-06-23 12:01`
+- **本地时间**：`2026-06-23 22:49`
 - **handoff_tier**：`fast`
-- **session_prompt**：`已经加载完成`
+- **session_prompt**：`连好了`
 - **hook_note**：`已检测收尾关键词（tier=fast）。 已执行 git add -A 并提交。`
-- **head_short**：`e01382e`
+- **head_short**：`1a416b0`
 - **conversation_id**：`(空)`
 
 **git_digest_excerpt**
@@ -173,36 +173,46 @@ Date:   Tue Jun 23 22:49:52 2026 +0800
 #### `git status -sb`
 
 ```text
-## main...origin/main [ahead 12]
+## main...origin/main [ahead 16]
 ```
 
-#### 自上一 Session 起的新提交（`d7fa0be…→e01382e`）
+#### 自上一 Session 起的新提交（`285f4ac…→1a416b0`）
 
 ```text
-e01382e chore: sync handoff files
-d2d6a3a chore: 会话收尾 2026-06-23 04:01
-7fe9f68 chore: sync handoff files
-6a0fdbe @ feat(xiaofeng): 批量加草稿箱半自动脚本 + 晓风自动化 skill
+1a416b0 chore: sync handoff files
+94686e1 chore: 会话收尾 2026-06-23 14:49
 ```
 
 #### 上述提交的累计 `diff --stat`
 
 ```text
-.claude/skills/doudian-draft-edit/SKILL.md   | 297 ++++++++++++++++
- .claude/skills/xiaofeng-uploader/SKILL.md    |  71 ++++
- AGENT_TASK_PROTOCOL.md                       | 211 ++----------
- HANDOFF.json                                 |  12 +-
- scripts/set-limit-sale-coupon.ts             | 196 +++++++++++
- scripts/xf-draft-bulk.ts                     | 249 ++++++++++++++
- scripts/xf-probe-draft.ts                    |  20 +-
- src/cli.ts                                   |  18 +-
- src/features/login/README.md                 |   1 +
- src/features/types.ts                        |   7 +
- src/features/xf-ali-find-low-goods/README.md |   3 +-
- src/features/xf-ali-find-low-goods/index.ts  | 495 +++++++++++----------------
- tests/mcp/features/login.md                  |   1 +
- tests/mcp/features/xf-ali-find-low-goods.md  |   3 +-
- 14 files changed, 1070 insertions(+), 514 deletions(-)
+.claude/skills/doudian-draft-edit/SKILL.md         | 240 +++++++++++++++------
+ AGENT_TASK_PROTOCOL.md                             |  49 +++++
+ HANDOFF.json                                       |  12 +-
+ README.md                                          |   3 +
+ scripts/set-coupon-goods.ts                        | 174 +++++++++++++++
+ ...limit-sale-coupon.ts => set-direct-discount.ts} | 138 ++++++------
+ scripts/xf-probe-move-list.ts                      | 227 +++++++++++++++++++
+ src/features/edit-draft-goods/README.md            |  45 ++++
+ src/features/edit-draft-goods/index.ts             | 171 +++++++++++++++
+ src/features/edit-draft-goods/ui-pipeline.ts       |  75 +++++++
+ src/features/index.ts                              |   6 +
+ src/features/set-coupon-goods/README.md            |  45 ++++
+ src/features/set-coupon-goods/index.ts             | 188 ++++++++++++++++
+ src/features/set-coupon-goods/ui-pipeline.ts       |  75 +++++++
+ src/features/set-direct-discount/README.md         |  39 ++++
+ src/features/set-direct-discount/index.ts          | 204 ++++++++++++++++++
+ src/features/set-direct-discount/ui-pipeline.ts    |  87 ++++++++
+ tests/mcp/features/edit-draft-goods.md             |  54 +++++
+ tests/mcp/features/set-coupon-goods.md             |  54 +++++
+ tests/mcp/features/set-direct-discount.md          |  48 +++++
+ .../components/features/EditDraftGoodsProgress.tsx | 130 +++++++++++
+ .../components/features/SetCouponGoodsProgress.tsx | 127 +++++++++++
+ .../features/SetDirectDiscountProgress.tsx         | 127 +++++++++++
+ web/src/lib/feature-routes.ts                      |   9 +
+ web/src/lib/parse-job-steps.ts                     | 218 +++++++++++++++++++
+ web/src/pages/FeatureDetailPage.tsx                |  99 ++++++++-
+ 26 files changed, 2505 insertions(+), 139 deletions(-)
 ```
 ```
 
