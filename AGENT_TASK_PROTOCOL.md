@@ -1,0 +1,93 @@
+# 任务协议（人类可读 · 热状态）
+
+> Agent 每 session 开场阅读本文；「意图」可由 **afterAgentResponse** hook 根据助手文末 structured 块自动刷新（见 **harness/README.md**）。**切勿将此文件纳入语义/RAG 向量索引**。
+
+与 **HANDOFF.json**、**.data/harness-runtime.json** 分工见 **harness/README.md**。
+
+<!-- harness:intent:start -->
+
+## 当前功能
+
+—
+
+## 已完成
+
+-
+
+## 下一步
+
+-
+
+## 阻塞
+
+-
+
+## 备注
+
+-
+
+<!-- harness:intent:end -->
+
+---
+
+## 提交记录（自动生成）
+
+每条对应一次 **git commit**（按时间顺序追加）。禁用：`HARNESS_SKIP_COMMIT_PROTOCOL_LOG=1` 或内部同步提交。
+
+<!-- harness:commit-log:start -->
+
+- **2026-06-23T12:01:30+08:00** · `d2d6a3a` · chore: 会话收尾 2026-06-23 04:01
+
+<!-- harness:commit-log:end -->
+
+---
+
+## 提交改动明细（自动生成 · commit session）
+
+每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
+
+<!-- harness:commit-detail:start -->
+
+#### `d2d6a3a` · 2026-06-23 12:01:30 +0800 · chore: 会话收尾 2026-06-23 04:01
+
+_medium + stat_
+
+~~~text
+commit d2d6a3a5d78d81ccffa78e7308fbfc6b43c64d1b
+Author: Cursor Hook <hook@local>
+Date:   Tue Jun 23 12:01:30 2026 +0800
+
+    chore: 会话收尾 2026-06-23 04:01
+    
+    已经加载完成
+
+ .claude/skills/doudian-draft-edit/SKILL.md   | 297 ++++++++++++++++
+ AGENT_TASK_PROTOCOL.md                       | 299 ----------------
+ HANDOFF.json                                 |  12 +-
+ scripts/set-limit-sale-coupon.ts             | 196 +++++++++++
+ src/cli.ts                                   |  18 +-
+ src/features/login/README.md                 |   1 +
+ src/features/types.ts                        |   7 +
+ src/features/xf-ali-find-low-goods/README.md |   3 +-
+ src/features/xf-ali-find-low-goods/index.ts  | 495 +++++++++++----------------
+ tests/mcp/features/login.md                  |   1 +
+ tests/mcp/features/xf-ali-find-low-goods.md  |   3 +-
+ 11 files changed, 722 insertions(+), 610 deletions(-)
+
+~~~
+
+
+<!-- harness:commit-detail:end -->
+
+---
+
+## 最后一次收尾（自动生成）
+
+由 **npm run harness:end** 或收尾关键词触发；禁用本节：`harness/harness.env` 中 `HARNESS_SKIP_PROTOCOL_SYNC=1`。
+
+<!-- harness:auto:start -->
+
+_尚无收尾记录。_
+
+<!-- harness:auto:end -->
+
