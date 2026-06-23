@@ -40,9 +40,12 @@
 
 
 
+
+
 - **2026-06-23T12:01:30+08:00** · `d2d6a3a` · chore: 会话收尾 2026-06-23 04:01
 - **2026-06-23T12:01:31+08:00** · `1b95567` · chore: handoff (cursor hook)
 - **2026-06-23T22:49:52+08:00** · `94686e1` · chore: 会话收尾 2026-06-23 14:49
+- **2026-06-23T22:49:53+08:00** · `ff7b7ae` · chore: handoff (cursor hook)
 
 <!-- harness:commit-log:end -->
 
@@ -53,6 +56,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -146,6 +151,25 @@ Date:   Tue Jun 23 22:49:52 2026 +0800
  web/src/lib/parse-job-steps.ts                     | 218 +++++++++++++++++++
  web/src/pages/FeatureDetailPage.tsx                |  99 ++++++++-
  25 files changed, 2456 insertions(+), 139 deletions(-)
+
+~~~
+
+---
+
+#### `ff7b7ae` · 2026-06-23 22:49:53 +0800 · chore: handoff (cursor hook)
+
+_medium + stat_
+
+~~~text
+commit ff7b7ae5056ac71df53869f3f1ab97d160948662
+Author: Cursor Hook <hook@local>
+Date:   Tue Jun 23 22:49:53 2026 +0800
+
+    chore: handoff (cursor hook)
+
+ AGENT_TASK_PROTOCOL.md | 58 +++++++++++++++++++++++++++++---------------------
+ HANDOFF.json           | 48 +++++++++++++++++++++++++----------------
+ 2 files changed, 64 insertions(+), 42 deletions(-)
 
 ~~~
 
