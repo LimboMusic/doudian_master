@@ -38,8 +38,11 @@
 
 
 
+
+
 - **2026-06-23T12:01:30+08:00** · `d2d6a3a` · chore: 会话收尾 2026-06-23 04:01
 - **2026-06-23T12:01:31+08:00** · `1b95567` · chore: handoff (cursor hook)
+- **2026-06-23T22:49:52+08:00** · `94686e1` · chore: 会话收尾 2026-06-23 14:49
 
 <!-- harness:commit-log:end -->
 
@@ -50,6 +53,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -97,6 +102,50 @@ Date:   Tue Jun 23 12:01:31 2026 +0800
  AGENT_TASK_PROTOCOL.md |  46 ++-
  HANDOFF.json           | 922 +------------------------------------------------
  2 files changed, 57 insertions(+), 911 deletions(-)
+
+~~~
+
+---
+
+#### `94686e1` · 2026-06-23 22:49:52 +0800 · chore: 会话收尾 2026-06-23 14:49
+
+_medium + stat_
+
+~~~text
+commit 94686e1ac9ffdf5e1ea1129d76cb3950e9a6c890
+Author: Cursor Hook <hook@local>
+Date:   Tue Jun 23 22:49:52 2026 +0800
+
+    chore: 会话收尾 2026-06-23 14:49
+    
+    连好了
+
+ .claude/skills/doudian-draft-edit/SKILL.md         | 240 +++++++++++++++------
+ HANDOFF.json                                       |  12 +-
+ README.md                                          |   3 +
+ scripts/set-coupon-goods.ts                        | 174 +++++++++++++++
+ ...limit-sale-coupon.ts => set-direct-discount.ts} | 138 ++++++------
+ scripts/xf-probe-move-list.ts                      | 227 +++++++++++++++++++
+ src/features/edit-draft-goods/README.md            |  45 ++++
+ src/features/edit-draft-goods/index.ts             | 171 +++++++++++++++
+ src/features/edit-draft-goods/ui-pipeline.ts       |  75 +++++++
+ src/features/index.ts                              |   6 +
+ src/features/set-coupon-goods/README.md            |  45 ++++
+ src/features/set-coupon-goods/index.ts             | 188 ++++++++++++++++
+ src/features/set-coupon-goods/ui-pipeline.ts       |  75 +++++++
+ src/features/set-direct-discount/README.md         |  39 ++++
+ src/features/set-direct-discount/index.ts          | 204 ++++++++++++++++++
+ src/features/set-direct-discount/ui-pipeline.ts    |  87 ++++++++
+ tests/mcp/features/edit-draft-goods.md             |  54 +++++
+ tests/mcp/features/set-coupon-goods.md             |  54 +++++
+ tests/mcp/features/set-direct-discount.md          |  48 +++++
+ .../components/features/EditDraftGoodsProgress.tsx | 130 +++++++++++
+ .../components/features/SetCouponGoodsProgress.tsx | 127 +++++++++++
+ .../features/SetDirectDiscountProgress.tsx         | 127 +++++++++++
+ web/src/lib/feature-routes.ts                      |   9 +
+ web/src/lib/parse-job-steps.ts                     | 218 +++++++++++++++++++
+ web/src/pages/FeatureDetailPage.tsx                |  99 ++++++++-
+ 25 files changed, 2456 insertions(+), 139 deletions(-)
 
 ~~~
 
