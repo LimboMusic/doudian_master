@@ -87,7 +87,51 @@ Date:   Tue Jun 23 12:01:30 2026 +0800
 
 <!-- harness:auto:start -->
 
-_尚无收尾记录。_
+- **本地时间**：`2026-06-23 12:01`
+- **handoff_tier**：`fast`
+- **session_prompt**：`已经加载完成`
+- **hook_note**：`已检测收尾关键词（tier=fast）。 已执行 git add -A 并提交。`
+- **head_short**：`e01382e`
+- **conversation_id**：`(空)`
+
+**git_digest_excerpt**
+
+```text
+#### `git status -sb`
+
+```text
+## main...origin/main [ahead 12]
+```
+
+#### 自上一 Session 起的新提交（`d7fa0be…→e01382e`）
+
+```text
+e01382e chore: sync handoff files
+d2d6a3a chore: 会话收尾 2026-06-23 04:01
+7fe9f68 chore: sync handoff files
+6a0fdbe @ feat(xiaofeng): 批量加草稿箱半自动脚本 + 晓风自动化 skill
+```
+
+#### 上述提交的累计 `diff --stat`
+
+```text
+.claude/skills/doudian-draft-edit/SKILL.md   | 297 ++++++++++++++++
+ .claude/skills/xiaofeng-uploader/SKILL.md    |  71 ++++
+ AGENT_TASK_PROTOCOL.md                       | 211 ++----------
+ HANDOFF.json                                 |  12 +-
+ scripts/set-limit-sale-coupon.ts             | 196 +++++++++++
+ scripts/xf-draft-bulk.ts                     | 249 ++++++++++++++
+ scripts/xf-probe-draft.ts                    |  20 +-
+ src/cli.ts                                   |  18 +-
+ src/features/login/README.md                 |   1 +
+ src/features/types.ts                        |   7 +
+ src/features/xf-ali-find-low-goods/README.md |   3 +-
+ src/features/xf-ali-find-low-goods/index.ts  | 495 +++++++++++----------------
+ tests/mcp/features/login.md                  |   1 +
+ tests/mcp/features/xf-ali-find-low-goods.md  |   3 +-
+ 14 files changed, 1070 insertions(+), 514 deletions(-)
+```
+```
 
 <!-- harness:auto:end -->
 
