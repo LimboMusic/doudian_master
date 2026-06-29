@@ -56,11 +56,11 @@
   "last_agent_turn": {
     "source": "stop_hook",
     "status": "completed",
-    "head_short": "285f4ac",
-    "assistant_text_excerpt": "扩展还没连上这个 session。需要在 Chrome 里这样操作： 1. 在那个晓风页面上，点一下浏览器工具栏里的 **Claude 扩展图标**（🔵 Claude logo） 2. 在弹出的扩展面板里，找到「晓风搬家上货」这个 tab 3. 点 **Connect** 连接到当前 session 连好后你会看到扩展里显示 tab 已连接，然后把 tab ID 告诉我（或者直接说「连好了」我再试一次）。",
-    "git_diff_stat": ".claude/skills/doudian-draft-edit/SKILL.md | 240 +++++++++++++++++++++--------\n README.md                                  |   3 +\n scripts/set-limit-sale-coupon.ts           | 196 -----------------------\n src/features/index.ts                      |   6 +\n web/src/lib/feature-routes.ts              |   9 ++\n web/src/lib/parse-job-steps.ts             | 218 ++++++++++++++++++++++++++\n web/src/pages/FeatureDetailPage.tsx        |  99 +++++++++++-\n 7 files changed, 508 insertions(+), 263 deletions(-)",
-    "response_saved_at": "2026-06-23T14:49:02.513Z",
-    "recorded_local": "2026-06-23 22:49",
-    "recorded_at": "2026-06-23T14:49:02.697Z"
+    "head_short": "6cef64b",
+    "assistant_text_excerpt": "发现了根本原因： **适用年龄已是\"14周岁以上\"，但 CCC证书编号、型号、生产企业统一社会信用代码 三个字段仍然在主表单里，而且是必填项。** 这个品类（玩具/挂件/公仔）在抖店平台上，不论年龄设置，这三个字段都要填才能发布。 目前有几个方向，你来定： 1. **型号填\"通用款\"** —— 型号可以随便填，但生产企业信用代码和CCC证书号必须是真实的，乱填会有违规风险 2. **只保存草稿** —— 把40条都完成标题/无品牌/图片编辑后保存草稿，3C字段你手动补填后再去抖店后台批量发布 3. **跳过3C字段直接发布** —— 看页面是否允许（目前不允许） 你手上有这些商品对应的3C认证信息吗？还是说你只想先保存草稿，之后手动填？",
+    "git_diff_stat": ".env.example                                       |   6 +-\n README.md                                          |   2 +-\n src/features/edit-draft-goods/README.md            |  40 +++-\n src/features/edit-draft-goods/index.ts             | 228 +++++++++++++++++++--\n src/features/edit-draft-goods/ui-pipeline.ts       |  31 ++-\n tests/mcp/contracts/features-mcp-registry.ts       |  21 ++\n tests/mcp/features/edit-draft-goods.md             |  28 ++-\n .../components/features/EditDraftGoodsProgress.tsx |  70 ++++++-\n web/src/lib/parse-job-steps.ts                     |  35 +++-\n 9 files changed, 418 insertions(+), 43 deletions(-)",
+    "response_saved_at": "2026-06-24T13:38:49.639Z",
+    "recorded_local": "2026-06-30 00:44",
+    "recorded_at": "2026-06-29T16:44:59.422Z"
   }
 }
