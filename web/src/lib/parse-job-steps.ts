@@ -16,6 +16,8 @@ import {
 } from "@repo/src/features/set-coupon-goods/ui-pipeline";
 import {
   EDIT_DRAFT_GOODS_UI_FEATURE_ID,
+  type EditDraftGoodsProcessItemMeta,
+  type EditDraftGoodsStateSnapshotMeta,
   type EditDraftGoodsStepPayload,
   type EditDraftGoodsStepId,
 } from "@repo/src/features/edit-draft-goods/ui-pipeline";
@@ -239,7 +241,30 @@ export function createCouponGoodsLineParser(): {
 
 // ── edit-draft-goods ──────────────────────────────────────────────────────
 
-export type EditDraftGoodsProgressFold = Partial<Record<EditDraftGoodsStepId, EditDraftGoodsStepPayload>>;
+export type EditDraftGoodsProgressFold = Partial<Record<EditDraftGoodsStepId, EditDraftGoodsStepPayload>> & {
+  batchSnapshot?: EditDraftGoodsStateSnapshotMeta;
+  batchItems?: EditDraftGoodsProcessItemMeta[];
+};
+
+function applyEditDraftGoodsEvent(fold: EditDraftGoodsProgressFold, p: EditDraftGoodsStepPayload): EditDraftGoodsProgressFold {
+  if (p.stepId === "state_snapshot" && p.meta) {
+    return {
+      ...fold,
+      batchSnapshot: p.meta as unknown as EditDraftGoodsStateSnapshotMeta,
+    };
+  }
+  if (p.stepId === "process_item" && p.meta) {
+    const item = p.meta as unknown as EditDraftGoodsProcessItemMeta;
+    const prev = fold.batchItems ?? [];
+    const key = `${item.productId}:${item.current}`;
+    const filtered = prev.filter((x) => `${x.productId}:${x.current}` !== key);
+    return {
+      ...fold,
+      batchItems: [...filtered, item],
+    };
+  }
+  return { ...fold, [p.stepId]: p };
+}
 
 function tryParseEditDraftGoodsLine(line: string): EditDraftGoodsStepPayload | null {
   const idx = line.indexOf(JOB_STEP_ANCHOR);
@@ -258,10 +283,10 @@ function tryParseEditDraftGoodsLine(line: string): EditDraftGoodsStepPayload | n
 }
 
 export function parseLogToEditDraftGoodsFold(log: string): EditDraftGoodsProgressFold {
-  const fold: EditDraftGoodsProgressFold = {};
+  let fold: EditDraftGoodsProgressFold = {};
   for (const raw of log.split(/\r?\n/)) {
     const p = tryParseEditDraftGoodsLine(raw.replace(/\r$/, ""));
-    if (p) fold[p.stepId] = p;
+    if (p) fold = applyEditDraftGoodsEvent(fold, p);
   }
   return fold;
 }
@@ -271,8 +296,8 @@ export function mergeEditDraftGoodsFold(
   events: EditDraftGoodsStepPayload[],
 ): EditDraftGoodsProgressFold {
   if (events.length === 0) return prev;
-  const next = { ...prev };
-  for (const e of events) next[e.stepId] = e;
+  let next = prev;
+  for (const e of events) next = applyEditDraftGoodsEvent(next, e);
   return next;
 }
 

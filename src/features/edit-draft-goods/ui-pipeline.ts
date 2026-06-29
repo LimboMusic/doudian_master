@@ -6,13 +6,31 @@
 export const EDIT_DRAFT_GOODS_UI_FEATURE_ID = "edit-draft-goods" as const;
 
 export type EditDraftGoodsStepId =
+  | "state_snapshot"
+  | "process_item"
   | "open_edit_page"
   | "edit_title"
   | "set_no_brand"
   | "crop_main_image"
   | "adopt_discount"
+  | "set_age_14_plus"
   | "clean_detail_images"
-  | "save_draft";
+  | "publish_product";
+
+export type EditDraftGoodsStateSnapshotMeta = {
+  doneCount: number;
+  retryingCount: number;
+  failedCount: number;
+  pendingCount: number;
+};
+
+export type EditDraftGoodsProcessItemMeta = {
+  productId: string;
+  result: "success" | "retry" | "failed";
+  current: number;
+  total: number;
+  retryCount?: number;
+};
 
 export type JobStepPhase = "start" | "active" | "done" | "skipped" | "warn" | "error";
 
@@ -63,13 +81,18 @@ export const EDIT_DRAFT_GOODS_STEPS: readonly EditDraftGoodsStepDef[] = [
     description: "点击「一键采纳」应用满件折扣方案。",
   },
   {
+    id: "set_age_14_plus",
+    title: "设置适用年龄14岁以上",
+    description: "将适用年龄选为「14周岁以上」，避免3C认证必填要求。",
+  },
+  {
     id: "clean_detail_images",
     title: "清理商品详情图",
     description: "删除第4张起所有详情图，仅保留前3张。",
   },
   {
-    id: "save_draft",
-    title: "保存草稿",
-    description: "点击「保存草稿」并等待页面确认保存成功。",
+    id: "publish_product",
+    title: "发布商品",
+    description: "点击「发布商品」并等待页面确认发布成功。",
   },
 ] as const;

@@ -1,11 +1,13 @@
 import {
   EDIT_DRAFT_GOODS_STEPS,
+  type EditDraftGoodsProcessItemMeta,
   type EditDraftGoodsStepPayload,
 } from "@repo/src/features/edit-draft-goods/ui-pipeline";
 
 import type { EditDraftGoodsProgressFold } from "@/lib/parse-job-steps";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 type NodeVisual = "pending" | "active" | "done" | "skipped" | "warn" | "error";
 
@@ -50,13 +52,25 @@ function badgeLabel(v: NodeVisual): string {
   }
 }
 
+function itemResultBadge(result: EditDraftGoodsProcessItemMeta["result"]) {
+  switch (result) {
+    case "success":
+      return { variant: "success" as const, label: "成功" };
+    case "retry":
+      return { variant: "warning" as const, label: "将重试" };
+    case "failed":
+      return { variant: "destructive" as const, label: "已失败" };
+  }
+}
+
 type Props = {
   fold: EditDraftGoodsProgressFold;
   subtitle?: string;
 };
 
 export function EditDraftGoodsProgress({ fold, subtitle }: Props) {
-  const hasStructured = Object.keys(fold).length > 0;
+  const stepKeys = Object.keys(fold).filter((k) => k !== "batchSnapshot" && k !== "batchItems");
+  const hasStructured = stepKeys.length > 0 || fold.batchSnapshot != null || (fold.batchItems?.length ?? 0) > 0;
 
   return (
     <Card>
@@ -71,6 +85,49 @@ export function EditDraftGoodsProgress({ fold, subtitle }: Props) {
           <p className="text-sm text-muted-foreground">
             暂无结构化进度事件。运行功能后，此处将显示各步骤状态与关键参数。
           </p>
+        ) : null}
+
+        {fold.batchSnapshot ? (
+          <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted/30 p-3 sm:grid-cols-4">
+            <SnapshotCell label="已完成" value={fold.batchSnapshot.doneCount} />
+            <SnapshotCell label="待重试" value={fold.batchSnapshot.retryingCount} />
+            <SnapshotCell label="已失败" value={fold.batchSnapshot.failedCount} />
+            <SnapshotCell label="本次待处理" value={fold.batchSnapshot.pendingCount} highlight />
+          </div>
+        ) : null}
+
+        {fold.batchItems && fold.batchItems.length > 0 ? (
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-foreground">批量处理结果</p>
+            <ScrollArea className="max-h-48 rounded-md border border-border">
+              <ul className="divide-y divide-border">
+                {fold.batchItems.map((item) => {
+                  const { variant, label } = itemResultBadge(item.result);
+                  return (
+                    <li key={`${item.productId}-${item.current}`} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
+                      <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                        {item.current}/{item.total}
+                      </span>
+                      <span className="min-w-0 truncate font-mono text-foreground">{item.productId}</span>
+                      <Badge variant={variant} className="tabular-nums">
+                        {label}
+                      </Badge>
+                      {item.result === "retry" && item.retryCount != null ? (
+                        <span className="text-xs text-muted-foreground">
+                          失败 {item.retryCount} 次，将重试
+                        </span>
+                      ) : null}
+                      {item.result === "failed" && item.retryCount != null ? (
+                        <span className="text-xs text-destructive">
+                          已达上限 ({item.retryCount} 次)
+                        </span>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            </ScrollArea>
+          </div>
         ) : null}
 
         <ol className="relative space-y-0 border-l border-border pl-5">
@@ -126,5 +183,16 @@ export function EditDraftGoodsProgress({ fold, subtitle }: Props) {
         </ol>
       </CardContent>
     </Card>
+  );
+}
+
+function SnapshotCell({ label, value, highlight }: { label: string; value: number; highlight?: boolean }) {
+  return (
+    <div className="text-center">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className={`text-lg font-semibold tabular-nums ${highlight ? "text-primary" : "text-foreground"}`}>
+        {value}
+      </p>
+    </div>
   );
 }

@@ -59,4 +59,25 @@ export const FEATURE_MCP_REGISTRY: readonly FeatureMcpRegistryEntry[] = [
     needsStorageState: true,
     contractModulePath: "tests/mcp/contracts/xf-low-goods-mcp-contract.ts",
   },
+  {
+    id: "set-direct-discount",
+    displayName: "单品直降（添加商品到福利品通用促销）",
+    featureModulePath: "src/features/set-direct-discount/index.ts",
+    protocolMarkdown: "tests/mcp/features/set-direct-discount.md",
+    needsStorageState: true,
+  },
+  {
+    id: "set-coupon-goods",
+    displayName: "优惠券添加商品（8折券模板）",
+    featureModulePath: "src/features/set-coupon-goods/index.ts",
+    protocolMarkdown: "tests/mcp/features/set-coupon-goods.md",
+    needsStorageState: true,
+  },
+  {
+    id: "edit-draft-goods",
+    displayName: "编辑草稿商品（改标题/无品牌/裁主图/删详情图/保存）",
+    featureModulePath: "src/features/edit-draft-goods/index.ts",
+    protocolMarkdown: "tests/mcp/features/edit-draft-goods.md",
+    needsStorageState: true,
+  },
 ] as const;
