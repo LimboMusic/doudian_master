@@ -44,11 +44,14 @@
 
 
 
+
+
 - **2026-06-23T12:01:30+08:00** · `d2d6a3a` · chore: 会话收尾 2026-06-23 04:01
 - **2026-06-23T12:01:31+08:00** · `1b95567` · chore: handoff (cursor hook)
 - **2026-06-23T22:49:52+08:00** · `94686e1` · chore: 会话收尾 2026-06-23 14:49
 - **2026-06-23T22:49:53+08:00** · `ff7b7ae` · chore: handoff (cursor hook)
 - **2026-06-30T00:58:01+08:00** · `2910aa3` · feat(edit-draft-goods): batch mode from 晓风 move list with retry and publish
+- **2026-07-09T19:16:36+08:00** · `d17f1f3` · feat(edit-draft-goods): save draft by default and harden edit flow
 
 <!-- harness:commit-log:end -->
 
@@ -59,6 +62,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -218,6 +223,46 @@ Date:   Tue Jun 30 00:58:01 2026 +0800
  .../components/features/EditDraftGoodsProgress.tsx |  70 ++++++-
  web/src/lib/parse-job-steps.ts                     |  35 +++-
  19 files changed, 901 insertions(+), 43 deletions(-)
+
+~~~
+
+---
+
+#### `d17f1f3` · 2026-07-09 19:16:36 +0800 · feat(edit-draft-goods): save draft by default and harden edit flow
+
+_medium + stat_
+
+~~~text
+commit d17f1f3ee558d191c3844f577a9d274a72bb1148
+Author: Cursor Hook <hook@local>
+Date:   Thu Jul 9 19:16:36 2026 +0800
+
+    feat(edit-draft-goods): save draft by default and harden edit flow
+    
+    Default to saving drafts unless EDIT_DRAFT_PUBLISH=1; dismiss ecom-guide
+    overlays that block clicks; make the age step best-effort. Add xf-enter script
+    for 晓风 re-auth via service market and document runbooks in skills. Also add
+    optional Scrapling probe tooling and a competitor-monitor sales parser.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ .claude/skills/doudian-draft-edit/SKILL.md   |  21 ++
+ .claude/skills/xiaofeng-uploader/SKILL.md    |   1 +
+ .cursor/mcp.json                             |  14 ++
+ HANDOFF.json                                 |   8 +-
+ README.md                                    |  29 +++
+ package.json                                 |   1 +
+ requirements-scrapling.txt                   |   1 +
+ scripts/probe-douyin-sales.mjs               | 165 ++++++++++++++
+ scripts/probe-shop-nav.mjs                   | 329 +++++++++++++++++++++++++++
+ scripts/scrapling-mcp.ps1                    |  12 +
+ scripts/scrapling-probe.ps1                  |  13 ++
+ scripts/scrapling_probe.py                   | 134 +++++++++++
+ scripts/xf-enter-and-list-drafts.ts          | 161 +++++++++++++
+ src/features/competitor-monitor/parser.ts    |  74 ++++++
+ src/features/edit-draft-goods/index.ts       | 134 ++++++++---
+ src/features/edit-draft-goods/ui-pipeline.ts |   7 +-
+ 16 files changed, 1064 insertions(+), 40 deletions(-)
 
 ~~~
 
