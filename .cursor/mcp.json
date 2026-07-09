@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "scrapling": {
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "scripts/scrapling-mcp.ps1"
+      ]
+    }
+  }
+}

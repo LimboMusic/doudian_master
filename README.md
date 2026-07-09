@@ -39,6 +39,7 @@ flowchart LR
 | `src/utils/` | 浏览器启动、`storageState`、配置、日志等 |
 | `src/server/main.ts` | 本地 HTTP API，复用 `listFeatures` / 子进程跑 CLI |
 | `web/` | Vite + React 控制台前端 |
+| `requirements-scrapling.txt` / `scripts/scrapling_probe.py` | 可选 Python + Scrapling 旁路抓取探路；只用于公开网页/竞品页面验证，不替代 Playwright 主流程 |
 | `docs/` | **规范与架构文档**：各子目录下 **`code/`**（AI/写码细则）与 **`human/`**（人类导读）；总览见 [**docs/README.md**](docs/README.md)、规范索引 [**docs/CODING_GUIDE.md**](docs/CODING_GUIDE.md) |
 | `docs/modules/human/mobile-douyin-app/` | 手机抖音 / 抖店 **App** 自动化设计文档（ADB、Appium）；[**总览**](docs/modules/human/mobile-douyin-app/README.md) · [**写码约定**](docs/modules/code/mobile-douyin-app/README.md) |
 | `harness/` | Cursor / 收尾脚本、环境默认值（`harness.env`） |
@@ -54,6 +55,34 @@ flowchart LR
 - **安全**：切勿将 `.env`、真实账号密码或 `storage-state` 提交进 git；曾在别处明文暴露的密码应尽快修改。
 - **自动化测试**：`npm run test`（先执行 `tsc`）跑 **`tests/mcp/scripts/verify-offline.ts`**（契约 / 纯逻辑）；**抖店 Feature 真网**仅由 Cursor 内 AI 按 [**tests/mcp/features/**](tests/mcp/README.md) 用 Playwright MCP 验证并实录，详见 [**tests/README.md**](tests/README.md)。
 - **常用脚本**：见仓库根目录 `package.json`（如 `npm run smoke`、`npm run xf:low-goods`、`npm run browser:install`、`npm run sync:harness-skill` 更新 Skill 镜像、`npm run sync:hook-docs` 根据 **`harness/hooks`** 生成 **[`docs/harness/hooks/`](docs/harness/hooks/README.md)**）。
+
+## Scrapling 旁路抓取（可选）
+
+Scrapling 仅作为公开网页/竞品页面的探路工具接入；抖店、晓风、1688 插件链路仍走现有 Playwright / Edge persistent profile / Appium 流程。
+
+项目已提供 Cursor MCP 配置：**`.cursor/mcp.json`**，服务名为 `scrapling`，通过 `scripts/scrapling-mcp.ps1` 启动。Codex 也已配置到用户级 `C:\Users\Administrator\.codex\config.toml` 的 `[mcp_servers.scrapling]`，入口为 `C:\Users\Administrator\.codex\scrapling-mcp-doudian.ps1`。为避开部分 MCP stdio 子进程对中文路径的编码问题，Codex 入口通过 ASCII junction `C:\Users\Administrator\.codex\doudian_master_link` 访问本仓库。客户端重新加载 MCP 后，AI 可直接使用 Scrapling 的 `get` / `fetch` / `stealthy_fetch` / `bulk_*` / `open_session` / `screenshot` 等工具。
+
+```powershell
+rtk python -m ensurepip --upgrade
+rtk python -m pip install -r requirements-scrapling.txt
+rtk scrapling install
+rtk npm run scrapling:probe -- https://example.com --selector "body::text" --output .data/scrapling/example.json
+```
+
+如需隔离 Python 依赖，可改用 `.data/scrapling-venv`：
+
+```powershell
+rtk python -m venv .data/scrapling-venv
+rtk .data\scrapling-venv\Scripts\python.exe -m pip install -r requirements-scrapling.txt
+rtk .data\scrapling-venv\Scripts\scrapling.exe install
+rtk .data\scrapling-venv\Scripts\python.exe scripts\scrapling_probe.py https://example.com --selector "body::text" --output .data/scrapling/example.json
+```
+
+- `--mode get`：默认 HTTP 抓取，最快，适合普通公开页。
+- `--mode fetch`：Chromium 动态页面。
+- `--mode stealthy`：有反爬/Cloudflare 等保护时再用，成本更高。
+- MCP 走 stdio；如需给其他 MCP 客户端配置，可复用命令 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scrapling-mcp.ps1`。
+- `npm run scrapling:probe` 走 `scripts/scrapling-probe.ps1`，会优先使用 `.data/scrapling-venv` 里的 Scrapling。
 
 ## Feature 扩展方式
 

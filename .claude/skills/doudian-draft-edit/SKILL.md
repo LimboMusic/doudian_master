@@ -29,6 +29,14 @@ ToolSearch: select:mcp__Claude_in_Chrome__javascript_tool,mcp__Claude_in_Chrome_
 
 **入口始终是晓风上货记录页，而非抖店自己的草稿箱。**
 
+> 🚦 **硬规则（编辑草稿箱必守）**：一律**先打开晓风草稿箱 / 上货记录页**，从【草稿箱】状态行读取抖店商品 ID 与编辑页网址，再 navigate 进编辑页。**不要凭记忆或历史 ID 硬编**——历史 ID 可能早已发布，误编在售商品有风险（本项目发生过：拿一条已发布的 `3808...` 当草稿去编辑，正确的草稿箱 ID 应是从晓风读出的 `3827...` 段）。
+>
+> ⚠️ **晓风未授权（掉授权）处理**：若 move_list 表格为空、弹「温馨提示：当前无法获取店铺信息，请点击 **去授权**」，或接口 `move_log/list` 返回 `code:20004 找不到授权信息` —— 说明晓风对该抖店店铺的授权失效。**别在晓风页硬刷**，改走 **抖店 → 服务市场 → 点晓风** 链路重建授权：
+> 1. 打开抖店工作台 → 进服务市场（`fuwu.jinritemai.com`）→ 右侧「常用服务 / 已购服务」点「晓风上货-商品管理管家 / 专家」进入晓风（此举会重建授权）。
+> 2. 回到 `#/move_list`，`move_log/list` 即返回 `code:0 获取成功`，表格正常加载。
+> 3. Playwright 侧已封装：`scripts/xf-enter-and-list-drafts.ts`（复用 `src/features/xf-ali-find-low-goods` 的 `navigateViaDouyinServiceMarket`）自动走这条链路并把草稿箱 ID + 标题导出到 `.data/move-list-probe/enter-*/draft-ids.json`：
+>    `XF_USE_EDGE=1 EDGE_USER_DATA_DIR=system PLAYWRIGHT_HEADED=1 npx tsx scripts/xf-enter-and-list-drafts.ts`（须先完全退出 Edge）。
+
 ### 1a. 导航到晓风上货记录页（实测可直接 navigate）
 
 ```
@@ -109,6 +117,17 @@ await new Promise(r => setTimeout(r, 4000));
 const title = document.getElementById('pg-title-input')?.value;
 return title; // 有值说明页面已就绪
 ```
+
+> ⚠️ **进编辑页先关「新手引导」浮层**：抖店编辑页有时弹新手引导气泡（DOM class 含 `ecom-guide`，如 `ecom-guide-single-content-wrapper`），会**拦截后续所有点击**（Playwright 报 `... intercepts pointer events`；JS click 也可能点空、卡住整条流程）。页面就绪后**先关掉它再操作**：
+>
+> ```js
+> // 关闭新手引导浮层：点"我知道了/知道了/跳过/关闭/完成"，兜底按 Esc
+> for (const t of ['我知道了','知道了','跳过','关闭','完成']) {
+>   const el = [...document.querySelectorAll("[class*='ecom-guide'] *")].find(e => e.textContent?.trim() === t);
+>   if (el) { el.click(); await new Promise(r=>setTimeout(r,300)); }
+> }
+> document.querySelector("[class*='ecom-guide'] [class*='close'], [class*='ecom-guide'] .anticon-close")?.click();
+> ```
 
 处理完保存后，用同样方式 navigate 回晓风，再处理下一条：
 
@@ -405,3 +424,5 @@ return { imgInitial:init, imgFinal:cnt, saved: document.body.innerText.includes(
 | JS 删图超时（45s CDP） | 单次循环过多 | 分批，每批 ≤ 15 张 |
 | `从1:1主图智能裁剪` 点不到 | 元素在可视区外 | 先 `scrollIntoView` 再 `click` |
 | `一键采纳` 点了没生效 | React 异步更新 | click 后 `await 500ms` 再验证值 |
+| 编辑页点击全部失效 / 某步超时卡死 | `ecom-guide-*` 新手引导浮层拦截 pointer events | 进页面先关引导浮层（点"我知道了/跳过/关闭"或 Esc）再操作；非关键步骤（如设年龄）建议失败只告警、不中断保存 |
+| 晓风草稿列表空 / 弹"去授权" / `20004 找不到授权信息` | 晓风对抖店店铺授权失效 | 走 抖店→服务市场→点晓风 重建授权（脚本 `scripts/xf-enter-and-list-drafts.ts`），再回 move_list 读取 |

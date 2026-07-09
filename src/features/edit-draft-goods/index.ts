@@ -56,12 +56,47 @@ async function getAgeValue(page: Page): Promise<string> {
     .join(" ");
 }
 
+/**
+ * 抖店编辑页常弹「新手引导」浮层（class 含 ecom-guide），其气泡会拦截页面点击
+ * （报错：ecom-guide-single-content-wrapper ... intercepts pointer events）。
+ * 尽力关闭：点引导内的「我知道了/跳过/关闭」按钮或关闭图标，兜底按 Esc。
+ */
+async function dismissGuideOverlay(page: Page): Promise<void> {
+  const labels = ["我知道了", "知道了", "跳过", "跳过引导", "关闭", "完成", "下一步"];
+  for (let round = 0; round < 6; round++) {
+    const guide = page.locator("[class*='ecom-guide']").first();
+    if (!(await guide.isVisible({ timeout: 300 }).catch(() => false))) break;
+    let acted = false;
+    for (const label of labels) {
+      const btn = page.locator("[class*='ecom-guide']").getByText(label, { exact: true }).first();
+      if (await btn.isVisible({ timeout: 200 }).catch(() => false)) {
+        await btn.click({ timeout: 1500, force: true }).catch(() => {});
+        acted = true;
+        await page.waitForTimeout(300);
+      }
+    }
+    const closeIcon = page
+      .locator("[class*='ecom-guide'] [class*='close'], [class*='ecom-guide'] .anticon-close")
+      .first();
+    if (await closeIcon.isVisible({ timeout: 200 }).catch(() => false)) {
+      await closeIcon.click({ timeout: 1500, force: true }).catch(() => {});
+      acted = true;
+      await page.waitForTimeout(300);
+    }
+    if (!acted) {
+      await page.keyboard.press("Escape").catch(() => {});
+      await page.waitForTimeout(300);
+      break;
+    }
+  }
+}
+
 async function clearAgeSelections(page: Page): Promise<void> {
   const ageField = page.locator("[attr-field-id='适用年龄']").first();
   for (let i = 0; i < 10; i++) {
     const removeButtons = ageField.locator(".ecom-g-select-selection-item-remove, [class*='selection-item-remove']");
     if ((await removeButtons.count()) === 0) return;
-    await removeButtons.first().click();
+    await removeButtons.first().click({ timeout: 5000, force: true }).catch(() => {});
     await page.waitForTimeout(200);
   }
 }
@@ -78,6 +113,9 @@ async function editOneProduct(productId: string, prefix: string, keepImages: num
   const titleInput = page.locator("#pg-title-input");
   await titleInput.waitFor({ timeout: 30_000 });
   await page.waitForTimeout(2000);
+
+  // 关掉可能盖住操作区的「新手引导」浮层
+  await dismissGuideOverlay(page).catch(() => {});
 
   const origTitle = await titleInput.inputValue();
   log.info("[edit-draft-goods] 原标题:", origTitle);
@@ -158,41 +196,50 @@ async function editOneProduct(productId: string, prefix: string, keepImages: num
     log.info("[edit-draft-goods] 未找到「一键采纳」，跳过");
   }
 
-  // ── 5b. 设置适用年龄 14周岁以上 ───────────────────────────
+  // ── 5b. 设置适用年龄 14周岁以上（尽力而为：失败只告警，不中断保存）──
   step("set_age_14_plus", "active");
-  const ageRow = page.locator("[attr-field-id='适用年龄']").first();
-  if (await ageRow.isVisible({ timeout: 5000 }).catch(() => false)) {
-    const currentVal = await getAgeValue(page);
-    if (currentVal.includes(AGE_14_PLUS_TEXT)) {
-      step("set_age_14_plus", "skipped", `已是: ${currentVal.trim()}`);
-      log.info("[edit-draft-goods] 适用年龄已是14周岁以上，跳过");
-    } else {
-      await clearAgeSelections(page);
-      await ageRow.locator(".ecom-g-select-selector, [class*='select-selector']").click();
-      await page.waitForTimeout(1000);
-      let opt14 = page.locator(".ecom-g-select-tree-node-content-wrapper").filter({ hasText: AGE_14_PLUS_TEXT }).first();
-      if (!(await opt14.isVisible({ timeout: 1500 }).catch(() => false))) {
-        opt14 = page.getByText(AGE_14_PLUS_TEXT, { exact: true }).last();
-      }
-      if (await opt14.isVisible({ timeout: 1000 }).catch(() => false)) {
-        await opt14.click();
-        await page.waitForTimeout(800);
-        const selectedAge = await getAgeValue(page);
-        if (selectedAge.includes(AGE_14_PLUS_TEXT)) {
-          step("set_age_14_plus", "done", selectedAge);
-          log.info("[edit-draft-goods] 已设置适用年龄：", selectedAge);
-        } else {
-          step("set_age_14_plus", "warn", `选择后仍不是14周岁以上: ${selectedAge || "空"}`);
-          log.warn("[edit-draft-goods] 适用年龄选择后校验失败:", selectedAge || "空");
-        }
+  try {
+    await dismissGuideOverlay(page).catch(() => {});
+    const ageRow = page.locator("[attr-field-id='适用年龄']").first();
+    if (await ageRow.isVisible({ timeout: 5000 }).catch(() => false)) {
+      const currentVal = await getAgeValue(page);
+      if (currentVal.includes(AGE_14_PLUS_TEXT)) {
+        step("set_age_14_plus", "skipped", `已是: ${currentVal.trim()}`);
+        log.info("[edit-draft-goods] 适用年龄已是14周岁以上，跳过");
       } else {
-        step("set_age_14_plus", "warn", "未找到「14周岁以上」选项，跳过");
-        log.warn("[edit-draft-goods] 未找到适用年龄「14周岁以上」选项");
+        await clearAgeSelections(page);
+        await ageRow
+          .locator(".ecom-g-select-selector, [class*='select-selector']")
+          .click({ timeout: 5000, force: true });
+        await page.waitForTimeout(1000);
+        let opt14 = page.locator(".ecom-g-select-tree-node-content-wrapper").filter({ hasText: AGE_14_PLUS_TEXT }).first();
+        if (!(await opt14.isVisible({ timeout: 1500 }).catch(() => false))) {
+          opt14 = page.getByText(AGE_14_PLUS_TEXT, { exact: true }).last();
+        }
+        if (await opt14.isVisible({ timeout: 1000 }).catch(() => false)) {
+          await opt14.click({ timeout: 5000, force: true });
+          await page.waitForTimeout(800);
+          const selectedAge = await getAgeValue(page);
+          if (selectedAge.includes(AGE_14_PLUS_TEXT)) {
+            step("set_age_14_plus", "done", selectedAge);
+            log.info("[edit-draft-goods] 已设置适用年龄：", selectedAge);
+          } else {
+            step("set_age_14_plus", "warn", `选择后仍不是14周岁以上: ${selectedAge || "空"}`);
+            log.warn("[edit-draft-goods] 适用年龄选择后校验失败:", selectedAge || "空");
+          }
+        } else {
+          step("set_age_14_plus", "warn", "未找到「14周岁以上」选项，跳过");
+          log.warn("[edit-draft-goods] 未找到适用年龄「14周岁以上」选项");
+        }
       }
+    } else {
+      step("set_age_14_plus", "skipped", "未找到「适用年龄」字段");
+      log.info("[edit-draft-goods] 未找到「适用年龄」字段，跳过");
     }
-  } else {
-    step("set_age_14_plus", "skipped", "未找到「适用年龄」字段");
-    log.info("[edit-draft-goods] 未找到「适用年龄」字段，跳过");
+  } catch (ageErr) {
+    const msg = ageErr instanceof Error ? ageErr.message : String(ageErr);
+    step("set_age_14_plus", "warn", `年龄步骤失败已跳过: ${msg.slice(0, 120)}`);
+    log.warn("[edit-draft-goods] 适用年龄步骤失败，已跳过继续保存草稿:", msg.slice(0, 200));
   }
 
   // ── 6. 清理商品详情图 ──────────────────────────────────────
@@ -216,7 +263,28 @@ async function editOneProduct(productId: string, prefix: string, keepImages: num
   });
   log.info("[edit-draft-goods] 详情图:", initial, "→", current, "张");
 
-  // ── 7. 发布商品 ────────────────────────────────────────────
+  // ── 7. 收尾：默认只保存草稿；EDIT_DRAFT_PUBLISH=1 才发布 ─────
+  const shouldPublish = (process.env.EDIT_DRAFT_PUBLISH ?? "").trim() === "1";
+
+  if (!shouldPublish) {
+    step("save_draft", "active");
+    const saveBtn = page.getByRole("button", { name: "保存草稿" }).last();
+    await saveBtn.waitFor({ timeout: 10_000 });
+    await saveBtn.click();
+    await page.waitForTimeout(2500);
+
+    const saved = await page.getByText(/草稿最后保存于/).isVisible({ timeout: 5000 }).catch(() => false);
+    if (saved) {
+      step("save_draft", "done", `商品 ${productId} 草稿已保存`);
+      log.info("[edit-draft-goods] ✅ 草稿已保存:", productId);
+    } else {
+      step("save_draft", "warn", "未检测到「草稿最后保存于」，请确认页面状态");
+      log.warn("[edit-draft-goods] ⚠️ 未检测到草稿保存标志，请检查页面");
+    }
+    return;
+  }
+
+  // ── 7b. 发布商品（仅当 EDIT_DRAFT_PUBLISH=1）────────────────
   step("publish_product", "active");
   const publishBtn = page.getByRole("button", { name: "发布商品" }).last();
   await publishBtn.waitFor({ timeout: 10_000 });
@@ -265,7 +333,7 @@ function emitProcessItem(meta: EditDraftGoodsProcessItemMeta): void {
 
 export const editDraftGoodsFeature: FeatureModule = {
   id: "edit-draft-goods",
-  displayName: "编辑草稿商品并发布（改标题/无品牌/裁主图/年龄/删详情图/发布）",
+  displayName: "编辑草稿商品（改标题/无品牌/裁主图/年龄/删详情图/默认存草稿·EDIT_DRAFT_PUBLISH=1发布）",
   async run({ page }) {
     const prefix = (process.env.EDIT_DRAFT_PREFIX ?? "【福利款】").trim() || "【福利款】";
     const keepImages = Math.max(1, Number(process.env.EDIT_DRAFT_KEEP_IMAGES ?? "3") || 3);

@@ -14,6 +14,7 @@
     "ui:server": "tsx src/server/main.ts",
     "ui:dev": "concurrently -k \"npm run ui:server\" \"vite --config web/vite.config.ts\"",
     "mobile:dev": "node scripts/mobile-dev.mjs",
+    "scrapling:probe": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scrapling-probe.ps1",
     "ui:build": "vite build --config web/vite.config.ts",
     "ui:start": "npm run build && npm run ui:build && node dist/server/main.js",
     "build": "tsc",

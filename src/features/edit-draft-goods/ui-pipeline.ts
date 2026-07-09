@@ -15,6 +15,7 @@ export type EditDraftGoodsStepId =
   | "adopt_discount"
   | "set_age_14_plus"
   | "clean_detail_images"
+  | "save_draft"
   | "publish_product";
 
 export type EditDraftGoodsStateSnapshotMeta = {
@@ -91,8 +92,8 @@ export const EDIT_DRAFT_GOODS_STEPS: readonly EditDraftGoodsStepDef[] = [
     description: "删除第4张起所有详情图，仅保留前3张。",
   },
   {
-    id: "publish_product",
-    title: "发布商品",
-    description: "点击「发布商品」并等待页面确认发布成功。",
+    id: "save_draft",
+    title: "保存草稿",
+    description: "点击「保存草稿」并等待页面确认「草稿最后保存于」。",
   },
 ] as const;

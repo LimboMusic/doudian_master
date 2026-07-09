@@ -20,6 +20,7 @@ metadata:
 - ❌ **vanilla chromium + storage-state 不行**：storage-state 只含抖店 `*.jinritemai.com`，没有晓风 `xfdyorder.zzbtool.com` / `air.1688.com` 登录态 → 商品区显示「立即登录」、店铺「无法获取」。
 - ❌ **Claude-in-Chrome 扩展不行**：对 `air.1688.com` / `detail.1688.com` 一律 Permission denied（截图/读DOM/find 都进不去），且点啥都开新 1688 标签、坐标点击因视口变动不准。**只有 Playwright 能驱动 1688 层。**
 - 注意：Playwright 启动的 Edge **默认不加载扩展**。凡是依赖「晓风插件」跨 frame 协调的动作（如底部「批量铺货」），全自动可能失效 → 这类步骤留给人工（半自动）。
+- ⚠️ **晓风掉授权**：若 `move_list` / 商品区弹「当前无法获取店铺信息，请点击 **去授权**」或接口 `move_log/list` 返回 `code:20004 找不到授权信息`，说明晓风对该抖店店铺授权失效。**别直连晓风页硬刷**，改走 **抖店 → 服务市场（`fuwu.jinritemai.com`）→ 点「晓风上货-商品管理管家/专家」** 进入晓风重建授权，再回 `#/move_list`（`move_log/list` 恢复 `code:0`）。已封装：`scripts/xf-enter-and-list-drafts.ts`（复用本仓 `navigateViaDouyinServiceMarket`），会自动重建授权并导出草稿箱 ID。
 
 ## 2. 页面 / iframe 拓扑（dump 真相）
 
