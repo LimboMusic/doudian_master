@@ -1,0 +1,4 @@
+interface:
+  display_name: "Doudian Master"
+  short_description: "Operate the doudian_master automation repo"
+  default_prompt: "Use $doudian-master to choose and run the right doudian_master automation safely."

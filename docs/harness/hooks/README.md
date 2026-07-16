@@ -9,6 +9,7 @@
 | Hook 脚本 | 绑定的 Cursor 事件 |
 |-----------|-------------------|
 | [after-agent-response.mjs](./after-agent-response.md) | `afterAgentResponse` |
+| [after-file-obsidian-timestamp.mjs](./after-file-obsidian-timestamp.md) | `afterFileEdit` |
 | [after-file-readme-features.mjs](./after-file-readme-features.md) | `afterFileEdit` |
 | [after-file-standards.mjs](./after-file-standards.md) | `afterFileEdit` |
 | [after-file-sync-feature-mcp-docs.mjs](./after-file-sync-feature-mcp-docs.md) | `afterFileEdit` |

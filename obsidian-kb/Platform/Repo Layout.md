@@ -1,8 +1,12 @@
+---
+updated_at: "2026-07-17 00:21 +08:00"
+---
+
 # Repo Layout
 
 > 仓库目录结构与 feature 接线方式。
 > 主入口仍是根 `README.md`（项目怎么用）；本笔记给 KB 读者一张地图。
-> Last updated: 2026-06-22
+> Last updated: 2026-07-17 00:13 +08:00
 
 ## 顶层目录
 

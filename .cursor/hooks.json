@@ -41,6 +41,11 @@
     ],
     "afterFileEdit": [
       {
+        "command": "node --import ./harness/lib/load-harness-env.mjs harness/lib/run-hook.mjs afterFileEdit harness/hooks/after-file-obsidian-timestamp.mjs",
+        "matcher": "Write|StrReplace",
+        "timeout": 30
+      },
+      {
         "command": "node --import ./harness/lib/load-harness-env.mjs harness/lib/run-hook.mjs afterFileEdit harness/hooks/after-file-standards.mjs",
         "matcher": "Write|StrReplace",
         "timeout": 60

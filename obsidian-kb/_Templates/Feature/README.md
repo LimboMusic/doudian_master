@@ -1,8 +1,12 @@
+---
+updated_at: "2026-07-17 00:21 +08:00"
+---
+
 # [Feature Name]
 
 > 一句话描述这个 feature 干什么。
 > Source: `src/features/<id>/`
-> Last updated: YYYY-MM-DD
+> Last updated: 2026-07-17 00:13 +08:00（复制模板后立即替换为当时时间）
 
 ## 状态
 

@@ -61,6 +61,11 @@
         "hooks": [
           {
             "type": "command",
+            "command": "node --import ./harness/lib/load-harness-env.mjs harness/lib/run-hook.mjs PostToolUse harness/hooks/after-file-obsidian-timestamp.mjs",
+            "timeout": 30
+          },
+          {
+            "type": "command",
             "command": "node --import ./harness/lib/load-harness-env.mjs harness/lib/run-hook.mjs PostToolUse harness/hooks/after-file-standards.mjs",
             "timeout": 60
           },

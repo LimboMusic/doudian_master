@@ -1,8 +1,12 @@
+---
+updated_at: "2026-07-17 00:21 +08:00"
+---
+
 # 寻款·阿里找低价货（xf-ali-find-low-goods）
 
 > 在阿里渠道寻找低价货源、辅助选品的自动化 feature。
 > Source: `src/features/xf-ali-find-low-goods/`
-> Last updated: 2026-06-22
+> Last updated: 2026-07-17 00:13 +08:00
 
 ## 状态
 

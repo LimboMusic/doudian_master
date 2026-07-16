@@ -1,8 +1,12 @@
+---
+updated_at: "2026-07-17 00:21 +08:00"
+---
+
 # Code Standards
 
 > 代码规范在 `docs/` 下落盘，本笔记只做 KB 侧索引与要点。
 > 规范总入口: `docs/CODING_GUIDE.md`；分层说明: `docs/README.md`。
-> Last updated: 2026-06-22
+> Last updated: 2026-07-17 00:13 +08:00
 
 ## 文档分层
 

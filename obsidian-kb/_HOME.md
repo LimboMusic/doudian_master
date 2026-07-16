@@ -1,3 +1,7 @@
+---
+updated_at: "2026-07-17 00:21 +08:00"
+---
+
 # doudian-master — Knowledge Base
 
 > 抖店后台自动化的产品工程知识库。个人起步，面向团队演进。
@@ -8,6 +12,7 @@
 | Feature | id | 状态 | 入口 |
 |---------|----|------|------|
 | 寻款·阿里找低价货 | `xf-ali-find-low-goods` | 运营中 | [[Features/xf-ali-find-low-goods/README]] |
+| 同行潜力商品监控 | `competitor-monitor` | 规划中 | [[Features/competitor-monitor/README]] |
 | 登录态 | `login` | 稳定 | `src/features/login/` |
 | 会话校验 | `session-verify` | 稳定 | `src/features/session-verify/` |
 | 后台看板 | `dashboard` | 实现中 | `src/features/dashboard/` |
@@ -40,4 +45,4 @@
 | 新建下一个 feature | `_Templates/Feature/` → 复制到 `Features/<id>/` |
 
 ---
-*Last updated: 2026-06-22*
+*Last updated: 2026-07-17 00:13 +08:00*

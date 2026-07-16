@@ -1,8 +1,12 @@
+---
+updated_at: "2026-07-17 00:21 +08:00"
+---
+
 # Harness
 
 > 会话级框架：生命周期 hook、HANDOFF 状态机、stop gate。
 > 同时挂在 Cursor（`.cursor/hooks.json`）与 Claude Code（`.claude/settings.json`）。
-> Last updated: 2026-06-22
+> Last updated: 2026-07-17 00:13 +08:00
 
 ## 双轨交接
 

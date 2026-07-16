@@ -7,6 +7,7 @@
   "pre-tool-safety.mjs": "Agent 调用 Shell 工具前做与终端一致的安全审计",
   "after-file-verify.mjs": "保存后可选跑验证命令并写入 .data/harness-verify.json（HARNESS_AFTER_EDIT_VERIFY=1）",
   "after-file-readme-features.mjs": "保存 feature 注册或模块后刷新根 README 功能表（可 HARNESS_SKIP_README_FEATURES_SYNC）",
+  "after-file-obsidian-timestamp.mjs": "保存 obsidian-kb Markdown 后自动刷新 UTC+8、精确到分钟的 updated_at（可 HARNESS_SKIP_OBSIDIAN_TIMESTAMP）",
   "after-file-standards.mjs": "afterFileEdit：按路径提示 docs/<域>/code/ 规范与 human/README（stdout reminder）",
   "after-file-sync-feature-mcp-docs.mjs": "保存 src/features 后刷新 tests/mcp/features/*.md 与 src/features/*/README.md 的 AUTO 区块（HARNESS_SKIP_FEATURE_MCP_DOC_SYNC）",
   "after-file-sync-harness-skill.mjs": "保存 docs/、harness/ 后镜像到 .cursor/skills/harness-session-framework/_synced（可 HARNESS_SKIP_CURSOR_SKILL_SYNC）",

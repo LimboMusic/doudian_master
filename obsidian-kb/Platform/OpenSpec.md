@@ -1,8 +1,12 @@
+---
+updated_at: "2026-07-17 00:21 +08:00"
+---
+
 # OpenSpec
 
 > 两阶段变更工作流。所有 feature 行为/契约变更都应经过 OpenSpec。
 > 配置: `openspec/config.yaml`（schema `spec-driven`，含抖店 context + rules）
-> Last updated: 2026-06-22
+> Last updated: 2026-07-17 00:13 +08:00
 
 ## 两阶段工作流
 

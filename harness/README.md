@@ -37,7 +37,7 @@
 
 与 **`docs/` 的分工**：本目录为 **实现**；说明文档在 **`docs/harness/`**（**`human/`** 叙事、**`code/`** 写 hook 约定、**`hooks/`** 为各脚本自动生成索引）。整仓 **`docs/`** 树见 **`docs/README.md`**。
 
-修改 **`HARNESS_SKIP_PROTOCOL_SYNC`**、**`HARNESS_SKIP_PROTOCOL_INTENT_SYNC`**、**`HARNESS_SKIP_PROTOCOL_USER_INTENT`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_LOG`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL`**、**`HARNESS_COMMIT_PROTOCOL_PATCH`**、**`HARNESS_SKIP_TODOLIST_AUTO_ADD`**、**`HARNESS_SKIP_FEATURE_MCP_DOC_SYNC`**（禁用「改 Feature 源码后刷新 **`tests/mcp/features/*.md`** 与 **`src/features/*/README.md`** 的 AUTO 区块」）、**`HARNESS_HOOK_USAGE_*`** 等：编辑 **`harness/harness.env`**（或本地 **`harness/harness.local.env`**）即可。
+修改 **`HARNESS_SKIP_PROTOCOL_SYNC`**、**`HARNESS_SKIP_PROTOCOL_INTENT_SYNC`**、**`HARNESS_SKIP_PROTOCOL_USER_INTENT`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_LOG`**、**`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL`**、**`HARNESS_COMMIT_PROTOCOL_PATCH`**、**`HARNESS_SKIP_TODOLIST_AUTO_ADD`**、**`HARNESS_SKIP_FEATURE_MCP_DOC_SYNC`**（禁用「改 Feature 源码后刷新 **`tests/mcp/features/*.md`** 与 **`src/features/*/README.md`** 的 AUTO 区块」）、**`HARNESS_SKIP_OBSIDIAN_TIMESTAMP`**、**`HARNESS_HOOK_USAGE_*`** 等：编辑 **`harness/harness.env`**（或本地 **`harness/harness.local.env`**）即可。
 
 ## 双轨交接（最小方案）
 
@@ -85,6 +85,7 @@
 | **`hooks/post-tool-failure-runtime.mjs`** | **`postToolUseFailure`**：失败计数 + 事件。 |
 | **`hooks/before-shell-safety.mjs`** / **`pre-tool-safety.mjs`** | Shell 安全审计。 |
 | **`hooks/after-file-verify.mjs`** | 可选编辑后验证（`HARNESS_AFTER_EDIT_VERIFY`）。 |
+| **`hooks/after-file-obsidian-timestamp.mjs`** | 保存 `obsidian-kb/**/*.md` 后自动刷新 `updated_at`；手动全量入口：`npm run obsidian:timestamp`。 |
 | **`hooks/after-file-sync-harness-skill.mjs`** | 保存 **`docs/`** / **`harness/`** 后刷新 Cursor Skill 镜像 **`_synced/`**（**`HARNESS_SKIP_CURSOR_SKILL_SYNC`**）。 |
 | **`hooks/after-file-sync-hook-docs.mjs`** | 保存 **`harness/hooks/*.mjs`**、**`.cursor/hooks.json`**、**`hook-script-descriptions.json`** 后生成 **`docs/harness/hooks/*.md`**（**`HARNESS_SKIP_HOOK_DOC_SYNC`**）。 |
 | **`skills/`** | `start.md`、`commit.md`、`handoff.md`。 |
