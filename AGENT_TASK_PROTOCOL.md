@@ -146,7 +146,103 @@ Date:   Fri Jul 17 01:23:12 2026 +0800
 
 <!-- harness:auto:start -->
 
-_尚无收尾记录。_
+- **本地时间**：`2026-07-17 01:23`
+- **handoff_tier**：`fast`
+- **session_prompt**：`继续决策 结束了吗，1`
+- **hook_note**：`已检测收尾关键词（tier=fast）。 已执行 git add -A 并提交。`
+- **head_short**：`adf589e`
+- **conversation_id**：`(空)`
+
+**git_digest_excerpt**
+
+```text
+#### `git status -sb`
+
+```text
+## main...origin/main [ahead 25]
+```
+
+#### 自上一 Session 起的新提交（`6cef64b…→adf589e`）
+
+```text
+adf589e chore: sync handoff files
+4e93128 chore: 会话收尾 2026-07-16 17:23
+a4753f3 chore: sync handoff files
+d17f1f3 feat(edit-draft-goods): save draft by default and harden edit flow
+d0a18ee chore: sync handoff files
+52c6373 chore: sync handoff files
+2910aa3 feat(edit-draft-goods): batch mode from 晓风 move list with retry and publish
+```
+
+#### 上述提交的累计 `diff --stat`
+
+```text
+.agents/skills/doudian-draft-edit/SKILL.md         | 428 +++++++++++++
+ .agents/skills/doudian-master/SKILL.md             |  40 ++
+ .agents/skills/doudian-master/agents/openai.yaml   |   4 +
+ .../references/architecture/project-map.md         |  62 ++
+ .../references/indexes/features-and-commands.md    |  68 +++
+ .../doudian-master/references/indexes/scripts.md   |  28 +
+ .../references/operations/live-safety.md           |  42 ++
+ .../references/operations/login-and-profiles.md    |  52 ++
+ .../references/runbooks/edit-draft-goods.md        |  71 +++
+ .../references/runbooks/mobile-appium.md           |  29 +
+ .agents/skills/openspec-apply-change/SKILL.md      | 159 +++++
+ .agents/skills/openspec-archive-change/SKILL.md    | 117 ++++
+ .agents/skills/openspec-explore/SKILL.md           | 287 +++++++++
+ .agents/skills/openspec-propose/SKILL.md           | 111 ++++
+ .agents/skills/openspec-sync-specs/SKILL.md        | 147 +++++
+ .agents/skills/source-command-opsx-apply/SKILL.md  | 159 +++++
+ .../skills/source-command-opsx-archive/SKILL.md    | 164 +++++
+ .../skills/source-command-opsx-explore/SKILL.md    | 176 ++++++
+ .../skills/source-command-opsx-propose/SKILL.md    | 111 ++++
+ .agents/skills/source-command-opsx-sync/SKILL.md   | 147 +++++
+ .agents/skills/xiaofeng-uploader/SKILL.md          |  72 +++
+ .claude/settings.json                              |   5 +
+ .claude/skills/doudian-draft-edit/SKILL.md         |  21 +
+ .claude/skills/xiaofeng-uploader/SKILL.md          |   1 +
+ .codex/hooks.json                                  | 101 +++
+ .cursor/hooks.json                                 |   5 +
+ .cursor/mcp.json                                   |  14 +
+ .env.example                                       |   6 +-
+ .serena/project.yml                                |  87 ++-
+ AGENT_TASK_PROTOCOL.md                             | 250 +++-----
+ HANDOFF.json                                       |  12 +-
+ README.md                                          |  31 +-
+ docs/harness/hooks/README.md                       |   1 +
+ .../harness/hooks/after-file-obsidian-timestamp.md |  26 +
+ harness/README.md                                  |   3 +-
+ harness/cli/stamp-obsidian.mjs                     |  25 +
+ harness/harness.env                                |   3 +
+ harness/hooks/after-file-obsidian-timestamp.mjs    |  45 ++
+ harness/lib/hook-script-descriptions.json          |   1 +
+ harness/lib/obsidian-timestamps.mjs                | 106 ++++
+ harness/test/obsidian-timestamps.test.mjs          |  59 ++
+ obsidian-kb/AGENTS.md                              |  11 +
+ obsidian-kb/Features/competitor-monitor/CONTEXT.md |  74 +++
+ .../Features/competitor-monitor/Decision Map.md    | 312 ++++++++++
+ .../competitor-monitor/OpenSpec/Change Log.md      |  31 +
+ .../Phase 1 Observe Implementation Plan.md         | 424 +++++++++++++
+ obsidian-kb/Features/competitor-monitor/README.md  | 677 +++++++++++++++++++++
+ .../Research/Compass Demand Signals.md             |  69 +++
+ .../Research/Compass Sales Data.md                 |  88 +++
+ .../Research/Douyin Share Link Identity.md         |  87 +++
+ obsidian-kb/Features/competitor-monitor/Run Log.md | 125 ++++
+ .../xf-ali-find-low-goods/OpenSpec/Change Log.md   |   4 +
+ .../Features/xf-ali-find-low-goods/README.md       |   6 +-
+ .../Features/xf-ali-find-low-goods/Run Log.md      |   4 +
+ obsidian-kb/Platform/Code Standards.md             |   6 +-
+ obsidian-kb/Platform/Harness.md                    |   6 +-
+ obsidian-kb/Platform/OpenSpec.md                   |   6 +-
+ obsidian-kb/Platform/Repo Layout.md                |   6 +-
+ obsidian-kb/README.md                              |  13 +
+ obsidian-kb/_HOME.md                               |   7 +-
+ .../_Templates/Feature/OpenSpec/Change Log.md      |   4 +
+ obsidian-kb/_Templates/Feature/README.md           |   6 +-
+ obsidian-kb/_Templates/Feature/Run Log.md          |   4 +
+ .../.openspec.yaml                                 |   2 +
+ .../design.md          
+```
 
 <!-- harness:auto:end -->
 
