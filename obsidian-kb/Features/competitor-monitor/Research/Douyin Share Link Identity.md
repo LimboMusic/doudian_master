@@ -435,6 +435,7 @@ rtk node .data/get-douyin-share-link.mjs
 - 第一阶段导出使用带 BOM 的 UTF-8 CSV，固定列顺序，嵌套字段为稳定 JSON 字符串，日期使用 Asia/Shanghai 格式。
 - 文件名为 `competitor-alerts_{from}_{to}_{exportedAt}.csv`；日期范围使用 `YYYYMMDD`，导出时间使用 Asia/Shanghai 的 `YYYYMMDD-HHmmss`，空范围使用 `all`。
 - CSV 仅本次下载时生成，不落盘、不支持重新下载；审计保留筛选、请求会话、时间、文件名和结果 hash。
+- 单次导出最多 10,000 条；超限返回 `export_result_limit_exceeded` 和匹配总数，不生成部分 CSV。
 
 已确认只有新证据或新能力才能开启一个新的三日补采周期：
 

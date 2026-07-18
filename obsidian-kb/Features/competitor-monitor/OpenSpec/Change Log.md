@@ -47,6 +47,7 @@ updated_at: "2026-07-17 16:27 +08:00"
 - 导出格式确认：第一阶段使用带 BOM 的 UTF-8 CSV，固定列顺序，嵌套字段为稳定 JSON 字符串，日期采用 Asia/Shanghai 格式。
 - 导出文件名确认：`competitor-alerts_{from}_{to}_{exportedAt}.csv`，范围为 `YYYYMMDD`，时间为 Asia/Shanghai `YYYYMMDD-HHmmss`，空范围用 `all`。
 - 导出产物留存确认：CSV 仅为本次下载生成，不落盘、不提供重新下载；审计仍保留筛选、会话、时间、文件名和结果 hash。
+- 导出上限确认：单次最多 10,000 条；超限返回 `export_result_limit_exceeded` 与匹配总数，不生成部分文件。
 
 ## 已创建
 

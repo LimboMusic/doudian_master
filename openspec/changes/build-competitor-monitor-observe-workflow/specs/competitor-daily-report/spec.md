@@ -137,6 +137,10 @@
 - **AND** 文件名为 `competitor-alerts_{from}_{to}_{exportedAt}.csv`，日期范围使用 `YYYYMMDD`，导出时间使用 Asia/Shanghai 的 `YYYYMMDD-HHmmss`，空范围使用 `all`
 - **AND** 文件仅在本次下载请求中生成并返回，不落盘且不可后续重新下载；审计保留筛选条件、请求会话、导出时间、文件名和结果 hash
 
+#### Scenario: 导出结果超过上限
+- **WHEN** 当前筛选匹配超过 10,000 条归档记录
+- **THEN** 系统拒绝生成部分 CSV，返回 `export_result_limit_exceeded` 和匹配总数，并提示缩小日期、告警类型或候选筛选范围
+
 ### Requirement: 报告解释与筛选可访问
 系统 SHALL 为状态、信号、风险、同款、利润、运费和数据质量提供 hover/focus 短解释，点击可固定并展开完整证据；触屏和键盘必须可操作，关键结论不得只依赖颜色。
 

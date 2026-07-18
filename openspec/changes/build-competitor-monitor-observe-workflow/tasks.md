@@ -44,6 +44,7 @@
 - [ ] 2.9W 实现带 BOM UTF-8 CSV 导出、固定列顺序、稳定 JSON 字符串列和 Asia/Shanghai 日期格式。
 - [ ] 2.9X 生成 `competitor-alerts_{from}_{to}_{exportedAt}.csv` 导出文件名，覆盖日期范围、空范围 `all` 和 Asia/Shanghai 时间格式。
 - [ ] 2.9Y 实现一次性 CSV 下载，不落盘且不提供重新下载；保留导出筛选、请求会话、时间、文件名和结果 hash 审计。
+- [ ] 2.9Z 实现单次 10,000 条导出上限，验证超限返回 `export_result_limit_exceeded`、匹配总数且不生成部分 CSV。
 - [ ] 2.10 用黄金fixtures端到端创建Run并生成离线HTML；强制中断后恢复同一Run，完成Gate A验收。
 
 ## 3. Tracer 2：电商罗盘真实单候选

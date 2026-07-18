@@ -183,6 +183,8 @@ CSV 文件名固定为 `competitor-alerts_{from}_{to}_{exportedAt}.csv`，其中
 
 CSV 是一次性下载产物：服务端在请求时生成并返回，不将文件内容落盘、不提供后续重新下载。导出审计仍保留筛选条件、请求会话、导出时间、文件名与结果 hash。
 
+单次导出上限为 10,000 条归档记录。超出上限时拒绝生成部分 CSV，返回 `export_result_limit_exceeded` 与匹配总数，提示用户缩小日期、告警类型或候选筛选范围。
+
 Web在 `src/server/operations-routes.ts` 暴露结构化Run/Step/报告/审核API，`web/`增加今日运营、工作流、运行详情、报告历史和审核界面。SSE只负责实时日志，Store才是刷新后的事实源。
 
 ### 9. 安全策略与凭据隔离

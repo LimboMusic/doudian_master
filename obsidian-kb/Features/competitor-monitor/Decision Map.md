@@ -261,6 +261,8 @@ Top 5 只从 `actionable_recommendation` 产生，不足 5 个时如实显示，
 
 导出产物留存已确认：CSV 仅在本次下载请求生成并返回，不落盘、不支持重新下载；导出审计仍保存筛选、请求会话、时间、文件名和结果 hash。
 
+导出上限已确认：单次最多 10,000 条；超限返回 `export_result_limit_exceeded` 和匹配总数，不生成部分文件，要求缩小筛选范围。
+
 Blocked by: #3, #9
 Type: Discuss
 
