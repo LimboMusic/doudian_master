@@ -40,9 +40,12 @@
 
 
 
+
+
 - **2026-07-17T01:23:12+08:00** · `4e93128` · chore: 会话收尾 2026-07-16 17:23
 - **2026-07-17T01:23:13+08:00** · `e6af2d6` · chore: handoff (cursor hook)
 - **2026-07-18T15:28:49+08:00** · `996f0c6` · docs(competitor-monitor): lock share-link report and refresh ops contracts
+- **2026-07-18T15:41:49+08:00** · `b35716c` · docs(competitor-monitor): lock CSV export 10k limit contract
 
 <!-- harness:commit-log:end -->
 
@@ -53,6 +56,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -209,6 +214,34 @@ Date:   Sat Jul 18 15:28:49 2026 +0800
  .../specs/competitor-market-observation/spec.md    |  20 +-
  .../tasks.md                                       |  36 +-
  27 files changed, 803 insertions(+), 37 deletions(-)
+
+~~~
+
+---
+
+#### `b35716c` · 2026-07-18 15:41:49 +0800 · docs(competitor-monitor): lock CSV export 10k limit contract
+
+_medium + stat_
+
+~~~text
+commit b35716cc063097aeb1b6718295fca99a8fc531ef
+Author: Cursor Hook <hook@local>
+Date:   Sat Jul 18 15:41:49 2026 +0800
+
+    docs(competitor-monitor): lock CSV export 10k limit contract
+    
+    Confirm single-export cap of 10,000 rows with export_result_limit_exceeded (no partial CSV) across OpenSpec and KB.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ obsidian-kb/Features/competitor-monitor/Decision Map.md               | 2 ++
+ obsidian-kb/Features/competitor-monitor/OpenSpec/Change Log.md        | 1 +
+ obsidian-kb/Features/competitor-monitor/README.md                     | 2 ++
+ .../competitor-monitor/Research/Douyin Share Link Identity.md         | 1 +
+ openspec/changes/build-competitor-monitor-observe-workflow/design.md  | 2 ++
+ .../specs/competitor-daily-report/spec.md                             | 4 ++++
+ openspec/changes/build-competitor-monitor-observe-workflow/tasks.md   | 1 +
+ 7 files changed, 13 insertions(+)
 
 ~~~
 
