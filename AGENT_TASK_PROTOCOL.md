@@ -38,8 +38,11 @@
 
 
 
+
+
 - **2026-07-17T01:23:12+08:00** · `4e93128` · chore: 会话收尾 2026-07-16 17:23
 - **2026-07-17T01:23:13+08:00** · `e6af2d6` · chore: handoff (cursor hook)
+- **2026-07-18T15:28:49+08:00** · `996f0c6` · docs(competitor-monitor): lock share-link report and refresh ops contracts
 
 <!-- harness:commit-log:end -->
 
@@ -50,6 +53,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -156,6 +161,54 @@ Date:   Fri Jul 17 01:23:13 2026 +0800
  AGENT_TASK_PROTOCOL.md |  98 ++++++++++++++++++++++++++++++++++++++-
  HANDOFF.json           | 122 +++++++++++++++++++++++++++++++++++++++----------
  2 files changed, 195 insertions(+), 25 deletions(-)
+
+~~~
+
+---
+
+#### `996f0c6` · 2026-07-18 15:28:49 +0800 · docs(competitor-monitor): lock share-link report and refresh ops contracts
+
+_medium + stat_
+
+~~~text
+commit 996f0c64c988bf18445190e9529535a9e62ddc6e
+Author: Cursor Hook <hook@local>
+Date:   Sat Jul 18 15:28:49 2026 +0800
+
+    docs(competitor-monitor): lock share-link report and refresh ops contracts
+    
+    Capture provisional shop identity, refresh_share_link lifecycle, and maintenance alert export rules in OpenSpec and Obsidian KB.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ HANDOFF.json                                       |   8 +-
+ obsidian-kb/AGENTS.md                              |   2 +-
+ obsidian-kb/Features/competitor-monitor/CONTEXT.md |   2 +-
+ .../Features/competitor-monitor/Decision Map.md    |  64 +++-
+ .../competitor-monitor/OpenSpec/Change Log.md      |  44 ++-
+ .../Phase 1 Observe Implementation Plan.md         |   4 +-
+ obsidian-kb/Features/competitor-monitor/README.md  |  64 +++-
+ .../Research/Compass Demand Signals.md             |   2 +-
+ .../Research/Compass Sales Data.md                 |   2 +-
+ .../Research/Douyin Share Link Identity.md         | 374 ++++++++++++++++++++-
+ obsidian-kb/Features/competitor-monitor/Run Log.md |  12 +-
+ .../xf-ali-find-low-goods/OpenSpec/Change Log.md   |   2 +-
+ .../Features/xf-ali-find-low-goods/README.md       |   2 +-
+ .../Features/xf-ali-find-low-goods/Run Log.md      |   2 +-
+ obsidian-kb/Platform/Code Standards.md             |   2 +-
+ obsidian-kb/Platform/Harness.md                    |   2 +-
+ obsidian-kb/Platform/OpenSpec.md                   |   2 +-
+ obsidian-kb/Platform/Repo Layout.md                |   2 +-
+ obsidian-kb/README.md                              |   2 +-
+ obsidian-kb/_HOME.md                               |   2 +-
+ .../_Templates/Feature/OpenSpec/Change Log.md      |   2 +-
+ obsidian-kb/_Templates/Feature/README.md           |   2 +-
+ obsidian-kb/_Templates/Feature/Run Log.md          |   2 +-
+ .../design.md                                      |  60 ++++
+ .../specs/competitor-daily-report/spec.md          | 122 ++++++-
+ .../specs/competitor-market-observation/spec.md    |  20 +-
+ .../tasks.md                                       |  36 +-
+ 27 files changed, 803 insertions(+), 37 deletions(-)
 
 ~~~
 
