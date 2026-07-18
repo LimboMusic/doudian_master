@@ -1,7 +1,7 @@
 ## 1. Gate A：工作流与离线领域骨架
 
 - [ ] 1.1 在 `src/operations/` 定义 `OperationRun`、`OperationStep`、错误分类、capability权限和 `runOperationWorkflow` 对外契约，并用TypeScript类型测试固定接口。
-- [ ] 1.2 在 `src/features/competitor-monitor/domain/` 定义候选、观察周期、快照、信号、可比变体、同款群、货源、成本、定价、审核和报告manifest的版本化Schema。
+- [ ] 1.2 在 `src/features/competitor-monitor/domain/` 定义候选、观察周期、快照、信号、可比变体、同款群、货源、成本、定价、审核和报告manifest的版本化Schema；商品快照包含规范化 `shareUrl/shareCode`、采集时间、商品ID交叉校验字段和复制方式。
 - [ ] 1.3 实现 `WorkflowStore` 接口及每Run目录的原子JSON实现，覆盖临时文件写入、rename、索引、锁、过期锁和旧manifest只读兼容。
 - [ ] 1.4 实现Run/Step状态机、依赖调度、幂等键、`force`、单次重试、超时、`resume`和partial/failed状态收敛。
 - [ ] 1.5 实现capability权限注册与`observe`策略门，显式拒绝现有及未来write capability并记录审计原因。
@@ -11,14 +11,39 @@
 ## 2. Gate A：确定性规则、Agent边界与HTML报告
 
 - [ ] 2.1 实现快照可比性、18～30小时间隔、正式/辅助快照、断点、gap、区间上下界和趋势置信度纯函数。
-- [ ] 2.2 实现连续增长、跨店验证、弱店突破、需求验证、硬门槛、晋级、降级、归档和重新激活规则，输出版本化原因码与解释payload。
+- [ ] 2.2 实现连续增长、跨店验证、弱店突破、需求验证、硬门槛、晋级、降级、归档和重新激活规则，输出版本化原因码与解释payload；`exhausted` 只能由新证据类型、能力/schema 版本升级或可审计人工修复触发新周期，新短链或普通重新出现不得重置补采计数。
 - [ ] 2.3 实现严格同款状态、竞争群聚合、A级/B级/C级货源、成本上下界、利润边界、价格可复制性和Top 5词典式排序纯函数。
 - [ ] 2.4 实现逐SKU价格反推、最多四模板拟合、固定价例外、优惠最坏叠加、自然/投流情景和回退计划纯函数。
 - [ ] 2.5 定义搜索词、图片/SKU、截图解释和推荐叙事AgentTask Schema，完成证据ID、枚举、数值和链接引用校验器。
 - [ ] 2.6 实现Agent超时/非法输出单次重试和`unknown`降级，保存提示版本、输入hash、输出和校验记录。
-- [ ] 2.7 实现确定性HTML渲染器和report manifest，生成Top 5摘要、详情分区、hover/focus解释、点击固定、键盘/触屏交互和URL hash筛选。
+- [ ] 2.7 实现确定性HTML渲染器和report manifest，生成Top 5摘要、详情分区、hover/focus解释、点击固定、键盘/触屏交互和URL hash筛选；候选卡、详情和竞争群行均渲染可点击/可复制的抖音 `shareUrl`。
 - [ ] 2.8 实现每Run、日期正式入口、最新日报和最新完整报告指针，保证补跑及partial/failed不覆盖历史完整报告。
-- [ ] 2.9 实现报告完整性与敏感信息检查，校验链接、截图、manifest、金额、候选数、警告和credential形态。
+- [ ] 2.9 实现报告完整性与敏感信息检查，校验分享链接只匹配 `https://v.douyin.com/{shareCode}/`、Top 5不缺链接、无query/fragment/完整重定向、截图、manifest、金额、候选数、警告和credential形态。
+- [ ] 2.9A 实现历史分享链接可达性状态与 `share_link_expired` 警告渲染；实现显式 `refresh_share_link` 只读补采的成功/失败证据版本、审计事件和历史manifest不可变校验。
+- [ ] 2.9B 为 `refresh_share_link` 实现 `parentRunId + candidateId + operation` 幂等键，覆盖进行中复用、终态结果复用和重复 Appium 启动禁止。
+- [ ] 2.9C 在历史 HTML 渲染「刷新分享链接」操作入口与状态展示，调用统一 Operations API；验证不直接启动 Appium且不原地改写历史 HTML。
+- [ ] 2.9D 为历史 HTML 实现有界定时轮询和终态/超时停止规则；不新增 SSE 通道，保留最后一次服务端事实状态。
+- [ ] 2.9E 持久化 `stepId` 并验证关闭/重开历史 HTML只影响前端轮询，不取消后台刷新；重开后可恢复状态查询。
+- [ ] 2.9F 实现运行中刷新 Step 的取消按钮和 `cancel_refresh_share_link` API，覆盖协作式取消、子进程回收、终态拒绝及审计事件。
+- [ ] 2.9G 实现取消 10 秒 graceful 窗口，超时强制终止 Appium 子进程树并生成 `cancelled_forced` 证据。
+- [ ] 2.9H 实现取消期间部分剪贴板/重定向/页面片段的隔离落盘、正式快照升级禁止和旧链接保留测试。
+- [ ] 2.9I 实现隔离证据 30 天原文留存、到期 hash 化清理和审计字段保留。
+- [ ] 2.9J 将到期清理作为每次日报 Run 开始前的幂等维护 Step，验证失败隔离且不阻塞 observe 主流程。
+- [ ] 2.9K 为清理维护 Step 增加一次有界重试、`maintenance_partial` 结果和待清理数量审计。
+- [ ] 2.9L 在确定性 HTML 顶部渲染维护层质量警告，验证 `maintenance_partial` 不改变推荐区和候选结论。
+- [ ] 2.9M 实现按正式日报日累计的连续 `maintenance_partial` 计数、3日 `maintenance_degraded` 告警和恢复清零审计。
+- [ ] 2.9N 在 Web 运营控制台和日报顶部展示 `maintenance_degraded`，验证第一阶段不接外部通知且事件契约可扩展。
+- [ ] 2.9O 为 `maintenance_degraded` 增加 Web“确认已读”及操作者/时间/备注审计，不改变告警状态。
+- [ ] 2.9P 实现无角色区分的告警确认，记录会话标识/可选显示名/时间/备注，并验证不扩展其他写权限。
+- [ ] 2.9Q 为告警确认实现 `alertId + browserSessionId` 幂等键，覆盖重复确认更新备注且不产生重复事件。
+- [ ] 2.9R 实现告警确认与审计事件 365 天留存及到期归档/清理，验证不影响历史报告和正式快照。
+- [ ] 2.9S 提供归档告警确认的 Web 只读查询，标记 `archived`，拒绝修改/删除/重新触发操作。
+- [ ] 2.9T 为归档查询增加日期范围、告警类型和 `candidateId` 筛选，验证筛选不改变归档数据。
+- [ ] 2.9U 为归档查询实现每页 50 条、稳定时间倒序和筛选绑定游标，验证游标不能跨筛选复用。
+- [ ] 2.9V 实现当前筛选结果的全字段归档导出、导出审计与结果 hash；验证备注/会话信息可导出但凭据/剪贴板原文/302/设备参数不可导出。
+- [ ] 2.9W 实现带 BOM UTF-8 CSV 导出、固定列顺序、稳定 JSON 字符串列和 Asia/Shanghai 日期格式。
+- [ ] 2.9X 生成 `competitor-alerts_{from}_{to}_{exportedAt}.csv` 导出文件名，覆盖日期范围、空范围 `all` 和 Asia/Shanghai 时间格式。
+- [ ] 2.9Y 实现一次性 CSV 下载，不落盘且不提供重新下载；保留导出筛选、请求会话、时间、文件名和结果 hash 审计。
 - [ ] 2.10 用黄金fixtures端到端创建Run并生成离线HTML；强制中断后恢复同一Run，完成Gate A验收。
 
 ## 3. Tracer 2：电商罗盘真实单候选
@@ -32,7 +57,7 @@
 
 ## 4. Tracer 3：Appium同款竞争群与弱店证据
 
-- [ ] 4.1 将现有移动端probe整理为结构化Douyin/Appium adapter，补齐稳定商品/店铺ID、链接、主图、标题、SKU、价格和销量口径。
+- [ ] 4.1 将现有移动端probe整理为结构化Douyin/Appium adapter，按 `obsidian-kb/Features/competitor-monitor/Research/Douyin Share Link Identity.md` 已验证流程补齐稳定商品ID、规范化 `shareUrl/shareCode`、`provisional / confirmed / exhausted` 店铺身份状态、主图、标题、SKU、价格和销量口径；实现每正式日一次、最多连续3日、同日补跑不重复计数的店铺身份补采和审计升级。
 - [ ] 4.2 实现长原句、核心属性和放宽属性三层查询与自适应预算，限制每候选去重结果、人工复核数和每日搜索次数。
 - [ ] 4.3 实现`ComparableVariant`文本/视觉/SKU证据组合与`strict_same / similar / needs_review / excluded`输出。
 - [ ] 4.4 为一个真实候选建立10～20家独立店铺的竞争群；严格同款不足时如实输出，不以相似款补位。
@@ -62,6 +87,7 @@
 ## 7. Tracer 5：Web、Skill与人工反馈接入
 
 - [ ] 7.1 新增 `src/server/operations-routes.ts`，提供Run创建/恢复/状态/步骤/报告/审核API，并在 `src/server/main.ts` 挂载；SSE只传日志，Store返回事实状态。
+- [ ] 7.1A 为 Web/Skill/CLI 暴露统一的 `refresh_share_link` 操作入口，要求显式触发、只读能力、幂等审计和新证据版本，不允许改写历史报告。
 - [ ] 7.2 在Web新增今日运营、同行监控工作流、Run详情和报告历史页面，区分今日最新运行与最新完整报告。
 - [ ] 7.3 在Web实现`跟进 / 继续观察 / 排除 / 证据不足`审计事件和次日回流规则，禁止反馈绕过硬门槛。
 - [ ] 7.4 使用`skill-creator`创建并校验 `.agents/skills/competitor-monitor-operations/`，实现start/resume/status/repair/explain的薄脚本与按需references。

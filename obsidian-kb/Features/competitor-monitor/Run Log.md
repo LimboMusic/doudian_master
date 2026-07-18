@@ -1,5 +1,5 @@
 ---
-updated_at: "2026-07-17 01:17 +08:00"
+updated_at: "2026-07-17 16:27 +08:00"
 ---
 
 # Run Log — 同行潜力商品监控
@@ -13,6 +13,16 @@ updated_at: "2026-07-17 01:17 +08:00"
 - **降级路径**：原生节点无法点击时，可在分享面板结构断言通过后使用窗口比例坐标；断言失败时必须停止，不可盲点。
 - **排除结果**：当前商品页无可调试 WebView context，ADB clipboard 命令无实现，Activity dump/logcat 也未取得可靠链接。Appium 3 下使用 `mobile: clickGesture`，不使用出现协议不兼容的旧 `touchAction`。
 - **隐私与待解项**：不保存完整剪贴板文案、302 `Location` 或含联系人的分享截图。稳定店铺 `shopId` 尚未解决，不得用 `kol_id` 或展示名冒充。完整证据见 [[Research/Douyin Share Link Identity]]。
+- **参考脚本回归**：从 Obsidian `js` 代码块原样提取运行。首先验证非详情页会在点击前失败；随后修复「颜色分类」误判 SKU 弹层、「更多工具」可见但 XML 无文本两个问题。最终成功取得新短链 `D9hloDqqY1Y`和商品 ID `3827278785355579818`，三个 ID 字段一致，复制方式为 `native_node`。
+- **`shopId` 失败决策**：公开详情主路径和店铺分享链降级路径都失败时，商品保留为 `provisional`，允许单品观察与补采，禁止参与跨店计数、店铺去重、弱店突破和严格同款竞争群；补采成功后可审计升级为 `confirmed`。
+- **脚本可重复执行**：停止并重启 Appium 后，再次从 Obsidian `js` 代码块原样提取执行，成功生成新短链 `4q5qJocMGmk`，商品 ID 仍为 `3827278785355579818`，三字段一致且使用 `native_node`。
+- **报告链接契约**：快照保存规范化 `shareUrl/shareCode`；候选卡、详情和竞争群行必须可点击/复制分享短链。Top 5 缺链接以 `share_link_missing` 降级，旧报告不被新短链改写，完整剪贴板和302追踪参数禁止落盘。
+- **`provisional` 补采上限**：每个正式报告日最多补采一次，连续最多3日；同日 resume/force/辅助快照复用当日结果。成功立即审计升级 `confirmed`；三日失败转 `exhausted`并退出深挖配额，但保留商品、链接、快照和尝试历史。
+- **`exhausted` 重激活**：只允许新店铺身份证据类型、采集能力/schema 版本升级或可审计人工修复触发新周期。新分享短链、普通重新出现和日常重跑不得单独重置，必须保存 `reactivationTrigger` 和证据指纹。
+
+## 2026-07-17 — 历史短链失效与手动刷新
+
+- 只读验证失败显示 `share_link_expired`；仅显式 `refresh_share_link` 创建新证据版本，失败记为 `share_link_refresh_failed`，不回写历史报告。
 
 ## 2026-07-17 — 货源成本规则继续确认
 

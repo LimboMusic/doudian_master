@@ -99,6 +99,10 @@ runOperationWorkflow({
 
 每个Adapter返回结构化结果、数据源状态、schema版本、采集时间、警告和证据ID，不直接决定推荐。来源失败只降低可用结论，不能由另一个来源伪造字段补齐。
 
+Douyin adapter 的店铺身份状态使用 `provisional / confirmed / exhausted`。`provisional` 每个正式 `reportDate` 最多执行一次“公开结构化详情 → 店铺分享链”补采，同日 resume、force 或辅助快照复用当日尝试。连续3个正式日失败后转为 `exhausted`并退出深挖配额，但不删除商品、分享短链、快照或尝试历史。任一次成功立即以审计事件升级 `confirmed`并停止补采。
+
+`exhausted` 的重新激活必须有触发指纹：只接受新店铺身份证据类型、采集能力/schema 版本升级或可审计的人工修复请求，并以触发指纹创建关联新周期。普通重新出现、新分享短链或日常补跑不能重置计数，防止无限补采循环。
+
 ### 6. 规则引擎负责可重现判定
 
 `src/features/competitor-monitor/rules/` 使用纯函数计算可比快照、四类信号、硬门槛、候选状态、同款聚合、货源等级、成本、价格和回退计划。所有结果输出原因码、输入、阈值、实际值、置信度和规则版本。
@@ -122,6 +126,62 @@ reports/competitor-monitor/latest.html
 ```
 
 每Run目录不可覆盖。日期入口指向当天选定正式Run；“今日最新运行”和“最新完整报告”使用不同指针。tooltip只承载短解释，点击展开完整证据。筛选状态写入URL hash，离线打开无需服务端。
+
+抖音商品链接使用快照级 `shareUrl`，仅允许规范化的 `https://v.douyin.com/{shareCode}/`。快照同时保存 `shareCode`、`capturedAt`、`productId`、`matchedIdFields`和 `copyMethod`，不保存完整剪贴板或302 `Location`。候选卡、详情和竞争群商品行展示「打开抖音商品」、可选中短链文本与复制动作。`actionable_recommendation` 缺少有效 `shareUrl` 时使用 `share_link_missing` 降级，不得进入 Top 5。每个历史报告绑定当时快照的链接，后续采集的新短链不回写旧报告。
+
+历史短链的可达性只作为附加验证证据：验证得到过期/不可达时，报告在原链接旁显示 `share_link_expired` 警告、验证时间和原因，不触碰已生成的历史HTML。用户显式调用 `refresh_share_link` 才会启动只读 Appium 补采；成功创建新快照和链接版本，失败则记录 `share_link_refresh_failed`，后续报告可使用最新成功版本，历史manifest始终保持原样。
+
+`refresh_share_link` 是 Web、Skill、CLI 共用的统一操作入口。它必须挂在发现该候选的原日报 Run 下作为子 Step，沿用父 Run 的候选、旧快照、能力策略和审计链；不得为同一刷新请求创建脱离上下文的独立 Run。子 Step 仍需具备幂等键，成功/失败都只追加新证据或事件，不改写父 Run 已完成的历史产物。
+
+刷新幂等键由 `parentRunId + candidateId + operation=refresh_share_link` 组成。同一父 Run 内的重复请求若已有进行中的子 Step，则复用该 Step；若已有终态结果，则直接返回原结果，不再次启动 Appium。新的刷新尝试必须来自新的日报 Run 或明确的人工修复周期。
+
+历史 HTML 中的「刷新分享链接」按钮只调用统一 Operations API，并展示子 Step 的排队、运行、成功或失败状态；HTML 不直接启动 Appium，也不被原地改写。新快照和新链接由后续报告渲染，历史页面仅可显示“已有新证据”提示及其审计事件引用。
+
+由于历史 HTML 是离线可打开的静态产物，状态展示采用有界定时轮询 Operations API；不为该按钮新增 SSE 通道。轮询在终态、超时或页面关闭时停止，并保留最后一次服务端事实状态。
+
+轮询节奏固定为前 3 次每 2 秒一次，之后每 5 秒一次，最长 5 分钟；达到终态立即停止，超时记录 `refresh_status_timeout`，不得把“未收到响应”伪装成成功。
+
+页面生命周期与子 Step 生命周期解耦：用户关闭历史 HTML 只停止浏览器侧轮询，不取消或暂停后台刷新；重新打开报告时使用持久化 `stepId` 查询服务端最终状态，并继续轮询到终态或超时。
+
+统一 Operations API 另提供 `cancel_refresh_share_link`，仅允许对 `queued` 或 `running` 的刷新子 Step 发起协作式取消。协调器先写入取消请求并让 adapter 在安全边界停止；子进程树随后按既定取消策略回收。已成功、失败、取消或超时的终态不可撤销，取消请求和最终结果都写入审计事件。
+
+取消等待窗口为 10 秒：窗口内 adapter 正常退出则标记 `cancelled`；超过窗口仍无响应时，协调器强制终止该子进程树，标记 `cancelled_forced`，保存强制终止原因和进程回收结果。
+
+取消期间读到的部分剪贴板、重定向或页面片段只能写入隔离证据区，并与 `cancelled`/`cancelled_forced` Step 绑定；它们不能进入正式快照、不能生成新的 `shareUrl`，也不能覆盖旧链接。审计仍保留失败分类、采集时间和清理结果。
+
+隔离证据原始内容保留 30 天；清理后仅保留内容 hash、证据类型、采集时间、关联 Step 和失败原因，确保可审计但不长期保存敏感原文。
+
+到期清理作为每次日报 Run 开始前的协调器维护 Step 执行，不创建独立调度任务；清理本身有幂等键和审计事件，失败只影响维护 Step，不阻塞只读观察主流程。
+
+维护清理失败时只允许一次有界重试；重试仍失败则将维护层标记为 `maintenance_partial`，记录错误与待清理数量，继续启动日报的 `observe` 主流程。
+
+`maintenance_partial` 属于维护层质量警告，不改变日报 Run 的候选筛选、推荐结论或主状态；确定性 HTML 在顶部“数据质量/维护警告”区域显示状态、错误摘要、待清理数量和审计引用。
+
+协调器按正式日报日累计 `maintenance_partial` 连续天数；连续 3 个正式日报日出现时产生一次 `maintenance_degraded` 运营告警，但仍不阻塞日报。后续某个正式日报日维护恢复成功则清零连续计数，并记录恢复事件。
+
+第一阶段告警分发仅覆盖 Web 运营控制台和日报顶部；不接入企业微信、钉钉或其他外部通知渠道。告警事件仍写入统一审计流，为后续通知适配器保留稳定事件契约。
+
+Web 对 `maintenance_degraded` 提供“确认已读”操作；确认只追加 `acknowledgedBy`、`acknowledgedAt` 和可选备注，不改变告警状态、不停止告警显示，也不影响维护恢复计数。
+
+第一阶段不按角色区分确认权限：任何能够打开该 Web 页面的人都可以提交确认。为避免无审计记录，`acknowledgedBy` 至少保存浏览器会话标识（若用户主动填写则附加显示名），并保留 `acknowledgedAt` 与备注；这不等同于授予其他运营写操作权限。
+
+告警确认幂等键为 `alertId + browserSessionId`：同一会话首次确认创建确认记录，后续重复确认只更新备注和最后确认时间，不追加重复告警事件；不同会话仍可分别留下确认记录。
+
+告警确认记录与对应告警审计事件统一保留 365 天；到期按审计留存策略归档或清理，不影响日报历史 HTML 和正式快照。
+
+归档后的告警确认通过 Web 只读历史查询提供；不允许修改、删除或重新触发原告警事件，查询结果标记为 `archived` 并保留原审计引用。
+
+归档查询支持按正式日报日期范围、告警类型（如 `maintenance_degraded`）和候选 `candidateId` 筛选；筛选只影响读取结果，不改变归档数据。
+
+归档查询结果按 `occurredAt DESC, alertId DESC` 稳定排序并分页，每页 50 条；分页游标只读且绑定筛选条件，避免一次加载全部历史记录。
+
+归档查询支持按当前筛选条件导出全部归档字段，包括原始备注、浏览器会话标识、确认时间、告警字段和审计引用。导出必须记录筛选条件、导出时间、请求会话和结果 hash；凭据、完整剪贴板原文、302 `Location` 和设备参数等禁止进入导出。
+
+第一阶段导出格式为 UTF-8 CSV（带 BOM 以兼容 Excel）；列顺序固定，嵌套确认/审计字段序列化为稳定排序的 JSON 字符串列，日期统一使用 Asia/Shanghai 可读格式。
+
+CSV 文件名固定为 `competitor-alerts_{from}_{to}_{exportedAt}.csv`，其中 `{from}`、`{to}` 采用筛选日期范围的 `YYYYMMDD`，`{exportedAt}` 采用 Asia/Shanghai 的 `YYYYMMDD-HHmmss`；空日期范围显式使用 `all`，不使用随机 UUID。
+
+CSV 是一次性下载产物：服务端在请求时生成并返回，不将文件内容落盘、不提供后续重新下载。导出审计仍保留筛选条件、请求会话、导出时间、文件名与结果 hash。
 
 Web在 `src/server/operations-routes.ts` 暴露结构化Run/Step/报告/审核API，`web/`增加今日运营、工作流、运行详情、报告历史和审核界面。SSE只负责实时日志，Store才是刷新后的事实源。
 
