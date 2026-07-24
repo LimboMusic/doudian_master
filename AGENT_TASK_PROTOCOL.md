@@ -48,6 +48,8 @@
 
 
 
+
+
 - **2026-07-17T01:23:12+08:00** · `4e93128` · chore: 会话收尾 2026-07-16 17:23
 - **2026-07-17T01:23:13+08:00** · `e6af2d6` · chore: handoff (cursor hook)
 - **2026-07-18T15:28:49+08:00** · `996f0c6` · docs(competitor-monitor): lock share-link report and refresh ops contracts
@@ -55,6 +57,7 @@
 - **2026-07-24T21:35:35+08:00** · `a2b9dc2` · chore: 会话收尾 2026-07-24 13:35
 - **2026-07-24T21:35:42+08:00** · `837fa60` · chore: handoff (cursor hook)
 - **2026-07-24T21:51:18+08:00** · `29c0569` · chore: handoff (cursor hook)
+- **2026-07-24T22:13:02+08:00** · `bca977a` · chore: 会话收尾 2026-07-24 14:13
 
 <!-- harness:commit-log:end -->
 
@@ -65,6 +68,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -469,6 +474,29 @@ Date:   Fri Jul 24 21:51:18 2026 +0800
  AGENT_TASK_PROTOCOL.md |  90 ++++--------------------
  HANDOFF.json           | 186 +++----------------------------------------------
  2 files changed, 22 insertions(+), 254 deletions(-)
+
+~~~
+
+---
+
+#### `bca977a` · 2026-07-24 22:13:02 +0800 · chore: 会话收尾 2026-07-24 14:13
+
+_medium + stat_
+
+~~~text
+commit bca977a027db3f4db76015bdb3c304db6d198320
+Author: Cursor Hook <hook@local>
+Date:   Fri Jul 24 22:13:02 2026 +0800
+
+    chore: 会话收尾 2026-07-24 14:13
+    
+    你直接强制结束
+
+ HANDOFF.json                                       |  8 +++----
+ .../Live Blockers and Solutions 2026-07-24.md      | 19 ++++++++++++++++
+ reports/competitor-monitor/latest.html             |  4 ++--
+ scripts/_inspect-compass-bundle.ts                 | 25 ----------------------
+ 4 files changed, 25 insertions(+), 31 deletions(-)
 
 ~~~
 
