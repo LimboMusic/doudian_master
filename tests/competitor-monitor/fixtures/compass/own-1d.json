@@ -1,0 +1,12 @@
+{
+  "data": {
+    "list": [
+      {
+        "product_id": "9000111222",
+        "product_name": "本店测试商品",
+        "pay_cnt": 42,
+        "pay_amt": 1280.5
+      }
+    ]
+  }
+}

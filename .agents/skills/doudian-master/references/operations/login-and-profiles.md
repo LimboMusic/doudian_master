@@ -50,3 +50,10 @@ rtk powershell -NoProfile -Command "Get-Process msedge -ErrorAction SilentlyCont
 ```
 
 Do not kill `msedgewebview2` casually; desktop apps may own it.
+
+## Cross-Domain Session Export Lessons
+
+- When a task needs Compass, 服务市场, Xiaofeng, or 1688 in addition to 抖店, export from the same Edge persistent profile with `EDGE_USER_DATA_DIR=.data/edge-profile` and `rtk npm run dev -- --save-session=edge`.
+- A root `session.json` is preferred by the repo config when present. It can carry cross-domain cookies that the legacy `.data/storage-state.json` does not; keep it local and gitignored.
+- Xiaofeng must be entered through the Doudian workbench service market in the same context. Opening `xfdyorder.zzbtool.com` directly can produce an unbound shop even when the page itself loads.
+- Reaching the Compass page and having valid cookies does not prove the rank API is usable. Record the actual `market_hot_sale` response; `st/code=11001` means rate-limited/degraded and must not be converted to a successful empty report.

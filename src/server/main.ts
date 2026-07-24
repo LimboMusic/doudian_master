@@ -16,6 +16,11 @@ import {
   listFeatureJobRuns,
 } from "./feature-run-history.js";
 import { registerMobileRoutes, shutdownMobileJobs } from "./mobile-routes.js";
+import { registerOperationsRoutes } from "./operations-routes.js";
+import { registerWorkflow } from "../operations/index.js";
+import { createCompetitorMonitorWorkflow } from "../features/competitor-monitor/workflow.js";
+
+registerWorkflow(createCompetitorMonitorWorkflow());
 
 /** 与 CLI 一致加载仓库根 `.env`，子进程 `spawn` 才能继承 XF_* 等变量 */
 function skipRepoDotenv(): boolean {
@@ -349,6 +354,14 @@ async function main(): Promise<void> {
   });
 
   registerMobileRoutes(app, repoRoot);
+  registerOperationsRoutes(app);
+
+  // Offline HTML reports (observe workflow)
+  const reportsRoot = path.join(repoRoot, "reports", "competitor-monitor");
+  app.use(
+    "/reports/competitor-monitor",
+    express.static(reportsRoot, { fallthrough: true, index: false }),
+  );
 
   app.get("/api/jobs/:jobId/logs", (req, res) => {
     const job = jobs.get(req.params.jobId);

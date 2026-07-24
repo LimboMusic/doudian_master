@@ -1,0 +1,16 @@
+{
+  "data": {
+    "list": [
+      {
+        "search_word": "毛绒挂件",
+        "search_uv_rate": 0.18,
+        "search_show_ucnt": "10000-25000"
+      },
+      {
+        "search_word": "治愈玩偶",
+        "search_uv_rate": -0.05,
+        "search_show_ucnt": "5000-10000"
+      }
+    ]
+  }
+}

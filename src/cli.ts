@@ -13,14 +13,31 @@ import {
 } from "./utils/index.js";
 import { getFeature, listFeatures } from "./features/index.js";
 import type { Page } from "playwright";
+import {
+  getDefaultStore,
+  listWorkflowIds,
+  registerWorkflow,
+  runOperationWorkflow,
+} from "./operations/index.js";
+import {
+  COMPETITOR_MONITOR_DAILY,
+  createCompetitorMonitorWorkflow,
+} from "./features/competitor-monitor/workflow.js";
+
+registerWorkflow(createCompetitorMonitorWorkflow());
 
 function printHelp(): void {
   const ids = listFeatures()
     .map((f) => `  ${f.id.padEnd(16)} ${f.displayName}`)
     .join("\n");
+  const workflows = listWorkflowIds().join(", ") || COMPETITOR_MONITOR_DAILY;
   log.info(`用法:
   npm run dev -- --feature=<id>     执行某个页面功能
   npm run dev -- --list             列出全部功能
+  npm run dev -- --workflow=<id>    运营工作流（observe）
+      --mode=observe [--action=start|resume|status|repair|explain|refresh_share_link]
+      [--runId=] [--date=YYYY-MM-DD] [--force] [--fixture=<id>] [--shopId=]
+      [--candidateId=] [--expectedTitle=] [--douyinMode=fixture|live]
   npm run dev -- --save-session     打开浏览器，在终端按 Enter 后保存登录态
   npm run dev -- --save-session=watch  Chromium：监听导航，登录成功后自动刷新 STORAGE_STATE_PATH，按 Enter 退出
   npm run dev -- --save-session=edge  使用 Edge persistent profile 自动导出登录态（免扫码）
@@ -29,7 +46,89 @@ function printHelp(): void {
   调试可加 headed：PLAYWRIGHT_HEADED=1 npm run dev -- ...
 
 已注册功能:
-${ids}`);
+${ids}
+
+已注册工作流: ${workflows}`);
+}
+
+function argValue(argv: string[], name: string): string | undefined {
+  const hit = argv.find((a) => a.startsWith(`--${name}=`));
+  return hit?.split("=", 2)[1]?.trim();
+}
+
+async function runWorkflowCli(argv: string[]): Promise<void> {
+  const workflowId = argValue(argv, "workflow");
+  if (!workflowId) return;
+  const mode = (argValue(argv, "mode") ?? "observe") as "observe";
+  const action = (argValue(argv, "action") ?? "start").toLowerCase();
+  const runId = argValue(argv, "runId");
+  const date = argValue(argv, "date");
+  const shopId = argValue(argv, "shopId");
+  const fixtureId = argValue(argv, "fixture");
+  const force = argv.includes("--force");
+  const store = getDefaultStore();
+
+  if (action === "status") {
+    if (!runId) throw new Error("--runId required for status");
+    const run = await store.getRun(runId);
+    const steps = run ? await store.listSteps(runId) : [];
+    console.log(JSON.stringify({ run, steps }, null, 2));
+    return;
+  }
+
+  if (action === "refresh_share_link") {
+    if (!runId) throw new Error("--runId required for refresh_share_link");
+    const candidateId = argValue(argv, "candidateId");
+    if (!candidateId) throw new Error("--candidateId required for refresh_share_link");
+    const { requestRefreshShareLink } = await import(
+      "./features/competitor-monitor/refresh-share-link.js"
+    );
+    const modeRaw = argValue(argv, "douyinMode");
+    const result = await requestRefreshShareLink({
+      store,
+      parentRunId: runId,
+      candidateId,
+      expectedTitle: argValue(argv, "expectedTitle"),
+      mode: modeRaw === "live" || modeRaw === "fixture" ? modeRaw : undefined,
+    });
+    console.log(JSON.stringify(result, null, 2));
+    return;
+  }
+
+  if (action === "explain") {
+    if (!runId) throw new Error("--runId required for explain");
+    const evaluated = await store.readJsonArtifact(runId, "evidence/evaluated.json");
+    const annotations = await store.readJsonArtifact(runId, "evidence/annotations.json");
+    console.log(JSON.stringify({ evaluated, annotations }, null, 2));
+    return;
+  }
+
+  if (action === "repair") {
+    if (!runId) throw new Error("--runId required for repair");
+    const result = await runOperationWorkflow({
+      workflowId,
+      trigger: "repair",
+      mode,
+      runId,
+      fixtureId,
+      shopId,
+    });
+    console.log(JSON.stringify(result, null, 2));
+    return;
+  }
+
+  // start | resume
+  const result = await runOperationWorkflow({
+    workflowId,
+    trigger: action === "resume" ? "resume" : "manual",
+    mode,
+    runId: action === "resume" ? runId : runId,
+    date,
+    force,
+    fixtureId,
+    shopId,
+  });
+  console.log(JSON.stringify(result, null, 2));
 }
 
 function parseVia(argv: string[]): string | undefined {
@@ -122,6 +221,16 @@ async function main(): Promise<void> {
   if (argv.includes("--list")) {
     for (const f of listFeatures()) {
       log.info(`${f.id}\t${f.displayName}`);
+    }
+    return;
+  }
+
+  if (argValue(argv, "workflow")) {
+    try {
+      await runWorkflowCli(argv);
+    } catch (e) {
+      log.error(e);
+      process.exitCode = 1;
     }
     return;
   }

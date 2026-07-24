@@ -23,6 +23,17 @@
 - `set-direct-discount`: add product to direct-discount promotion.
 - `set-coupon-goods`: add product to coupon template.
 - `chain-smoke`: public smoke test.
+- `competitor-monitor`: 同行监控日报（只读 observe）。Prefer `--workflow=competitor-monitor-daily`. Read `.agents/skills/competitor-monitor-operations/SKILL.md`.
+
+## Workflow CLI
+
+```bash
+rtk npm run dev -- --workflow=competitor-monitor-daily --mode=observe --fixture=normal
+rtk npm run dev -- --workflow=competitor-monitor-daily --action=status --runId=<id>
+rtk npm run test:competitor-monitor
+```
+
+Web: `/operations/today`, `/operations/competitor-monitor`, `/operations/runs/:runId`, `/operations/reports`.
 
 ## Common Feature Invocations
 

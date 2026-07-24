@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { BarChart3, KeyRound, LayoutGrid, Smartphone, Zap } from "lucide-react";
+import {
+  BarChart3,
+  ClipboardList,
+  FileText,
+  KeyRound,
+  LayoutGrid,
+  Radar,
+  Smartphone,
+  Zap,
+} from "lucide-react";
 
 import { fetchFeatures } from "@/api/client";
 import type { FeatureRow } from "@/api/types";
@@ -9,6 +18,9 @@ import { Separator } from "@/components/ui/separator";
 import { SAVE_SESSION_FEATURE_ID } from "@/lib/feature-routes";
 
 const primaryNav = [
+  { to: "/operations/today", label: "今日运营", icon: ClipboardList },
+  { to: "/operations/competitor-monitor", label: "同行监控", icon: Radar },
+  { to: "/operations/reports", label: "报告历史", icon: FileText },
   { to: "/hooks", label: "Hooks 统计", icon: BarChart3 },
   { to: "/session", label: "登录态", icon: KeyRound },
   { to: "/mobile/mall-demo", label: "手机 · 商城演示", icon: Smartphone },
@@ -86,12 +98,12 @@ export function AdminShell() {
       <div className="flex min-h-svh min-w-0 flex-1 flex-col bg-background">
         <header className="sticky top-0 z-10 border-b bg-card/95 px-6 py-3 backdrop-blur supports-[backdrop-filter]:bg-card/80">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center text-sm text-muted-foreground">
               Vite 开发地址 <span className="font-mono text-foreground">5173</span>
               <Separator orientation="vertical" className="mx-2 hidden h-4 sm:inline-block" />
               <span className="hidden sm:inline">前后端请使用 </span>
               <code className="hidden rounded bg-muted px-1 py-0.5 text-xs sm:inline">npm run ui:dev</code>
-            </p>
+            </div>
           </div>
         </header>
         <main className="flex-1 overflow-auto p-6">

@@ -8,6 +8,7 @@ import { xfAliFindLowGoodsFeature } from "./xf-ali-find-low-goods/index.js";
 import { setDirectDiscountFeature } from "./set-direct-discount/index.js";
 import { setCouponGoodsFeature } from "./set-coupon-goods/index.js";
 import { editDraftGoodsFeature } from "./edit-draft-goods/index.js";
+import { competitorMonitorFeature } from "./competitor-monitor/index.js";
 
 /** 所有页面功能注册表：新增页面时在数组中追加一项即可 */
 export const features: FeatureModule[] = [
@@ -20,6 +21,7 @@ export const features: FeatureModule[] = [
   setDirectDiscountFeature,
   setCouponGoodsFeature,
   editDraftGoodsFeature,
+  competitorMonitorFeature,
 ];
 
 const byId = new Map(features.map((f) => [f.id, f]));

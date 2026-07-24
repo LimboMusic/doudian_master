@@ -32,7 +32,8 @@
     "harness:end": "node harness/cli/end-session.mjs",
     "harness:end:full": "node harness/cli/end-session.mjs --full",
     "harness:commit": "node harness/cli/commit.mjs",
-    "harness:test": "node --test \"harness/test/**/*.test.mjs\""
+    "harness:test": "node --test \"harness/test/**/*.test.mjs\"",
+    "test:competitor-monitor": "tsx --test tests/competitor-monitor/gate-a.test.ts tests/competitor-monitor/tracer2-compass.test.ts tests/competitor-monitor/tracer3-douyin.test.ts tests/competitor-monitor/tracer4-xiaofeng.test.ts tests/competitor-monitor/rules-and-feedback.test.ts tests/competitor-monitor/report-pointers.test.ts tests/operations/types-contract.test.ts tests/server/operations-routes.test.ts"
   },
   "dependencies": {
     "@radix-ui/react-scroll-area": "^1.2.10",

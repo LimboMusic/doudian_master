@@ -1,10 +1,20 @@
 ---
-updated_at: "2026-07-17 16:27 +08:00"
+updated_at: "2026-07-22 19:35 +08:00"
 ---
 
 # OpenSpec Change Log — 同行潜力商品监控
 
-> 本页记录从 Obsidian 产品设计进入 OpenSpec 的变更。OpenSpec 已创建并通过严格校验，但尚未获得“开始写代码”的实施授权。
+> OpenSpec change：`build-competitor-monitor-observe-workflow`。实现已推进至 Web/Skill/测试质量门；Codex 定时默认禁用待 3 日 soak。
+
+## 2026-07-22 — Tracer 5 Web / Skill / 质量门 / Gate C fixture
+
+- 完成 Operations API：`list runs`、`pointers`、`report`、`audit`、人工反馈；次日深挖优先级纯函数（跟进 2/5、证据不足补采、排除冷却；不可绕过硬门槛）。
+- Web：`/operations/today|competitor-monitor|runs/:runId|reports`；Skill：`.agents/skills/competitor-monitor-operations/`。
+- MCP registry 登记 `competitor-monitor`；`npm run test` / `test:competitor-monitor` / `ui:build` 通过。
+- Fixture Gate C runId：`c9781892-66d0-48ef-87d9-ad681c3acb12`；报告路径见 `reports/competitor-monitor/2026-07-22/...`（gitignore）。
+- 定时：`scripts/competitor-monitor-daily-schedule.mjs` + `.codex/automations/competitor-monitor-daily.md`，默认 `COMPETITOR_MONITOR_SCHEDULE_ENABLED` 未开。
+- Feature README：`src/features/competitor-monitor/README.md`。
+- 未决：真实登录 3 日 soak、3.6 连续正式快照日历、成本参数校准样本。
 
 ## 2026-07-17 — 抖音分享链接进入报告契约
 

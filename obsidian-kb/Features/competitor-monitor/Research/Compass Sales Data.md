@@ -74,6 +74,15 @@ updated_at: "2026-07-17 16:27 +08:00"
 - 实时爆品榜受到直播间流量强烈影响，必须保存载体/直播干扰标签。
 - 页面读取已验证，但稳定接口/token 与长期自动采集方式仍需在决策票据 #3 继续调查。
 
+## 2026-07-22 接口固化（Tracer 2）
+
+- 站点：`https://compass.jinritemai.com`（`fxg.jinritemai.com/shop/...` 同路径为 404）。
+- 商品榜 XHR：`/compass_api/shop/product/product_rank/market_hot_sale`（`data.data_result[]`，`product_info.id` / `pay_combo_cnt.value_range`）。
+- 行业搜索词：`/compass_api/shop/mall/search_analysis/industry_words/compass_rank_v3`。
+- 本店商品列表：`/compass_api/shop/product/product/product_list`。
+- 脱敏探针产物（gitignore）：`.data/competitor-monitor/evidence/compass-probe/`。
+- Day-1 正式快照已写入 `.data/competitor-monitor/formal-snapshots/`；任务 3.6 需连续 ≥4 个可比正式日。
+
 ## 推荐数据模型
 
 同行商品每日保存 `product_id / snapshot_date / window / rank / rank_change / sales_low / sales_high / pay_low / pay_high / click_low / click_high / conversion_low / conversion_high / price_band / shop / channel / first_seen / live_bias`。

@@ -22,6 +22,17 @@ function truthy(v: string | undefined): boolean {
 
 const root = process.cwd();
 
+function resolveSessionStatePath(): string {
+  const configured = (process.env.SESSION_JSON_PATH ?? "").trim();
+  if (configured) return path.resolve(root, configured);
+  for (const candidate of [path.join(root, "session.json"), path.join(root, ".data", "session.json")]) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  const configuredStorage = (process.env.STORAGE_STATE_PATH ?? "").trim();
+  if (configuredStorage) return path.resolve(root, configuredStorage);
+  return path.join(root, ".data", "storage-state.json");
+}
+
 /** 抖店后台默认入口（fxg.jinritemai.com，门户首页与商家后台同域） */
 export const DEFAULT_DOUDIAN_BASE_URL = "https://fxg.jinritemai.com";
 
@@ -48,9 +59,7 @@ export const appConfig = {
   /** 飞鸽客服 IM 站点（与后台域名不同，storageState 需含对应 Cookie） */
   imBaseUrl: envOrigin(process.env.DOUDIAN_IM_BASE_URL, "https://im.jinritemai.com"),
   /** Playwright storageState；晓风 zztool 与 fxg 不同域时可改用单独文件，例如 STORAGE_STATE_PATH=.data/storage-state-xf.json */
-  storageStatePath: process.env.STORAGE_STATE_PATH
-    ? path.resolve(root, process.env.STORAGE_STATE_PATH)
-    : path.join(root, ".data", "storage-state.json"),
+  storageStatePath: resolveSessionStatePath(),
   headed: truthy(process.env.PLAYWRIGHT_HEADED),
   /** 开启邮箱/密码自动登录（须同时配置 DOUDIAN_LOGIN_EMAIL / DOUDIAN_LOGIN_PASSWORD） */
   passwordLogin: truthy(process.env.DOUDIAN_PASSWORD_LOGIN),

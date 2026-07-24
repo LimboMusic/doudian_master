@@ -1,0 +1,22 @@
+{
+  "data": {
+    "list": [
+      {
+        "product_id": "7480011223344556677",
+        "product_name": "治愈系毛绒挂件 14cm 测试品",
+        "rank": 12,
+        "pay_cnt": "100-250",
+        "pay_amt": "1000-2500",
+        "shop_name": "PeerPlushShop",
+        "price_bin": "9.9-19.9"
+      },
+      {
+        "product_id": "7480011223344556688",
+        "product_name": "另一款挂件",
+        "rank": 18,
+        "pay_cnt": "50-100",
+        "shop_name": "OtherShop"
+      }
+    ]
+  }
+}

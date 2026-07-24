@@ -4,7 +4,7 @@
 
 新流程同时依赖三类运行环境：电商罗盘的抖店登录态/网络接口、Appium 的抖音移动端、晓风/1688 的 Edge persistent profile 与插件。一个 `FeatureModule.engine` 无法表达这些跨来源依赖，因此需要在现有 Feature 手动工具箱之上增加运营工作流层，而不是把全部逻辑继续塞进一个页面按钮。
 
-主要使用者是本机运营人员和 Codex Skill。第一阶段固定为 `observe`，允许读取、截图、计算、生成计划和报告，禁止任何平台写操作。
+主要使用者是本机运营人员和 Codex Skill。第一阶段固定为 `observe`，允许读取、截图、计算、生成计划和报告，禁止任何平台写操作。所有 `reportDate`、正式快照日、维护日和调度时间均使用 `Asia/Shanghai`；`reportDate` 是自然日。每天 17:00 后禁止启动新的 Step，已启动的原子 Step 可以安全收尾并生成 `partial` 报告；18～30 小时的正式快照间隔按本地日期差计算。
 
 ## 目标/非目标 (Goals / Non-Goals)
 
@@ -107,7 +107,7 @@ Douyin adapter 的店铺身份状态使用 `provisional / confirmed / exhausted`
 
 `src/features/competitor-monitor/rules/` 使用纯函数计算可比快照、四类信号、硬门槛、候选状态、同款聚合、货源等级、成本、价格和回退计划。所有结果输出原因码、输入、阈值、实际值、置信度和规则版本。
 
-Top 5使用词典式优先级：先满足 `actionable_recommendation`，再依次比较证据可信度、增长、跨店、价格可复制性和利润；不使用可抵消硬风险的黑盒总分。规则 fixtures覆盖边界和失败关闭。
+Top 5使用词典式优先级：先满足 `actionable_recommendation`，再依次比较证据可信度、增长、跨店、价格可复制性和利润；不使用可抵消硬风险的黑盒总分。报告最多展示 5 个可执行推荐，不足时不补位。可信严格同款群至少满足 3 家独立店铺形成市场广度或 2 家独立店铺同步增长；相似款不得替代严格同款。规则 fixtures覆盖边界和失败关闭。
 
 ### 7. Agent 只产生受约束注释
 
@@ -127,7 +127,7 @@ reports/competitor-monitor/latest.html
 
 每Run目录不可覆盖。日期入口指向当天选定正式Run；“今日最新运行”和“最新完整报告”使用不同指针。tooltip只承载短解释，点击展开完整证据。筛选状态写入URL hash，离线打开无需服务端。
 
-抖音商品链接使用快照级 `shareUrl`，仅允许规范化的 `https://v.douyin.com/{shareCode}/`。快照同时保存 `shareCode`、`capturedAt`、`productId`、`matchedIdFields`和 `copyMethod`，不保存完整剪贴板或302 `Location`。候选卡、详情和竞争群商品行展示「打开抖音商品」、可选中短链文本与复制动作。`actionable_recommendation` 缺少有效 `shareUrl` 时使用 `share_link_missing` 降级，不得进入 Top 5。每个历史报告绑定当时快照的链接，后续采集的新短链不回写旧报告。
+抖音商品链接使用快照级 `shareUrl`，并保存 `shareUrlSchemaVersion`。当前版本仅允许规范化的 `https://v.douyin.com/{shareCode}/`；未来格式变化通过新版本白名单扩展，旧快照按原版本解释，不静默重写。快照同时保存 `shareCode`、`capturedAt`、`productId`、`matchedIdFields`和 `copyMethod`，不保存完整剪贴板或302 `Location`。候选卡、详情和竞争群商品行展示「打开抖音商品」、可选中短链文本与复制动作。`actionable_recommendation` 缺少有效 `shareUrl` 时使用 `share_link_missing` 降级，不得进入 Top 5。每个历史报告绑定当时快照的链接，后续采集的新短链不回写旧报告。
 
 历史短链的可达性只作为附加验证证据：验证得到过期/不可达时，报告在原链接旁显示 `share_link_expired` 警告、验证时间和原因，不触碰已生成的历史HTML。用户显式调用 `refresh_share_link` 才会启动只读 Appium 补采；成功创建新快照和链接版本，失败则记录 `share_link_refresh_failed`，后续报告可使用最新成功版本，历史manifest始终保持原样。
 
@@ -195,7 +195,7 @@ Capability adapter声明 `read` 或 `write`。`observe`策略在调度前拒绝�
 
 ### 10. 定时任务最后创建
 
-只有离线、罗盘单候选、同款单候选、货源成本单候选和完整只读工作流通过后，才创建Codex automation。任务运行在本地项目环境，每天10:00开始、17:00硬截止；错过10:00但17:00前恢复则启动/续跑，之后不再启动当天采集。任务只返回状态、Top 5数量、警告和报告入口。
+只有离线、罗盘单候选、同款单候选、货源成本单候选和完整只读工作流通过后，才创建Codex automation。任务运行在本地项目环境，按 `Asia/Shanghai` 自然日每天10:00开始；17:00 后禁止启动新的 Step，已启动的原子 Step 可以安全收尾并生成 `partial` 报告。错过10:00但17:00前恢复则启动/续跑，之后不再启动当天采集。任务只返回状态、Top 5数量、警告和报告入口。
 
 ## 集成路径 (Integration path)
 

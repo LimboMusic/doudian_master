@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .env
+session.json
 .data/
 harness/harness.local.env
 *.log
@@ -9,6 +10,8 @@ test-results/
 .playwright/
 web/dist/
 docs/hook-usage-report.md
+reports/competitor-monitor/**/
+!reports/competitor-monitor/.gitkeep
 
 # Obsidian KB — 瞬时状态不入库，配置与笔记入库
 obsidian-kb/.obsidian/workspace.json

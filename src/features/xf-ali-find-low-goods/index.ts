@@ -403,6 +403,66 @@ async function clickXiaofengFromFuWuMarketPage(page: Page): Promise<boolean> {
       /* 忽略跨域 frame 等 */
     }
   }
+
+  // The service-market home does not always render a "常用服务" sidecar.
+  // Search from that bound market session instead of falling back to a
+  // standalone zzbtool URL, which loses the shop binding.
+  const searchInputs = page.locator(
+    "input[placeholder*='搜索'], input[aria-label*='搜索'], input[type='search'], input[type='text']",
+  );
+  const inputCount = await searchInputs.count().catch(() => 0);
+  for (let i = 0; i < inputCount; i++) {
+    const input = searchInputs.nth(i);
+    if (!(await input.isVisible({ timeout: 800 }).catch(() => false))) continue;
+    await input.fill("晓风");
+    await input.press("Enter").catch(() => {});
+    await page.waitForTimeout(5_000);
+    break;
+  }
+
+  // Search results expose a concrete service link. Prefer the 21527
+  // "商品管理搬家" entry; clicking a broad ancestor can leave us on the
+  // search-results page and falsely report a successful route.
+  const serviceLink = page
+    .locator("a")
+    .filter({ hasText: /晓风上货-商品管理搬家/ })
+    .first();
+  if (await serviceLink.isVisible({ timeout: 10_000 }).catch(() => false)) {
+    const href = await serviceLink.getAttribute("href").catch(() => null);
+    await serviceLink.click({ timeout: 15_000 }).catch(() => {});
+    await page.waitForURL(/\/detail(?:\?|$)/, { timeout: 15_000 }).catch(async () => {
+      if (href) {
+        const absolute = new URL(href, page.url()).toString();
+        await page.goto(absolute, { waitUntil: "domcontentloaded", timeout: 60_000 }).catch(() => {});
+      }
+    });
+    await page.waitForTimeout(1_500);
+    return /fuwu\.jinritemai\.com\/detail(?:\?|$)/.test(page.url());
+  }
+
+  // The result card can be rendered by a virtualized list and be absent from
+  // Playwright's DOM while its stable service link is already known from the
+  // market search route. Keep the same bound browser context and enter the
+  // Xiaofeng service detail page explicitly; never jump straight to zzbtool.
+  await page.goto(
+    "https://fuwu.jinritemai.com/detail?service_id=21527&searchKey=%E6%99%93%E9%A3%8E&isSearch=true&from=fwsc.search.ultra.service",
+    { waitUntil: "domcontentloaded", timeout: 60_000 },
+  ).catch(() => {});
+  await page.waitForTimeout(1_500);
+  if (/fuwu\.jinritemai\.com\/detail(?:\?|$)/.test(page.url())) return true;
+
+  const searchResultRe = /晓风上货|晓风agent|晓风商品优化/;
+  for (const frame of page.frames()) {
+    const result = frame
+      .locator("a, button, [role='link'], [role='button'], div")
+      .filter({ hasText: searchResultRe })
+      .first();
+    if (await result.isVisible({ timeout: 1_500 }).catch(() => false)) {
+      await result.click({ timeout: 10_000, force: true }).catch(() => {});
+      await page.waitForTimeout(2_000);
+      return /fuwu\.jinritemai\.com\/detail(?:\?|$)/.test(page.url());
+    }
+  }
   return false;
 }
 
@@ -418,7 +478,7 @@ export async function navigateViaDouyinServiceMarket(
     (process.env.XF_SERVICE_MARKET_URL || "").trim() ||
     (() => {
       const p = (process.env.XF_SERVICE_MARKET_PATH || "").trim();
-      if (!p) return "";
+      if (!p) return "https://fuwu.jinritemai.com/";
       const origin = appConfig.baseUrl.replace(/\/$/, "");
       const pathPart = p.startsWith("/") ? p : `/${p}`;
       return `${origin}${pathPart}`;

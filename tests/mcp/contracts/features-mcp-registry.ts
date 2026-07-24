@@ -75,9 +75,16 @@ export const FEATURE_MCP_REGISTRY: readonly FeatureMcpRegistryEntry[] = [
   },
   {
     id: "edit-draft-goods",
-    displayName: "编辑草稿商品（改标题/无品牌/裁主图/删详情图/保存）",
+    displayName: "编辑草稿商品（改标题/无品牌/裁主图/年龄/删详情图/默认存草稿·EDIT_DRAFT_PUBLISH=1发布）",
     featureModulePath: "src/features/edit-draft-goods/index.ts",
     protocolMarkdown: "tests/mcp/features/edit-draft-goods.md",
     needsStorageState: true,
+  },
+  {
+    id: "competitor-monitor",
+    displayName: "同行监控日报（只读 observe）",
+    featureModulePath: "src/features/competitor-monitor/index.ts",
+    protocolMarkdown: "tests/mcp/features/competitor-monitor.md",
+    needsStorageState: false,
   },
 ] as const;

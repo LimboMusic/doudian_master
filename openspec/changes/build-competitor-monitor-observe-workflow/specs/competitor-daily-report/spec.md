@@ -19,7 +19,7 @@
 - **THEN** 候选不得进入Top 5，并在观察或排除分区展示原因
 
 ### Requirement: 报告保留可查看的抖音分享短链
-系统 SHALL 将每次采集得到的抖音分享短链作为不可变快照证据保存，并在候选卡片、候选详情和同款竞争群商品行中提供可点击与可复制的 `shareUrl`。
+系统 SHALL 将每次采集得到的抖音分享短链作为不可变快照证据保存，并在候选卡片、候选详情和同款竞争群商品行中提供可点击与可复制的 `shareUrl`；每个链接必须保存 `shareUrlSchemaVersion`。
 
 #### Scenario: 展示已校验分享链接
 - **WHEN** 商品快照包含通过剪贴板新鲜度和商品ID交叉校验的 `shareUrl`
@@ -27,7 +27,7 @@
 
 #### Scenario: 规范化与脱敏
 - **WHEN** 分享链接进入快照或报告manifest
-- **THEN** 只接受 `https://v.douyin.com/{shareCode}/` 形式，去除query与fragment，禁止保存或渲染完整剪贴板文案、302 `Location`、追踪参数和设备参数
+- **THEN** 按 `shareUrlSchemaVersion` 校验；当前版本只接受 `https://v.douyin.com/{shareCode}/` 形式，去除query与fragment，禁止保存或渲染完整剪贴板文案、302 `Location`、追踪参数和设备参数；未来格式变化必须通过新版本白名单扩展，不能静默改写旧快照
 
 #### Scenario: 可执行候选缺少链接
 - **WHEN** 候选准备进入 `actionable_recommendation` 或 Top 5，但没有有效 `shareUrl`

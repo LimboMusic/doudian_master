@@ -19,7 +19,7 @@ Web、`doudian-master` 和 `competitor-monitor-operations` Skill SHALL 调用同
 - **THEN** 系统最多连续3天优先补采缺失证据，不扣除潜力分且不直接晋级
 
 ### Requirement: 白天定时任务在交付门后启用
-系统 SHALL 仅在前置端到端Gate通过后创建Codex定时任务；任务每天10:00启动，17:00硬截止，并在本地项目环境运行。
+系统 SHALL 仅在前置端到端Gate通过后创建Codex定时任务；所有调度时间使用 `Asia/Shanghai`，任务按自然日每天10:00启动，17:00 后禁止启动新的 Step，已启动的原子 Step 可以安全收尾并生成 `partial` 报告，并在本地项目环境运行。
 
 #### Scenario: 17点前恢复环境
 - **WHEN** 10:00错过执行但本地环境在17:00前恢复
@@ -35,4 +35,3 @@ Web、`doudian-master` 和 `competitor-monitor-operations` Skill SHALL 调用同
 #### Scenario: 系统Edge被占用
 - **WHEN** 晓风步骤只能使用正在被用户占用的系统Edge profile
 - **THEN** 该步骤降级并生成partial报告，不强制关闭Edge
-
