@@ -42,10 +42,13 @@
 
 
 
+
+
 - **2026-07-17T01:23:12+08:00** · `4e93128` · chore: 会话收尾 2026-07-16 17:23
 - **2026-07-17T01:23:13+08:00** · `e6af2d6` · chore: handoff (cursor hook)
 - **2026-07-18T15:28:49+08:00** · `996f0c6` · docs(competitor-monitor): lock share-link report and refresh ops contracts
 - **2026-07-18T15:41:49+08:00** · `b35716c` · docs(competitor-monitor): lock CSV export 10k limit contract
+- **2026-07-24T21:35:35+08:00** · `a2b9dc2` · chore: 会话收尾 2026-07-24 13:35
 
 <!-- harness:commit-log:end -->
 
@@ -56,6 +59,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -242,6 +247,180 @@ Date:   Sat Jul 18 15:41:49 2026 +0800
  .../specs/competitor-daily-report/spec.md                             | 4 ++++
  openspec/changes/build-competitor-monitor-observe-workflow/tasks.md   | 1 +
  7 files changed, 13 insertions(+)
+
+~~~
+
+---
+
+#### `a2b9dc2` · 2026-07-24 21:35:35 +0800 · chore: 会话收尾 2026-07-24 13:35
+
+_medium + stat_
+
+~~~text
+commit a2b9dc23bc9fb3c9fe1b9d0715a8db943989e64d
+Author: Cursor Hook <hook@local>
+Date:   Fri Jul 24 21:35:35 2026 +0800
+
+    chore: 会话收尾 2026-07-24 13:35
+    
+    现在再试试 应该已经好了
+
+ .../skills/competitor-monitor-operations/SKILL.md  |  55 ++
+ .../references/commands.md                         |  24 +
+ .../references/observe-boundary.md                 |   7 +
+ .../scripts/explain-run.mjs                        |  26 +
+ .../scripts/repair-run.mjs                         |  26 +
+ .../scripts/resume-run.mjs                         |  26 +
+ .../scripts/start-daily.mjs                        |  30 +
+ .../scripts/status-run.mjs                         |  26 +
+ .agents/skills/doudian-master/SKILL.md             |  17 +
+ .../references/indexes/features-and-commands.md    |  11 +
+ .../references/operations/login-and-profiles.md    |   7 +
+ .agents/skills/ui-evaluator/SKILL.md               | 488 +++++++++++
+ .claude/commands/opsx/apply.md                     |   5 +-
+ .claude/commands/opsx/archive.md                   |   5 +-
+ .claude/commands/opsx/explore.md                   |   3 +
+ .claude/commands/opsx/propose.md                   |   3 +
+ .claude/commands/opsx/sync.md                      |   5 +-
+ .../skills/competitor-monitor-operations/SKILL.md  |  47 ++
+ .../references/commands.md                         |  24 +
+ .../references/observe-boundary.md                 |   7 +
+ .../scripts/explain-run.mjs                        |  26 +
+ .../scripts/repair-run.mjs                         |  26 +
+ .../scripts/resume-run.mjs                         |  26 +
+ .../scripts/start-daily.mjs                        |  30 +
+ .../scripts/status-run.mjs                         |  26 +
+ .claude/skills/openspec-apply-change/SKILL.md      |   7 +-
+ .claude/skills/openspec-archive-change/SKILL.md    |   7 +-
+ .claude/skills/openspec-explore/SKILL.md           |   5 +-
+ .claude/skills/openspec-propose/SKILL.md           |   5 +-
+ .claude/skills/openspec-sync-specs/SKILL.md        |   7 +-
+ .codex/automations/competitor-monitor-daily.md     |  39 +
+ .cursor/commands/opsx-apply.md                     |   4 +-
+ .cursor/commands/opsx-archive.md                   |   4 +-
+ .cursor/commands/opsx-explore.md                   |   2 +
+ .cursor/commands/opsx-propose.md                   |   2 +
+ .cursor/commands/opsx-sync.md                      |   4 +-
+ .cursor/skills/openspec-apply-change/SKILL.md      |   7 +-
+ .cursor/skills/openspec-archive-change/SKILL.md    |   7 +-
+ .cursor/skills/openspec-explore/SKILL.md           |   5 +-
+ .cursor/skills/openspec-propose/SKILL.md           |   5 +-
+ .cursor/skills/openspec-sync-specs/SKILL.md        |   7 +-
+ .env.example                                       |  32 +
+ .gitignore                                         |   3 +
+ .serena/project.yml                                |  77 +-
+ HANDOFF.json                                       |   8 +-
+ .../Features/competitor-monitor/Decision Map.md    |  10 +-
+ .../competitor-monitor/OpenSpec/Change Log.md      |  14 +-
+ .../Phase 1 Observe Implementation Plan.md         |  34 +-
+ obsidian-kb/Features/competitor-monitor/README.md  | 136 ++--
+ .../Research/Compass Sales Data.md                 |   9 +
+ .../Live Blockers and Solutions 2026-07-24.md      | 107 +++
+ .../Research/Network Routing DIRECT Playbook.md    |  26 +
+ obsidian-kb/Features/competitor-monitor/Run Log.md |  49 +-
+ .../design.md                                      |   8 +-
+ .../proposal.md                                    |   4 +-
+ .../screenshots/android-baseline-hierarchy.xml     |   2 +
+ .../screenshots/android-baseline.png               | Bin 0 -> 1865152 bytes
+ .../screenshots/report-html-0536813f.png           | Bin 0 -> 125458 bytes
+ .../screenshots/reports-narrow-390.png             | Bin 0 -> 44898 bytes
+ .../screenshots/run-detail-0536813f.png            | Bin 0 -> 61961 bytes
+ .../specs/competitor-daily-report/spec.md          |   4 +-
+ .../specs/competitor-market-observation/spec.md    |   6 +-
+ .../specs/competitor-operations-control/spec.md    |   3 +-
+ .../tasks.md                                       | 182 ++---
+ .../ui-contract.md                                 | 193 +++++
+ .../ui-feedback.md                                 | 186 +++++
+ package.json                                       |   3 +-
+ reports/competitor-monitor/.gitkeep                |   1 +
+ reports/competitor-monitor/latest-complete.html    |   2 +
+ reports/competitor-monitor/latest.html             |   2 +
+ scripts/_inspect-compass-bundle.ts                 |  25 +
+ scripts/check-browser-collect.ts                   |  29 +
+ scripts/check-compass-parse.ts                     |  28 +
+ scripts/competitor-monitor-daily-schedule.mjs      |  71 ++
+ scripts/import-compass-credential.ts               |  39 +
+ scripts/probe-compass-rank.ts                      | 288 +++++++
+ scripts/probe-compass-urls.ts                      |  62 ++
+ src/cli.ts                                         | 111 ++-
+ src/features/competitor-monitor/README.md          |  56 ++
+ .../adapters/compass/browser-collect.ts            | 356 ++++++++
+ .../competitor-monitor/adapters/compass/client.ts  | 153 ++++
+ .../adapters/compass/contract.ts                   |  92 +++
+ .../adapters/compass/credentials.ts                | 253 ++++++
+ .../adapters/compass/formal-snapshots.ts           | 102 +++
+ .../competitor-monitor/adapters/compass/index.ts   | 490 +++++++++++
+ .../competitor-monitor/adapters/compass/parse.ts   | 431 ++++++++++
+ .../adapters/compass/preflight.ts                  | 190 +++++
+ .../adapters/douyin-app/deep-dive.ts               | 154 ++++
+ .../adapters/douyin-app/identity.ts                | 184 +++++
+ .../adapters/douyin-app/index.ts                   | 184 +++++
+ .../adapters/douyin-app/product-detail.ts          | 178 ++++
+ .../adapters/douyin-app/screenshots.ts             | 145 ++++
+ .../adapters/douyin-app/search.ts                  | 203 +++++
+ .../adapters/douyin-app/share-collect.ts           | 237 ++++++
+ .../adapters/douyin-app/shop-identity.ts           | 119 +++
+ .../adapters/douyin-app/variant-match.ts           |  70 ++
+ .../adapters/douyin-app/weak-shop.ts               |  78 ++
+ .../adapters/xiaofeng/capability.ts                | 138 ++++
+ .../adapters/xiaofeng/collect.ts                   | 341 ++++++++
+ .../competitor-monitor/adapters/xiaofeng/index.ts  |  11 +
+ src/features/competitor-monitor/agent/index.ts     | 163 ++++
+ src/features/competitor-monitor/config.ts          |  95 +++
+ src/features/competitor-monitor/domain/index.ts    | 299 +++++++
+ src/features/competitor-monitor/feedback.ts        | 110 +++
+ src/features/competitor-monitor/fixtures.ts        | 337 ++++++++
+ src/features/competitor-monitor/index.ts           |  32 +
+ src/features/competitor-monitor/maintenance.ts     | 407 ++++++++++
+ .../competitor-monitor/refresh-share-link.ts       | 235 ++++++
+ src/features/competitor-monitor/report/index.ts    | 391 +++++++++
+ src/features/competitor-monitor/retention.ts       | 108 +++
+ src/features/competitor-monitor/rules/aggregate.ts | 111 +++
+ .../competitor-monitor/rules/feedback-priority.ts  | 196 +++++
+ src/features/competitor-monitor/rules/index.ts     |   5 +
+ src/features/competitor-monitor/rules/pricing.ts   |  80 ++
+ src/features/competitor-monitor/rules/signals.ts   | 163 ++++
+ src/features/competitor-monitor/rules/snapshots.ts | 149 ++++
+ src/features/competitor-monitor/workflow.ts        | 897 +++++++++++++++++++++
+ src/features/index.ts                              |   2 +
+ src/features/xf-ali-find-low-goods/index.ts        |  62 +-
+ src/operations/index.ts                            |  79 ++
+ src/operations/runtime/errors.ts                   |  32 +
+ src/operations/runtime/policy.ts                   | 112 +++
+ src/operations/runtime/runner.ts                   | 419 ++++++++++
+ src/operations/runtime/store.ts                    | 361 +++++++++
+ src/operations/runtime/time.ts                     |  90 +++
+ src/operations/types.ts                            | 211 +++++
+ src/server/main.ts                                 |  13 +
+ src/server/operations-routes.ts                    | 351 ++++++++
+ src/utils/config.ts                                |  15 +-
+ .../fixtures/compass/own-1d.json                   |  12 +
+ .../fixtures/compass/rank-1d.json                  |  22 +
+ .../fixtures/compass/rank-30d.json                 |  13 +
+ .../fixtures/compass/rank-7d.json                  |  13 +
+ .../fixtures/compass/search-7d.json                |  16 +
+ tests/competitor-monitor/gate-a.test.ts            | 431 ++++++++++
+ tests/competitor-monitor/report-pointers.test.ts   | 115 +++
+ .../competitor-monitor/rules-and-feedback.test.ts  | 286 +++++++
+ tests/competitor-monitor/tracer2-compass.test.ts   | 302 +++++++
+ tests/competitor-monitor/tracer3-douyin.test.ts    | 190 +++++
+ tests/competitor-monitor/tracer4-xiaofeng.test.ts  | 155 ++++
+ tests/fixtures/competitor-monitor/README.md        |  13 +
+ tests/fixtures/competitor-monitor/index.json       |  12 +
+ tests/mcp/contracts/features-mcp-registry.ts       |   9 +-
+ tests/mcp/features/competitor-monitor.md           |  70 ++
+ tests/operations/types-contract.test.ts            |  75 ++
+ tests/server/operations-routes.test.ts             | 116 +++
+ web/src/App.tsx                                    |  10 +-
+ web/src/api/operations-client.ts                   | 197 +++++
+ web/src/api/operations-types.ts                    | 121 +++
+ .../operations/CandidateFeedbackPanel.tsx          | 103 +++
+ web/src/layouts/AdminShell.tsx                     |  18 +-
+ .../operations/CompetitorMonitorWorkflowPage.tsx   | 201 +++++
+ web/src/pages/operations/ReportHistoryPage.tsx     | 161 ++++
+ web/src/pages/operations/RunDetailPage.tsx         | 191 +++++
+ web/src/pages/operations/TodayOpsPage.tsx          | 206 +++++
+ 155 files changed, 15319 insertions(+), 276 deletions(-)
 
 ~~~
 
