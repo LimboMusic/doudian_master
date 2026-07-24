@@ -105,3 +105,22 @@ rtk npm run test:competitor-monitor
 ## 后续恢复条件
 
 Compass 服务端解除 `11001` 限流后，使用同一 `session.json` 重新执行 live observe；先确认 `rankRows > 0`，再执行完整日报，并按报告 manifest 逐字段核算真实覆盖率。若仍无榜单行，继续保持 `PARTIAL`，不得标记目标完成。
+## Latest retry after cooldown
+
+- Run: `429e3541-692c-4115-a869-b97bce008603`
+- Started: `2026-07-24 21:52` (Asia/Shanghai); completed after approximately five minutes.
+- Compass collection respected the new `30s` request cooldown. The run completed with `dataSources.compass=degraded`, `candidateCount=0`, and no formal report selected.
+- Evidence warnings: `compass_preflight_degraded`, `browser_rank_xhr_timeout`, `browser_rank_7d_xhr_timeout`, `browser_rank_30d_xhr_timeout`, `rank_1d_live_missing`, `rank_7d_live_missing`, `rank_30d_live_missing`, `no_rank_candidate`.
+- Report: `reports/competitor-monitor/2026-07-24/429e3541-692c-4115-a869-b97bce008603/index.html`
+- Conclusion: increasing the interval prevented an aggressive retry burst, but did not remove the Compass-side blocker. This run is not a 95% real-data success and must remain partial/degraded.
+## Page-level API verification
+
+- Probe time: `2026-07-24`; page title: `商品排行-总榜-抖音电商罗盘`; final URL: `https://compass.jinritemai.com/shop/chance/product-rank`; no login wall and no 404.
+- The real page request is `GET /compass_api/shop/product/product_rank/market_hot_sale` with the expected rank/date/filter query keys.
+- The response is `HTTP 200` but the body is `{ "code": 11001, "st": 11001, "data": null, "msg": "当前网络不稳定，请稍后再试" }`.
+- Conclusion: the collector is using the page's current API path; `candidateCount=0` is caused by the platform response/rate-limit or permission gate, not by selecting the wrong endpoint. The page screenshot also shows the rank table area empty.
+## User browser comparison
+
+- User-provided screenshot shows the same `product-rank` route and date range with real rows under the active shop `抱抱玩具屋`.
+- Therefore the earlier conclusion is refined: the endpoint path is correct, but the automation context is not equivalent to the user's active browser context. `session.json` may lack the active shop binding or fresh browser-generated signing/session state even though the page can load.
+- A system Edge persistent-profile probe was not run because the user's Edge profile was open and locked; do not force-close the user's browser. Next proof step is to reuse the active profile after the user closes Edge, or export fresh state from that exact active shop context.
