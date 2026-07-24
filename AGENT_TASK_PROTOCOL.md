@@ -44,11 +44,14 @@
 
 
 
+
+
 - **2026-07-17T01:23:12+08:00** · `4e93128` · chore: 会话收尾 2026-07-16 17:23
 - **2026-07-17T01:23:13+08:00** · `e6af2d6` · chore: handoff (cursor hook)
 - **2026-07-18T15:28:49+08:00** · `996f0c6` · docs(competitor-monitor): lock share-link report and refresh ops contracts
 - **2026-07-18T15:41:49+08:00** · `b35716c` · docs(competitor-monitor): lock CSV export 10k limit contract
 - **2026-07-24T21:35:35+08:00** · `a2b9dc2` · chore: 会话收尾 2026-07-24 13:35
+- **2026-07-24T21:35:42+08:00** · `837fa60` · chore: handoff (cursor hook)
 
 <!-- harness:commit-log:end -->
 
@@ -59,6 +62,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -421,6 +426,25 @@ Date:   Fri Jul 24 21:35:35 2026 +0800
  web/src/pages/operations/RunDetailPage.tsx         | 191 +++++
  web/src/pages/operations/TodayOpsPage.tsx          | 206 +++++
  155 files changed, 15319 insertions(+), 276 deletions(-)
+
+~~~
+
+---
+
+#### `837fa60` · 2026-07-24 21:35:42 +0800 · chore: handoff (cursor hook)
+
+_medium + stat_
+
+~~~text
+commit 837fa60143b09d35079b79b64adf81ff8dcdeeae
+Author: Cursor Hook <hook@local>
+Date:   Fri Jul 24 21:35:42 2026 +0800
+
+    chore: handoff (cursor hook)
+
+ AGENT_TASK_PROTOCOL.md | 155 ++++++++++++++++++------------------
+ HANDOFF.json           | 212 +++++++++++++++++++++++++++++++++----------------
+ 2 files changed, 220 insertions(+), 147 deletions(-)
 
 ~~~
 
