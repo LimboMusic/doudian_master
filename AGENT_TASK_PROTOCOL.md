@@ -459,11 +459,11 @@ Date:   Fri Jul 24 21:35:42 2026 +0800
 
 <!-- harness:auto:start -->
 
-- **本地时间**：`2026-07-24 21:35`
+- **本地时间**：`2026-07-24 21:51`
 - **handoff_tier**：`fast`
 - **session_prompt**：`现在再试试 应该已经好了`
-- **hook_note**：`已检测收尾关键词（tier=fast）。 已执行 git add -A 并提交。`
-- **head_short**：`e02188b`
+- **hook_note**：`已检测收尾关键词（tier=fast）。 工作区无变更，已跳过 commit。`
+- **head_short**：`64d924c`
 - **conversation_id**：`(空)`
 
 **git_digest_excerpt**
@@ -472,90 +472,28 @@ Date:   Fri Jul 24 21:35:42 2026 +0800
 #### `git status -sb`
 
 ```text
-## main...origin/main [ahead 2]
+## main...origin/main [ahead 4]
 ```
 
-#### 自上一 Session 起的新提交（`a7da53e…→e02188b`）
+*锚点与 HEAD 一致（自上次记录以来尚未产生新提交）* **最近 15 条提交：**
 
 ```text
+64d924c chore: sync handoff files
+837fa60 chore: handoff (cursor hook)
 e02188b chore: sync handoff files
 a2b9dc2 chore: 会话收尾 2026-07-24 13:35
 cb6d5cc chore: sync handoff files
 b35716c docs(competitor-monitor): lock CSV export 10k limit contract
 4870df9 chore: sync handoff files
 996f0c6 docs(competitor-monitor): lock share-link report and refresh ops contracts
+a7da53e chore: sync handoff files
+e6af2d6 chore: handoff (cursor hook)
+adf589e chore: sync handoff files
+4e93128 chore: 会话收尾 2026-07-16 17:23
+a4753f3 chore: sync handoff files
+d17f1f3 feat(edit-draft-goods): save draft by default and harden edit flow
+d0a18ee chore: sync handoff files
 ```
-
-#### 上述提交的累计 `diff --stat`
-
-```text
-.../skills/competitor-monitor-operations/SKILL.md  |  55 ++
- .../references/commands.md                         |  24 +
- .../references/observe-boundary.md                 |   7 +
- .../scripts/explain-run.mjs                        |  26 +
- .../scripts/repair-run.mjs                         |  26 +
- .../scripts/resume-run.mjs                         |  26 +
- .../scripts/start-daily.mjs                        |  30 +
- .../scripts/status-run.mjs                         |  26 +
- .agents/skills/doudian-master/SKILL.md             |  17 +
- .../references/indexes/features-and-commands.md    |  11 +
- .../references/operations/login-and-profiles.md    |   7 +
- .agents/skills/ui-evaluator/SKILL.md               | 488 +++++++++++
- .claude/commands/opsx/apply.md                     |   5 +-
- .claude/commands/opsx/archive.md                   |   5 +-
- .claude/commands/opsx/explore.md                   |   3 +
- .claude/commands/opsx/propose.md                   |   3 +
- .claude/commands/opsx/sync.md                      |   5 +-
- .../skills/competitor-monitor-operations/SKILL.md  |  47 ++
- .../references/commands.md                         |  24 +
- .../references/observe-boundary.md                 |   7 +
- .../scripts/explain-run.mjs                        |  26 +
- .../scripts/repair-run.mjs                         |  26 +
- .../scripts/resume-run.mjs                         |  26 +
- .../scripts/start-daily.mjs                        |  30 +
- .../scripts/status-run.mjs                         |  26 +
- .claude/skills/openspec-apply-change/SKILL.md      |   7 +-
- .claude/skills/openspec-archive-change/SKILL.md    |   7 +-
- .claude/skills/openspec-explore/SKILL.md           |   5 +-
- .claude/skills/openspec-propose/SKILL.md           |   5 +-
- .claude/skills/openspec-sync-specs/SKILL.md        |   7 +-
- .codex/automations/competitor-monitor-daily.md     |  39 +
- .cursor/commands/opsx-apply.md                     |   4 +-
- .cursor/commands/opsx-archive.md                   |   4 +-
- .cursor/commands/opsx-explore.md                   |   2 +
- .cursor/commands/opsx-propose.md                   |   2 +
- .cursor/commands/opsx-sync.md                      |   4 +-
- .cursor/skills/openspec-apply-change/SKILL.md      |   7 +-
- .cursor/skills/openspec-archive-change/SKILL.md    |   7 +-
- .cursor/skills/openspec-explore/SKILL.md           |   5 +-
- .cursor/skills/openspec-propose/SKILL.md           |   5 +-
- .cursor/skills/openspec-sync-specs/SKILL.md        |   7 +-
- .env.example                                       |  32 +
- .gitignore                                         |   3 +
- .serena/project.yml                                |  77 +-
- AGENT_TASK_PROTOCOL.md                             | 265 ++++++
- HANDOFF.json                                       |   8 +-
- obsidian-kb/AGENTS.md                              |   2 +-
- obsidian-kb/Features/competitor-monitor/CONTEXT.md |   2 +-
- .../Features/competitor-monitor/Decision Map.md    |  74 +-
- .../competitor-monitor/OpenSpec/Change Log.md      |  57 +-
- .../Phase 1 Observe Implementation Plan.md         |  38 +-
- obsidian-kb/Features/competitor-monitor/README.md  | 198 +++--
- .../Research/Compass Demand Signals.md             |   2 +-
- .../Research/Compass Sales Data.md                 |  11 +-
- .../Research/Douyin Share Link Identity.md         | 375 ++++++++-
- .../Live Blockers and Solutions 2026-07-24.md      | 107 +++
- .../Research/Network Routing DIRECT Playbook.md    |  26 +
- obsidian-kb/Features/competitor-monitor/Run Log.md |  59 +-
- .../xf-ali-find-low-goods/OpenSpec/Change Log.md   |   2 +-
- .../Features/xf-ali-find-low-goods/README.md       |   2 +-
- .../Features/xf-ali-find-low-goods/Run Log.md      |   2 +-
- obsidian-kb/Platform/Code Standards.md             |   2 +-
- obsidian-kb/Platform/Harness.md                    |   2 +-
- obsidian-kb/Platform/OpenSpec.md                   |   2 +-
- obsidian-kb/Platform/Repo Layout.md                |   2 +-
- obsidian-kb/README.md                              |   2 +-
- obsidian-kb/_HOME.md   
 ```
 
 <!-- harness:auto:end -->
