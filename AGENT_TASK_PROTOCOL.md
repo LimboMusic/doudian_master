@@ -511,11 +511,11 @@ Date:   Fri Jul 24 22:13:02 2026 +0800
 
 <!-- harness:auto:start -->
 
-- **本地时间**：`2026-07-24 21:51`
+- **本地时间**：`2026-07-24 22:13`
 - **handoff_tier**：`fast`
-- **session_prompt**：`现在再试试 应该已经好了`
-- **hook_note**：`已检测收尾关键词（tier=fast）。 工作区无变更，已跳过 commit。`
-- **head_short**：`64d924c`
+- **session_prompt**：`你直接强制结束`
+- **hook_note**：`已检测收尾关键词（tier=fast）。 已执行 git add -A 并提交。`
+- **head_short**：`56643cf`
 - **conversation_id**：`(空)`
 
 **git_digest_excerpt**
@@ -524,27 +524,25 @@ Date:   Fri Jul 24 22:13:02 2026 +0800
 #### `git status -sb`
 
 ```text
-## main...origin/main [ahead 4]
+## main...origin/main [ahead 8]
 ```
 
-*锚点与 HEAD 一致（自上次记录以来尚未产生新提交）* **最近 15 条提交：**
+#### 自上一 Session 起的新提交（`84cf3f7…→56643cf`）
 
 ```text
-64d924c chore: sync handoff files
-837fa60 chore: handoff (cursor hook)
-e02188b chore: sync handoff files
-a2b9dc2 chore: 会话收尾 2026-07-24 13:35
-cb6d5cc chore: sync handoff files
-b35716c docs(competitor-monitor): lock CSV export 10k limit contract
-4870df9 chore: sync handoff files
-996f0c6 docs(competitor-monitor): lock share-link report and refresh ops contracts
-a7da53e chore: sync handoff files
-e6af2d6 chore: handoff (cursor hook)
-adf589e chore: sync handoff files
-4e93128 chore: 会话收尾 2026-07-16 17:23
-a4753f3 chore: sync handoff files
-d17f1f3 feat(edit-draft-goods): save draft by default and harden edit flow
-d0a18ee chore: sync handoff files
+56643cf chore: sync handoff files
+bca977a chore: 会话收尾 2026-07-24 14:13
+```
+
+#### 上述提交的累计 `diff --stat`
+
+```text
+AGENT_TASK_PROTOCOL.md                             | 28 ++++++++++++++++++++++
+ HANDOFF.json                                       |  8 +++----
+ .../Live Blockers and Solutions 2026-07-24.md      | 19 +++++++++++++++
+ reports/competitor-monitor/latest.html             |  4 ++--
+ scripts/_inspect-compass-bundle.ts                 | 25 -------------------
+ 5 files changed, 53 insertions(+), 31 deletions(-)
 ```
 ```
 

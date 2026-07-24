@@ -2,15 +2,15 @@
   "version": 1,
   "schema": "doudian-master-handoff",
   "handoff_tier": "fast",
-  "updated_at": "2026-07-24T13:51:18.659Z",
-  "updated_at_local": "2026-07-24 21:51",
-  "session_end_prompt": "现在再试试 应该已经好了",
+  "updated_at": "2026-07-24T14:13:04.131Z",
+  "updated_at_local": "2026-07-24 22:13",
+  "session_end_prompt": "你直接强制结束",
   "conversation_id": null,
-  "hook_note": "已检测收尾关键词（tier=fast）。 工作区无变更，已跳过 commit。",
+  "hook_note": "已检测收尾关键词（tier=fast）。 已执行 git add -A 并提交。",
   "git": {
-    "head": "64d924c8f2a093723c8b73ddaadbebd833b9e48d",
-    "head_short": "64d924c",
-    "anchor_before": "64d924c8f2a093723c8b73ddaadbebd833b9e48d"
+    "head": "56643cfe764ebe0fcdf42e7c8ede4ba6e416f71d",
+    "head_short": "56643cf",
+    "anchor_before": "84cf3f7510e569c7ae50dcb0c00d9ae22abd97f5"
   },
   "todolist": {
     "task_ids_in_prompt": [],
@@ -19,7 +19,10 @@
   },
   "files_touched": [
     "AGENT_TASK_PROTOCOL.md",
-    "HANDOFF.json"
+    "HANDOFF.json",
+    "obsidian-kb/Features/competitor-monitor/Research/Live Blockers and Solutions 2026-07-24.md",
+    "reports/competitor-monitor/latest.html",
+    "scripts/_inspect-compass-bundle.ts"
   ],
   "next_suggested": [
     "Read HANDOFF.json (this file) for structured state.",
@@ -28,7 +31,7 @@
     "Read harness/README.md for harness design.",
     "Run npm run build (or project checks) if code changed."
   ],
-  "git_digest_markdown": "#### `git status -sb`\n\n```text\n## main...origin/main [ahead 4]\n```\n\n*锚点与 HEAD 一致（自上次记录以来尚未产生新提交）* **最近 15 条提交：**\n\n```text\n64d924c chore: sync handoff files\n837fa60 chore: handoff (cursor hook)\ne02188b chore: sync handoff files\na2b9dc2 chore: 会话收尾 2026-07-24 13:35\ncb6d5cc chore: sync handoff files\nb35716c docs(competitor-monitor): lock CSV export 10k limit contract\n4870df9 chore: sync handoff files\n996f0c6 docs(competitor-monitor): lock share-link report and refresh ops contracts\na7da53e chore: sync handoff files\ne6af2d6 chore: handoff (cursor hook)\nadf589e chore: sync handoff files\n4e93128 chore: 会话收尾 2026-07-16 17:23\na4753f3 chore: sync handoff files\nd17f1f3 feat(edit-draft-goods): save draft by default and harden edit flow\nd0a18ee chore: sync handoff files\n```",
+  "git_digest_markdown": "#### `git status -sb`\n\n```text\n## main...origin/main [ahead 8]\n```\n\n#### 自上一 Session 起的新提交（`84cf3f7…→56643cf`）\n\n```text\n56643cf chore: sync handoff files\nbca977a chore: 会话收尾 2026-07-24 14:13\n```\n\n#### 上述提交的累计 `diff --stat`\n\n```text\nAGENT_TASK_PROTOCOL.md                             | 28 ++++++++++++++++++++++\n HANDOFF.json                                       |  8 +++----\n .../Live Blockers and Solutions 2026-07-24.md      | 19 +++++++++++++++\n reports/competitor-monitor/latest.html             |  4 ++--\n scripts/_inspect-compass-bundle.ts                 | 25 -------------------\n 5 files changed, 53 insertions(+), 31 deletions(-)\n```",
   "last_agent_turn": {
     "source": "stop_hook",
     "status": "completed",
