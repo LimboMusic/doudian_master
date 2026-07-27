@@ -52,6 +52,8 @@
 
 
 
+
+
 - **2026-07-17T01:23:12+08:00** · `4e93128` · chore: 会话收尾 2026-07-16 17:23
 - **2026-07-17T01:23:13+08:00** · `e6af2d6` · chore: handoff (cursor hook)
 - **2026-07-18T15:28:49+08:00** · `996f0c6` · docs(competitor-monitor): lock share-link report and refresh ops contracts
@@ -61,6 +63,7 @@
 - **2026-07-24T21:51:18+08:00** · `29c0569` · chore: handoff (cursor hook)
 - **2026-07-24T22:13:02+08:00** · `bca977a` · chore: 会话收尾 2026-07-24 14:13
 - **2026-07-24T22:13:04+08:00** · `3e56131` · chore: handoff (cursor hook)
+- **2026-07-27T13:57:27+08:00** · `2743da1` · fix(competitor-monitor): 对齐商品卡榜契约并加固 live 采集
 
 <!-- harness:commit-log:end -->
 
@@ -71,6 +74,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -521,6 +526,56 @@ Date:   Fri Jul 24 22:13:04 2026 +0800
  AGENT_TASK_PROTOCOL.md | 40 +++++++++++++++++++---------------------
  HANDOFF.json           | 21 ++++++++++++---------
  2 files changed, 31 insertions(+), 30 deletions(-)
+
+~~~
+
+---
+
+#### `2743da1` · 2026-07-27 13:57:27 +0800 · fix(competitor-monitor): 对齐商品卡榜契约并加固 live 采集
+
+_medium + stat_
+
+~~~text
+commit 2743da17b5a0197f97d80b4a0f896198e465bb40
+Author: Cursor Hook <hook@local>
+Date:   Mon Jul 27 13:57:27 2026 +0800
+
+    fix(competitor-monitor): 对齐商品卡榜契约并加固 live 采集
+    
+    切换 Compass 到已验证的 product_card_hot_v2，改进晓风批量采集与抖音详情校验，并隐藏 Windows 下 Appium/CLI 启动闪窗。
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ HANDOFF.json                                       |   8 +-
+ .../Features/competitor-monitor/Decision Map.md    |   4 +
+ .../competitor-monitor/Handoff 2026-07-24.md       |  84 ++++++++++
+ .../competitor-monitor/OpenSpec/Change Log.md      |   6 +
+ obsidian-kb/Features/competitor-monitor/README.md  |   7 +
+ .../Live Blockers and Solutions 2026-07-24.md      |  43 +++++
+ obsidian-kb/Features/competitor-monitor/Run Log.md |   1 +
+ .../design.md                                      |   3 +
+ .../specs/competitor-market-observation/spec.md    |  13 ++
+ .../tasks.md                                       |   4 +
+ reports/competitor-monitor/latest-complete.html    |   4 +-
+ reports/competitor-monitor/latest.html             |   4 +-
+ scripts/run-appium-with-log.mjs                    |  44 ++++--
+ scripts/run-competitor-monitor-with-log.mjs        |  40 +++++
+ scripts/xf-draft-bulk.ts                           |  79 +++++++++-
+ .../adapters/compass/browser-collect.ts            |  19 ++-
+ .../adapters/compass/contract.ts                   |  18 ++-
+ .../competitor-monitor/adapters/compass/index.ts   |   2 +
+ .../competitor-monitor/adapters/compass/parse.ts   |   7 +-
+ .../adapters/douyin-app/deep-dive.ts               |  43 ++---
+ .../adapters/douyin-app/product-detail.ts          |  20 ++-
+ .../adapters/douyin-app/search.ts                  |  61 +++++++-
+ .../adapters/xiaofeng/capability.ts                |   9 ++
+ .../adapters/xiaofeng/collect.ts                   | 174 ++++++++++++++++++---
+ .../competitor-monitor/adapters/xiaofeng/index.ts  |   1 +
+ src/features/competitor-monitor/workflow.ts        |  55 ++++++-
+ src/mobile/parse-products.ts                       |  24 ++-
+ src/operations/runtime/runner.ts                   |   3 +-
+ tests/competitor-monitor/tracer2-compass.test.ts   |  25 +++
+ 29 files changed, 708 insertions(+), 97 deletions(-)
 
 ~~~
 
