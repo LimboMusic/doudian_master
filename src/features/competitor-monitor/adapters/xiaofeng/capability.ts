@@ -112,6 +112,15 @@ export async function navigateToXiaofengViaDoudian(
       await page.waitForTimeout(1_000);
     }
     if (!page.url().includes("aliFindLowGoods")) {
+      // Use the explicit low-goods href. The generic selection-center link
+      // lands on #/xf_gyl and does not expose the air.1688.com frame.
+      const lowGoodsLink = page.locator('a[href*="#/home/aliFindLowGoods"]').first();
+      if (await lowGoodsLink.isVisible({ timeout: 3_000 }).catch(() => false)) {
+        await lowGoodsLink.click({ timeout: 8_000, force: true }).catch(() => {});
+        await page.waitForTimeout(5_000);
+      }
+    }
+    if (!page.url().includes("aliFindLowGoods")) {
       const selectionCenter = page.getByText("选品中心", { exact: true }).first();
       if (await selectionCenter.isVisible({ timeout: 3_000 }).catch(() => false)) {
         await selectionCenter.click({ timeout: 8_000, force: true }).catch(() => {});

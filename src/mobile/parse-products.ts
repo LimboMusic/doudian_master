@@ -149,11 +149,33 @@ export function extractProductCardCenters(
   const results: Array<{ x: number; y: number; bounds: string }> = [];
 
   // 找到 e-k RecyclerView 的起始位置
-  const rvIdx = xml.indexOf('resource-id="com.ss.android.ugc.aweme:id/e-k"');
+  const rvIdx = [
+    xml.indexOf('resource-id="com.ss.android.ugc.aweme:id/e-k"'),
+    xml.indexOf('resource-id="com.ss.android.ugc.aweme:id/e-0"'),
+  ].find((index) => index >= 0) ?? -1;
   if (rvIdx < 0) return results;
 
   // 在 RecyclerView 之后扫描直接子 FrameLayout
   const searchZone = xml.slice(rvIdx);
+  // Current Douyin builds expose non-clickable cards but a clickable title
+  // ViewGroup. Prefer that title hit target over tapping the card center.
+  const titleRe = /class="android\.view\.ViewGroup"[^>]*content-desc="([^"]{8,200})"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g;
+  let titleMatch: RegExpExecArray | null;
+  const titleBounds = new Set<string>();
+  while ((titleMatch = titleRe.exec(searchZone)) !== null) {
+    const desc = titleMatch[1] ?? "";
+    if (/^(宸插敭|鍏ㄥ簵宸插敭)/.test(desc)) continue;
+    const x1 = Number(titleMatch[2]);
+    const y1 = Number(titleMatch[3]);
+    const x2 = Number(titleMatch[4]);
+    const y2 = Number(titleMatch[5]);
+    const bounds = `[${x1},${y1}][${x2},${y2}]`;
+    if (y2 <= y1 || titleBounds.has(bounds)) continue;
+    titleBounds.add(bounds);
+    results.push({ x: Math.round((x1 + x2) / 2), y: Math.round((y1 + y2) / 2), bounds });
+    if (results.length >= 10) return results;
+  }
+  if (results.length > 0) return results;
   const frameRe = /class="android\.widget\.FrameLayout"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g;
   let m: RegExpExecArray | null;
   let skipped = 0;

@@ -13,16 +13,22 @@
  *
  * 跑法（须先完全退出 Edge）：
  *   EDGE_USER_DATA_DIR=system npx tsx scripts/xf-draft-bulk.ts
- * 可选：XF_HOLD_MS 控制结束前保持打开的毫秒数（默认 300000=5分钟）。
+ * 可选：XF_HOLD_MS 控制结束前保持打开的毫秒数（默认 1800000=30分钟）。
  */
+import fs from "node:fs";
+import path from "node:path";
 import type { Frame, Page } from "playwright";
-import { launchEdgePersistentContext, log } from "../src/utils/index.js";
+import { log } from "../src/utils/index.js";
+import {
+  launchXiaofengBrowser,
+  navigateToXiaofengViaDoudian,
+} from "../src/features/competitor-monitor/adapters/xiaofeng/capability.js";
 
 const LOW_GOODS_URL =
   (process.env.XF_SUPER_GOODS_URL ?? "").trim() ||
   "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/home/aliFindLowGoods";
 const PRICE_MAX = Number(process.env.XF_PRICE_MAX || "15") || 15;
-const HOLD_MS = Number(process.env.XF_HOLD_MS || "300000") || 300_000;
+const HOLD_MS = Number(process.env.XF_HOLD_MS || "1800000") || 1_800_000;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
@@ -198,12 +204,67 @@ async function clickSelectAll(page: Page): Promise<boolean> {
   return false;
 }
 
+/** 选中后进入铺货模板页；最终发布仍留给人工确认。 */
+async function clickBatchUpload(page: Page): Promise<boolean> {
+  for (const f of page.frames()) {
+    const candidates = [
+      f.getByText("批量铺货", { exact: true }).first(),
+      f.getByRole("button", { name: /批量铺货/ }).first(),
+    ];
+    for (const loc of candidates) {
+      if (await loc.isVisible({ timeout: 800 }).catch(() => false)) {
+        await loc.click({ timeout: 5000, force: true });
+        log.info("[bulk] 已点击「批量铺货」 @", f.url().slice(0, 100));
+        await page.waitForTimeout(3000);
+        return true;
+      }
+    }
+  }
+  log.warn("[bulk] 未找到「批量铺货」按钮");
+  return false;
+}
+
+/** 读取模板页控件，便于按真实页面字段设置售价公式。 */
+async function inspectPricingTemplate(page: Page): Promise<void> {
+  const artifactDir = path.join(process.cwd(), ".data", "xf-artifacts");
+  fs.mkdirSync(artifactDir, { recursive: true });
+  for (const f of page.frames()) {
+    const inputs = await f.locator("input").evaluateAll((els) =>
+      (els as HTMLInputElement[]).map((el) => ({
+        placeholder: el.placeholder,
+        value: el.value,
+        aria: el.getAttribute("aria-label"),
+      })),
+    ).catch(() => []);
+    const text = await f.locator("body").innerText({ timeout: 3000 }).catch(() => "");
+    if (inputs.length || /进货价|售价|定价|模板/.test(text)) {
+      log.info("[bulk] 模板页 frame:", f.url().slice(0, 140));
+      log.info("[bulk] 模板文本:", text.replace(/\\s+/g, " ").slice(0, 5000));
+      log.info("[bulk] 模板输入:", JSON.stringify(inputs).slice(0, 5000));
+      if (/授权已过期|去授权/.test(text)) {
+        const shot = path.join(artifactDir, "xiaofeng-auth-expired.png");
+        await page.screenshot({ path: shot, fullPage: false }).catch(() => {});
+        log.info("[bulk] 授权过期截图:", shot);
+      }
+    }
+  }
+}
+
 async function main(): Promise<void> {
   log.info("[bulk] 启动系统 Edge（须已退出 Edge）。store 应为已授权店铺。");
-  const { page, close } = await launchEdgePersistentContext();
+  const session = await launchXiaofengBrowser();
+  let page = session.page;
+  const close = session.close;
   try {
-    log.info("[bulk] 打开 1688低价货源:", LOW_GOODS_URL);
-    await page.goto(LOW_GOODS_URL, { waitUntil: "domcontentloaded", timeout: 180_000 });
+    if (process.env.XF_NAV_VIA_DOUYIN === "1") {
+      log.info("[bulk] 采用 competitor-monitor 登录链路：注入 storage-state → 抖店工作台 → 服务市场 → 晓风");
+      const routed = await navigateToXiaofengViaDoudian(session);
+      if (!routed.bound) throw new Error("[bulk] 未能通过抖店服务市场进入晓风，已停止筛选");
+      page = routed.page;
+    } else {
+      log.info("[bulk] 打开 1688低价货源:", LOW_GOODS_URL);
+      await page.goto(LOW_GOODS_URL, { waitUntil: "domcontentloaded", timeout: 180_000 });
+    }
     await settle(page, 3500);
     await dismissPopups(page);
 
@@ -222,7 +283,11 @@ async function main(): Promise<void> {
       await clickSearch(air);
       await settle(page, 2500);
       await dismissPopups(page, 2);
-      await clickSelectAll(page);
+      const selected = await clickSelectAll(page);
+      if (selected && process.env.XF_AUTO_BATCH_UPLOAD === "1") {
+        await clickBatchUpload(page);
+        await inspectPricingTemplate(page);
+      }
     }
 
     log.info("==========================================================");

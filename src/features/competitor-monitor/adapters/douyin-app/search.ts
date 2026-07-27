@@ -11,6 +11,10 @@ import {
   mobileDouyinPackage,
 } from "../../../../mobile/config.js";
 import { parseProductsFromPageSource } from "../../../../mobile/parse-products.js";
+import { extractProductCardCenters } from "../../../../mobile/parse-products.js";
+import { tryClickListRowFallback } from "../../../../mobile/list-fallback.js";
+import type { ProductDetailResult } from "./product-detail.js";
+import { parseDetailXml } from "./product-detail.js";
 
 export type SearchLayer = 1 | 2 | 3;
 
@@ -87,7 +91,7 @@ export async function runDouyinSearch(opts: {
   maxQueries: number;
   maxResults: number;
   mode?: "fixture" | "live";
-}): Promise<{ queries: SearchQueryPlan[]; results: SearchResultItem[]; warnings: string[] }> {
+}): Promise<{ queries: SearchQueryPlan[]; results: SearchResultItem[]; warnings: string[]; openedDetail?: ProductDetailResult }> {
   const allPlans = buildSearchQueries(opts.title, opts.coreAttrs);
   const queries = allPlans.slice(0, opts.maxQueries);
   const warnings: string[] = [];
@@ -117,6 +121,16 @@ export async function runDouyinSearch(opts: {
     try {
       await driver.execute("mobile: activateApp", { appId: mobileDouyinPackage() });
       await new Promise((resolve) => setTimeout(resolve, 1_200));
+      const activity = await driver.getCurrentActivity().catch(() => "");
+      if (/ProductDetail|product_detail|detail/i.test(activity)) {
+        const closed = await clickOptional(driver, [
+          '//*[@resource-id="com.ss.android.ugc.aweme:id/a-8"]',
+          'android=new UiSelector().descriptionContains("鍏抽棴")',
+          'android=new UiSelector().textContains("鍏抽棴")',
+        ]);
+        if (!closed) await pressBackKey(driver);
+        await new Promise((resolve) => setTimeout(resolve, 1_000));
+      }
       await clickOptional(driver, [
         'android=new UiSelector().text("商城")',
         'android=new UiSelector().descriptionContains("商城")',
@@ -127,10 +141,18 @@ export async function runDouyinSearch(opts: {
         'android=new UiSelector().textContains("搜索")',
         '//*[contains(@content-desc,"搜索")]',
       ]);
-      const input = await firstDisplayed(driver, [
+      let input = await firstDisplayed(driver, [
         'android=new UiSelector().className("android.widget.EditText").focused(true)',
         'android=new UiSelector().className("android.widget.EditText")',
       ]);
+      for (let backCount = 0; !input && backCount < 2; backCount += 1) {
+        if (!(await pressBackKey(driver))) break;
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        input = await firstDisplayed(driver, [
+          'android=new UiSelector().className("android.widget.EditText").focused(true)',
+          'android=new UiSelector().className("android.widget.EditText")',
+        ]);
+      }
       if (!input) {
         warnings.push("live_search_input_missing");
         return { queries, results: [], warnings };
@@ -146,6 +168,8 @@ export async function runDouyinSearch(opts: {
       await new Promise((resolve) => setTimeout(resolve, 1_000));
       const xml = await driver.getPageSource();
       const products = parseProductsFromPageSource(xml).filter((p) => p.title);
+      await openFirstLiveResult(driver, xml);
+      const openedDetail = parseDetailXml(await driver.getPageSource(), opts.title);
       const stableIds = [...new Set(
         [...xml.matchAll(/(?:product[_-]?id|item[_-]?id|aweme[_-]?id)[^\d]{0,8}(\d{16,20})/gi)]
           .map((m) => m[1])
@@ -153,7 +177,7 @@ export async function runDouyinSearch(opts: {
       )];
       if (!stableIds.length) {
         warnings.push("live_search_stable_product_id_missing");
-        return { queries, results: [], warnings };
+        return { queries, results: [], warnings, openedDetail };
       }
       const results: SearchResultItem[] = products.slice(0, Math.min(opts.maxResults, stableIds.length)).map((p, i) => ({
         productId: stableIds[i]!,
@@ -164,7 +188,7 @@ export async function runDouyinSearch(opts: {
         queryLayer: queries[0]?.layer ?? 1,
         evidenceId: `ev-live-search-${randomUUID().slice(0, 8)}`,
       }));
-      return { queries, results, warnings };
+      return { queries, results, warnings, openedDetail };
     } finally {
       await driver.deleteSession().catch(() => {});
     }
@@ -172,6 +196,24 @@ export async function runDouyinSearch(opts: {
 
   const results = searchFixtureResults(opts.candidateId, queries, opts.maxResults);
   return { queries, results, warnings };
+}
+
+/** Search results are not detail; enter a real visible product card first. */
+async function openFirstLiveResult(
+  driver: Awaited<ReturnType<typeof remote>>,
+  xml: string,
+): Promise<void> {
+  const first = extractProductCardCenters(xml)[0];
+  if (first) {
+    await driver
+      .touchAction({ action: "tap", x: first.x, y: first.y })
+      .catch(() => {});
+    await driver.pause(5_000).catch(() => {});
+    return;
+  }
+  if (await tryClickListRowFallback(driver, () => {})) {
+    await driver.pause(5_000).catch(() => {});
+  }
 }
 
 async function firstDisplayed(driver: Awaited<ReturnType<typeof remote>>, selectors: string[]) {
@@ -192,6 +234,17 @@ async function clickOptional(driver: Awaited<ReturnType<typeof remote>>, selecto
   if (!el) return false;
   await el.click().catch(() => {});
   return true;
+}
+
+/** Use Android keycode rather than WebDriver back; the latter can leave the
+ * UiAutomator2 proxy hanging when a WebView detail sheet is being dismissed. */
+async function pressBackKey(driver: Awaited<ReturnType<typeof remote>>): Promise<boolean> {
+  try {
+    await driver.pressKeyCode(4);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function parsePriceFen(raw?: string): number | null {

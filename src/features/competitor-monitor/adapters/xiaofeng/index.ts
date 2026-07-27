@@ -1,5 +1,6 @@
 export {
   collectXiaofengSources,
+  collectXiaofengSourcesBatch,
   resolveXiaofengMode,
   makeUnavailableCost,
   type XiaofengCollectResult,

@@ -52,7 +52,7 @@ import {
 } from "./adapters/compass/index.js";
 import { runDouyinDeepDive, type BudgetUsage } from "./adapters/douyin-app/deep-dive.js";
 import {
-  collectXiaofengSources,
+      collectXiaofengSourcesBatch,
   makeUnavailableCost,
   resolveXiaofengMode,
 } from "./adapters/xiaofeng/index.js";
@@ -94,6 +94,29 @@ export function buildCompetitorMonitorSteps(
         description: "加载脱敏 fixture",
       }),
       step("evaluate_rules", ["load_fixture"], ["store.write"]),
+      step("agent_annotate", ["evaluate_rules"], ["agent.annotate"]),
+      step("render_report", ["agent_annotate"], ["report.render"], { maxAttempts: 1 }),
+    ];
+  }
+
+  if (webOnlyMode()) {
+    return [
+      maintenance,
+      step("compass_preflight", ["maintenance_cleanup"], ["compass.read"], {
+        timeoutMs: 90_000,
+        maxAttempts: 1,
+      }),
+      step("compass_collect", ["compass_preflight"], ["compass.read", "store.write"], {
+        timeoutMs: 180_000,
+        maxAttempts: 1,
+        idempotencyKey: `compass_collect:${run.reportDate}`,
+      }),
+      step("xiaofeng_source_collect", ["compass_collect"], ["xiaofeng-source.read", "store.write"], {
+        timeoutMs: 240_000,
+        maxAttempts: 1,
+        safeAfterCutoff: false,
+      }),
+      step("evaluate_rules", ["xiaofeng_source_collect"], ["store.write"]),
       step("agent_annotate", ["evaluate_rules"], ["agent.annotate"]),
       step("render_report", ["agent_annotate"], ["report.render"], { maxAttempts: 1 }),
     ];
@@ -154,6 +177,10 @@ function useFixturePath(run: OperationRun, opts: { fixtureId?: string }): boolea
 
 function compassFixtureOnly(): boolean {
   return process.env.COMPETITOR_MONITOR_COMPASS_FIXTURE_ONLY === "1";
+}
+
+function webOnlyMode(): boolean {
+  return process.env.COMPETITOR_MONITOR_WEB_ONLY === "1";
 }
 
 function douyinMode(): "fixture" | "live" {
@@ -489,7 +516,7 @@ const handlers: Record<string, StepHandler> = {
     const similarOffers: SourceOffer[] = [];
     const allCosts: CostEstimate[] = [];
     const collectResults = [];
-    const warnings: string[] = [];
+    const warnings: string[] = webOnlyMode() ? ["web_only_mobile_pending"] : [];
 
     const budgetMeta = await store.readJsonArtifact<{ deepCandidateIds?: string[] }>(
       run.runId,
@@ -501,14 +528,25 @@ const handlers: Record<string, StepHandler> = {
         ? pack.candidates.filter((c) => deepIds.has(c.candidateId))
         : pack.candidates.slice(0, config.budgets.maxDeepCandidatesPerDay);
 
-    for (const c of xfCandidates) {
-      const result = await collectXiaofengSources({
+    const batchResults = await collectXiaofengSourcesBatch(
+      xfCandidates.map((c) => ({
         candidateId: c.candidateId,
         title: c.title,
         config,
         mode: xfMode,
         includeSimilar: true,
-      });
+      })),
+    );
+    for (let index = 0; index < xfCandidates.length; index += 1) {
+      const c = xfCandidates[index]!;
+      const result = batchResults[index] ?? {
+        sourceStatus: "unavailable" as const,
+        offers: [],
+        similarOffers: [],
+        shippingQuotes: [],
+        cost: null,
+        warnings: ["xiaofeng_batch_result_missing"],
+      };
       collectResults.push({ candidateId: c.candidateId, ...result });
       allOffers.push(...result.offers);
       similarOffers.push(...result.similarOffers);
@@ -809,13 +847,14 @@ const handlers: Record<string, StepHandler> = {
     const hasDouyin =
       current.dataSources["douyin-app"] === "available" ||
       current.dataSources["douyin-app"] === "degraded";
+    const webOnly = webOnlyMode();
     const sourcesOk =
       hasXiaofeng &&
-      hasDouyin &&
+      (webOnly || hasDouyin) &&
       !current.warnings.includes("xiaofeng_unavailable") &&
       !current.warnings.includes("insufficient_history_expected");
     const eligibleFormal =
-      sourcesOk && predictedStatus === "completed" && evaluated.top5.length > 0;
+      !webOnly && sourcesOk && predictedStatus === "completed" && evaluated.top5.length > 0;
 
     const pointersBefore = await store.getPointers();
     const existingFormalForDate = pointersBefore.formalByDate[current.reportDate];
@@ -839,7 +878,7 @@ const handlers: Record<string, StepHandler> = {
           : undefined,
         alerts,
       },
-      statusOverride: predictedStatus,
+      statusOverride: webOnly ? "partial" : predictedStatus,
       updateDateIndex: shouldUpdateFormalPointers,
     });
 

@@ -69,6 +69,12 @@ updated_at: "2026-07-22 19:35 +08:00"
   - 实施顺序：六个 tracer bullet；SQLite不阻塞，具体外部字段和晓风倍率留给真实spike/样本校准。
   - 权限状态：仅设计完成；未实施，不得据此宣称功能可用或定时任务已创建。
 
+## 2026-07-25 Compass 商品卡榜契约修正
+
+- 真实 Edge 页面确认使用 `/shop/chance/rank-product`，而不是旧的 `/shop/chance/product-rank`。
+- 采集契约切换为 `/compass_api/shop/mall/product_rank/product_card_hot_v2`，查询包含 `cate_id`、`rank_type=3`、`date_type=1`；解析 `data.card_list`。
+- 同步更新 OpenSpec design/spec/tasks 与代码测试；旧 `market_hot_sale` 的 `11001` 仅作为历史误判记录。
+
 ## 关键工件
 
 - `proposal.md`：变更动机、用户可见能力、影响和非目标。

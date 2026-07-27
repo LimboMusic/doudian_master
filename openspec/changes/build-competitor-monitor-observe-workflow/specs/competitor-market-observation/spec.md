@@ -58,3 +58,16 @@
 #### Scenario: 归档与重新激活
 - **WHEN** 候选观察满7天后连续3个正式快照不足两个有效信号，或满30天仍未晋级
 - **THEN** 系统归档当前观察周期但保留全部历史，并允许新增长信号开启关联的新周期
+### Requirement: 商品卡榜使用已验证 Compass 契约
+
+系统 MUST 使用 `/shop/chance/rank-product`、`rank_type=3`、配置的 `cate_id` 和 `product_card_hot_v2` endpoint 采集商品卡榜。只有 `code=0` 且存在可解析的 `data.card_list` 时响应才可用；缺失或不兼容时 MUST 降级，不能伪造候选。
+
+#### Scenario: 商品卡榜响应可解析
+
+- **WHEN** 登录浏览器收到 `product_card_hot_v2` 的 `code=0` 响应
+- **THEN** 从 `product_info`、`shop_info.shop_name` 和 `value_range` 提取商品、店铺与区间字段
+
+#### Scenario: 旧 endpoint 返回 11001
+
+- **WHEN** `market_hot_sale` 返回 `11001`
+- **THEN** 不得据此判定当前浏览器登录态失效；应继续等待已验证 endpoint，未捕获时将来源标记为降级

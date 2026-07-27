@@ -11,7 +11,7 @@ export type CompassWindowKey = "1d" | "7d" | "30d";
 
 /** Known page paths (DOM-verified on compass.jinritemai.com). */
 export const COMPASS_PAGES = {
-  productRank: "/shop/chance/product-rank",
+  productRank: "/shop/chance/rank-product",
   drainageTerms: "/shop/search/drainage-terms",
   ownProductList: "/shop/commodity/product-list",
   shopHome: "/shop",
@@ -19,10 +19,18 @@ export const COMPASS_PAGES = {
 
 /** Frozen XHR paths from 2026-07-22 probe (compass.jinritemai.com). */
 export const COMPASS_API = {
+  productRankCardHot: "/compass_api/shop/mall/product_rank/product_card_hot_v2",
+  /** Legacy endpoint retained for old probes; not the 商品卡榜 endpoint. */
   productRankHotSale: "/compass_api/shop/product/product_rank/market_hot_sale",
   productRankPriceBin: "/compass_api/shop/product/product_rank/price_bin",
   industryWordsRank: "/compass_api/shop/mall/search_analysis/industry_words/compass_rank_v3",
   ownProductList: "/compass_api/shop/product/product/product_list",
+} as const;
+
+/** Query observed from the logged-in 商品卡榜 page on 2026-07-25. */
+export const COMPASS_PRODUCT_RANK_DEFAULT_QUERY = {
+  cate_id: "2,1000001467,1000001476",
+  rank_type: "3",
 } as const;
 
 /**
@@ -52,11 +60,7 @@ export type CompassEndpointContract = {
 export const DEFAULT_COMPASS_ENDPOINT_CONTRACT: CompassEndpointContract = {
   contractVersion: COMPASS_CONTRACT_VERSION,
   updatedAt: "2026-07-22T00:00:00.000Z",
-  productRankUrlIncludes: [
-    "product_rank/market_hot_sale",
-    "product/product_rank",
-    "market_hot_sale",
-  ],
+  productRankUrlIncludes: ["product_rank/product_card_hot_v2", "product_card_hot_v2"],
   searchTermsUrlIncludes: [
     "industry_words/compass_rank",
     "mall/search_analysis/industry_words",
@@ -83,7 +87,7 @@ export const DEFAULT_COMPASS_ENDPOINT_CONTRACT: CompassEndpointContract = {
     notes: [
       "Base URL is https://compass.jinritemai.com (fxg.jinritemai.com/shop/... returns 404).",
       "DOM research verified rank row fields: product id prefix in data-row-key, rank, sales interval, pay interval.",
-      "Stable XHR URLs must be frozen by probe-compass-rank; until then adapter prefers captured fixture JSON.",
+      "商品卡榜 uses /shop/chance/rank-product with rank_type=3 and cate_id; response rows are data.card_list.",
     ],
 };
 

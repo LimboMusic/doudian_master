@@ -124,3 +124,46 @@ Compass 服务端解除 `11001` 限流后，使用同一 `session.json` 重新�
 - User-provided screenshot shows the same `product-rank` route and date range with real rows under the active shop `抱抱玩具屋`.
 - Therefore the earlier conclusion is refined: the endpoint path is correct, but the automation context is not equivalent to the user's active browser context. `session.json` may lack the active shop binding or fresh browser-generated signing/session state even though the page can load.
 - A system Edge persistent-profile probe was not run because the user's Edge profile was open and locked; do not force-close the user's browser. Next proof step is to reuse the active profile after the user closes Edge, or export fresh state from that exact active shop context.
+## System Edge retry
+
+- After explicit user authorization, all existing `msedge.exe` processes were force-terminated.
+- Two read-only attempts using `EDGE_USER_DATA_DIR=system` (second with `EDGE_PROFILE_DIRECTORY=Default`) both failed before page navigation: Playwright Edge persistent context timed out after 180 seconds with `DevTools non-default --user-data-dir`.
+- No conclusion about the API can be drawn from this attempt; the blocker is attaching to the system Edge profile. Probe-started Edge processes were cleaned up afterward.
+
+## 2026-07-26 真实 Run 技术问题与解决方案
+
+- cmd 闪现根因：`scripts/run-appium-with-log.mjs` 原先使用 `spawn("appium", { shell: true })`，Windows 会经过 `cmd.exe`；`npm run dev` 还会额外产生 `npm.cmd -> cmd.exe -> tsx -> node`。解决：Appium 改为直接启动 Node 的 Appium `index.js`，`shell:false`、`windowsHide:true`，stdout/stderr 写入 `.data/mobile-appium-process.log`；真实 Run 改用直接 `node node_modules/tsx/dist/cli.mjs src/cli.ts` 入口。验证进程树无本次新增 cmd，Appium 4730 `/status` ready。
+- 这次启动层验证 Run `eccf33cf-ae1f-4be1-a4e9-fbc1d21a2451` 因外层等待超时停在 `preflight`，不作为正式报告；启动方式修复不等于数据采集完成，仍需单独重新执行并审计 manifest。
+
+- 手机已恢复并确认 ADB 在线：UDID `4cc03910`，UiAutomator2 `7.6.2`；Appium `3.4.2` 可建立真实 session。仅有设备在线不能证明采集成功，仍需检查 Run evidence 与 manifest。
+- Xiaofeng 隔离 Edge profile 曾被项目 profile 的残留 Edge parent/crashpad 进程占用。只清理命令行明确包含 `.data/edge-profile` 的 PID，未触碰用户系统 Edge；随后 `launchEdgePersistentContext()` 探针成功。
+- 抖音 live 原先直接把当前页面当商品详情，真实页面实际是商品搜索结果页，因此产生 `not_on_verified_product_detail`。已改为先执行真实搜索，再使用现有列表 XPath/商品卡坐标点击进入详情；构建和 competitor-monitor 54/54 测试通过。
+- Windows 的 `npm run dev` 会产生 `npm.cmd -> cmd.exe -> tsx -> node` 多层进程；这解释了用户看到的多个 cmd，并不代表重复造数。Appium 前台输出管道断开还会触发 `EPIPE`，导致服务退出；曾尝试 4723/4724/4725/4727，服务可短暂 ready 但 Run 中途仍退出。
+- Run `bb6524e4-373b-45fc-ad44-c16cee1f16b3`、`3060e5db-35fa-453f-86dc-43427684324e`、`b1195ec9-6f92-46d6-b8d5-bbe63520bb09` 和 `f21b5a32-db75-441e-8c06-fa9930f112b7` 均为 partial/失败，不能作为正式日报；最后一次因 Appium 中途退出而停止，未达到 95% 有值要求。
+- 结论：当前真实采集链路仍未满足“最终数据 95% 以上有值”。禁止用 fixture、旧报告或部分字段填充来补齐；下一步应先解决 Appium 进程生命周期/日志托管，再重新做全链路 Run，并逐字段审计 manifest。
+- 启动层托管验证 Run `90a84f02-bad1-4986-936a-e5af2a3fd10d`：Appium 4731 在整个手机采集阶段保持 ready，进程树无 `cmd.exe`；抖音产生了真实 Appium session 日志，但 Run 后续卡在 Xiaofeng live/Edge 阶段，约 3 分钟无 `run.json` 更新，最终手动停止。该 Run 停在 `preflight`、无 report manifest、formal=false，不得作为正式日报。
+- 当前剩余 blocker 已从“cmd 闪窗/Appium 进程退出”收敛为“Xiaofeng live Edge profile 采集不返回 + 抖音页面未稳定进入已验证详情（`live_search_input_missing`、`not_on_verified_product_detail`、`live_detail_price_missing`）”。下一次应先做单候选 source-level probe 和超时边界，再扩大到全量 Run。
+
+## 2026-07-26 continuation: hidden launch and same-session evidence
+
+- Xiaofeng initially clicked the generic `#/xf_gyl` route. The observed real low-price source entry is `a[href*="#/home/aliFindLowGoods"]`; after following it, the browser was bound and exposed an `https://air.1688.com/` frame.
+- A source-level live Xiaofeng collect returned real offers, including `3761402720850935845` with offers `xf-live-993341367161`, `xf-live-1059736520993`, and `xf-live-1063679936959`, plus real `detail.1688.com/offer/{id}.html` URLs. Cost remained partial (`lowerFen=1955`, `upperFen=null`, `uncertain=true`) with `xiaofeng_live_cost_partial`; no freight or upper bound was invented.
+- Douyin search results use RecyclerView id `e-0`. The title hit target `[47,2287][671,2347]` was verified by entering `ProductDetailActivity`; a manual title tap produced real `priceFen=21300`, sales `20`, and no warnings. The collector now prefers title hit targets and refuses to parse a page unless the activity is verified as product detail.
+- The search collector now retains detail XML parsed in the same verified session before deleting the session. If a later Appium session cannot stay on detail, the workflow reuses only that observed detail object and emits `detail_reused_from_verified_search_session`; it does not fill missing stable competitor ids or prices.
+- Formal live Run `0d2576ef-2510-4705-9ba2-df0ea9a3abe5` was started through the hidden direct-Node launcher. No new CMD window was created by the launcher. Compass returned 5 real candidates, but only one historical record exists (`insufficient_history_expected`). The run was stopped at the Xiaofeng stage after it looped back to the service-market entry instead of the verified low-goods route; `run.json` stayed `formalReportSelected=false` and no formal manifest was accepted.
+- A minimal live probe reproduced that the route itself can succeed in about 70 seconds and return three real 1688 offers. The full-run delay was repeated per-candidate browser launch, not evidence of a valid report. `collectXiaofengSourcesBatch()` now reuses one bound browser and one `air.1688.com` frame for the five candidates. A five-candidate live probe returned 3 offers and a real partial cost for every candidate, with varied observed lower costs (855-2700 fen); freight/platform fees remain explicitly unknown.
+
+## 2026-07-26 mobile session interruption
+
+- Formal Run `b6380bba-80b0-41a5-b4cf-9db2af0d3f97` reached real Compass collection with 5 candidates, but the phone UiAutomator2 session hung on WebDriver `back` and produced `socket hang up`. The Run was stopped before report rendering. The code now uses Android keycode back and bounds recovery attempts.
+- After stopping, the stale UiAutomator2 state made new Appium sessions time out. Restarting hidden Appium was insufficient; ADB reported phone `4cc03910` as `offline` after `adb kill-server`, `adb start-server`, and `adb reconnect offline`. No further live mobile Run is valid until the device returns to `device` state.
+
+## 2026-07-26 continuation: ADB authorization
+
+- After the UiAutomator2 recovery attempt, `adb devices -l` changed from `offline` to `unauthorized`. This is an external Android USB-debug authorization state, not a report-data failure. Live mobile collection is intentionally paused until the phone authorizes this computer again.
+
+## 2026-07-25 correction: wrong Compass contract
+
+- The earlier `market_hot_sale` conclusion is superseded. The user’s working Edge page is `/shop/chance/rank-product` and its successful request is `/compass_api/shop/mall/product_rank/product_card_hot_v2`.
+- The successful request uses `cate_id=2,1000001467,1000001476`, `rank_type=3`, and `date_type=1`; the response is `code=0` with rows in `data.card_list`.
+- Therefore the previous `11001` result proves only that the old endpoint was unsuitable for this 商品卡榜 flow. It must not be recorded as proof that the active browser login/session is invalid.

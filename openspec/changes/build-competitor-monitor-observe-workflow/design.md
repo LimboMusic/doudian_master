@@ -246,3 +246,6 @@ src/cli.ts --workflow=competitor-monitor-daily
 - 平台费、退款和售后保守默认值需由本店真实结算样本校准。
 - 首组晓风 `a/b`、成本带和固定价例外需在取得5～10个真实候选后拟合。
 - 晓风是否稳定支持复制/新建模板及保存后回读，留到后续assisted阶段单模板验证；不阻塞observe。
+## 2026-07-25 Compass 商品卡榜契约修正
+
+真实 Edge session 确认商品卡榜使用页面 `/shop/chance/rank-product`，查询 `cate_id`、`rank_type=3`、`date_type=1`，JSON endpoint 为 `/compass_api/shop/mall/product_rank/product_card_hot_v2`。行位于 `data.card_list`，商品信息位于 `product_info`，店铺名位于 `shop_info.shop_name`，区间指标使用 `value_range`。浏览器采集器已切换到该契约；`market_hot_sale` 仅保留作历史兼容常量，不再用于商品卡榜成功判定。

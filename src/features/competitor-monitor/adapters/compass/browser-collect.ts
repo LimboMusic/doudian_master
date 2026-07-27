@@ -1,5 +1,5 @@
 /**
- * Browser-backed Compass collect: navigate product-rank and capture market_hot_sale JSON.
+ * Browser-backed Compass collect: navigate 商品卡榜 and capture product_card_hot_v2 JSON.
  * Prefer this over raw fetch when a_bogus / msToken signing is required.
  */
 import fs from "node:fs";
@@ -9,6 +9,7 @@ import { appConfig } from "../../../../utils/config.js";
 import { launchEdgePersistentContext } from "../../../../utils/edge-persistent.js";
 import {
   COMPASS_BASE_URL_DEFAULT,
+  COMPASS_PRODUCT_RANK_DEFAULT_QUERY,
   COMPASS_PAGES,
   type CompassWindowKey,
 } from "./contract.js";
@@ -147,6 +148,7 @@ export async function captureCompassViaBrowser(opts?: {
   storageStatePath?: string;
   evidenceDir?: string;
   windows?: CompassWindowKey[];
+  categoryIds?: string[];
 }): Promise<BrowserCaptureResult> {
   const base = opts?.baseUrl ?? COMPASS_BASE_URL_DEFAULT;
   const storage = opts?.storageStatePath ?? appConfig.storageStatePath;
@@ -201,7 +203,7 @@ export async function captureCompassViaBrowser(opts?: {
     };
     const onEarlyRankResponse = async (response: import("playwright").Response) => {
       try {
-        if (!matchesApi(response.url(), ["market_hot_sale"])) return;
+        if (!matchesApi(response.url(), ["product_card_hot_v2"])) return;
         const requestType = response.request().resourceType();
         if (requestType !== "xhr" && requestType !== "fetch") return;
         const contentType = response.headers()["content-type"] ?? "";
@@ -228,7 +230,16 @@ export async function captureCompassViaBrowser(opts?: {
     };
     page.on("response", onEarlyRankResponse);
 
-    await page.goto(`${base}${COMPASS_PAGES.productRank}`, {
+    const categoryIds = opts?.categoryIds?.length
+      ? opts.categoryIds
+      : COMPASS_PRODUCT_RANK_DEFAULT_QUERY.cate_id.split(",");
+    const rankUrl = new URL(`${base}${COMPASS_PAGES.productRank}`);
+    rankUrl.searchParams.set("cate_id", categoryIds.join(","));
+    rankUrl.searchParams.set("rank_type", COMPASS_PRODUCT_RANK_DEFAULT_QUERY.rank_type);
+    rankUrl.searchParams.set("date_type", "1");
+    rankUrl.searchParams.set("from", "sy");
+    rankUrl.searchParams.set("from_page", "/shop");
+    await page.goto(rankUrl.toString(), {
       waitUntil: "domcontentloaded",
       timeout: 60_000,
     });
@@ -241,7 +252,7 @@ export async function captureCompassViaBrowser(opts?: {
     const captureRankWindow = async (window: CompassWindowKey): Promise<unknown | null> => {
       for (let attempt = 0; attempt < 3; attempt++) {
         await waitForCompassRankCooldown(lastRankRequestAt);
-        const rankWait = waitForJson(page, ["market_hot_sale"], 8_000);
+        const rankWait = waitForJson(page, ["product_card_hot_v2"], 8_000);
         if (!(await selectRankWindow(page, window))) {
           if (attempt === 0) warnings.push(`rank_${window}_control_missing`);
           return null;

@@ -199,8 +199,8 @@ export function parseRankRows(payload: unknown): ParsedRankRow[] {
     const info = asRecord(row.product_info) ?? {};
     const salesRaw =
       row.pay_combo_cnt ??
+      row.pay_cnt ??
       firstString(row, [
-        "pay_cnt",
         "payCnt",
         "sale_cnt",
         "saleCnt",
@@ -222,9 +222,12 @@ export function parseRankRows(payload: unknown): ParsedRankRow[] {
         `product-${productId}`,
       rank,
       salesRange: parseIntervalLabel(salesRaw),
-      payRange: parseIntervalLabel(row.new_pay_amt ?? firstString(row, ["pay_amt", "payAmt", "gmv"])),
+      payRange: parseIntervalLabel(
+        row.new_pay_amt ?? row.pay_amt ?? firstString(row, ["payAmt", "gmv"]),
+      ),
       shopName:
         firstString(shop0 ?? {}, ["shop_name", "shopName", "name"]) ??
+        firstString(asRecord(row.shop_info) ?? {}, ["shop_name", "shopName", "name"]) ??
         firstString(row, ["shop_name", "shopName", "店铺名称", "author_name"]),
       priceBand: firstString(info, ["price_bin", "priceBand", "price"]) ??
         firstString(row, ["price_bin", "priceBand", "价格带", "price"]),

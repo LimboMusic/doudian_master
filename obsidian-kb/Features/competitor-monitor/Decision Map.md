@@ -378,3 +378,7 @@ Type: Discuss / Spike
 实现必须通过 `WorkflowStore` 和领域仓储隔离，schema migration 随代码进入 Git，数据库本体由 `.gitignore` 排除。SQLite 启用 foreign keys、WAL、busy timeout、事务与单写者约束，并提供一致性检查和备份。当前项目只有 `.data/*.json` 与进程内 `Map`；它们不适合跨天关系查询、状态迁移、幂等、人工反馈和审计。
 
 该方案已确认为后续可选增强，不作为第一阶段阻塞条件。先定义稳定的 `WorkflowStore`/领域仓储接口；可以做一次严格限时的 `better-sqlite3` spike，但若安装、原生依赖、构建或恢复验证难度较高，第一阶段立即改用原子 JSON manifest，后续再迁移 SQLite。本机 Node 24.14 已验证 `node:sqlite` 可加载，但仍发出 ExperimentalWarning，因此不为追求数据库而绑定实验 API。
+## 2026-07-25 Compass 商品卡榜决策
+
+- 采用用户已验证的 Edge 页面和浏览器 session：`/shop/chance/rank-product`。
+- 采用 `product_card_hot_v2` + `cate_id` + `rank_type=3`，不再把 `market_hot_sale` 的 `11001` 当作登录失败证据。

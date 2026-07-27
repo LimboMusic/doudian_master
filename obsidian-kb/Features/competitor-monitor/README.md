@@ -749,3 +749,10 @@ Skill 必须支持 `start / resume / status / repair / explain` 五类语义：�
 - [[Features/xf-ali-find-low-goods/README]]
 - [[Platform/OpenSpec]]
 - [[Platform/Repo Layout]]
+
+## 2026-07-25 Compass 商品卡榜真实契约
+
+- 用户已在本地 Edge 登录态中验证商品卡榜页面：`/shop/chance/rank-product`。
+- 稳定请求为 `GET /compass_api/shop/mall/product_rank/product_card_hot_v2`，关键查询为 `cate_id=2,1000001467,1000001476`、`rank_type=3`、`date_type=1`。
+- 返回成功响应为 `code=0`，商品行位于 `data.card_list`；商品信息在 `product_info`，店铺名在 `shop_info.shop_name`，区间字段使用 `value_range`。
+- 之前 `market_hot_sale` 的 `11001` 不能再视为登录态或网络阻塞证据；代码已切换到上述商品卡榜契约，并保留浏览器 session 方案。

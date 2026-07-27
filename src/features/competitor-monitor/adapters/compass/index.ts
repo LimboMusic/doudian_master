@@ -27,6 +27,7 @@ import {
 import { upsertFormalSnapshot, getFormalHistory } from "./formal-snapshots.js";
 import { captureCompassViaBrowser } from "./browser-collect.js";
 import { COMPASS_BASE_URL_DEFAULT } from "./contract.js";
+import { loadCompetitorMonitorConfig } from "../../config.js";
 
 export type CompassCollectEvidence = {
   evidenceId: string;
@@ -186,6 +187,7 @@ export async function collectCompassCandidate(opts?: {
       const browser = await captureCompassViaBrowser({
         baseUrl: COMPASS_BASE_URL_DEFAULT,
         evidenceDir,
+        categoryIds: loadCompetitorMonitorConfig().categoryIds,
       });
       warnings.push(...browser.warnings.map((w) => `browser_${w}`));
       browserRank = browser.rankPayload;

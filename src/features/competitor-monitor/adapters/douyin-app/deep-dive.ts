@@ -49,23 +49,42 @@ export async function runDouyinDeepDive(opts: {
   const mode = opts.mode ?? "fixture";
   let budget = { ...opts.budget };
 
-  const identity = await collectDouyinProductIdentity({
+  // Search must enter a real product detail before Appium detail/share reads.
+  const remainingQueries =
+    opts.config.budgets.maxSearchQueriesPerDay - budget.searchQueriesUsed;
+  const maxQueries = Math.max(0, Math.min(3, remainingQueries));
+  const search = await runDouyinSearch({
     candidateId: opts.candidateId,
     title: opts.title,
-    reportDate: opts.reportDate,
+    maxQueries,
+    maxResults: 20,
     mode,
-    signal: opts.signal,
   });
-  warnings.push(...identity.warnings);
+  budget.searchQueriesUsed += search.queries.length;
+  warnings.push(...search.warnings);
 
-  const detail = await collectProductDetail({
+  let detail = await collectProductDetail({
     candidateId: opts.candidateId,
     productId: opts.productId,
     titleHint: opts.title,
     mode,
     signal: opts.signal,
   });
+  const openedDetail = search.openedDetail;
+  if (detail.sourceStatus === "unavailable" && openedDetail && openedDetail.sourceStatus !== "unavailable") {
+    detail = openedDetail;
+    warnings.push("detail_reused_from_verified_search_session");
+  }
   warnings.push(...detail.warnings);
+
+  const identity = await collectDouyinProductIdentity({
+    candidateId: opts.candidateId,
+    title: detail.title || opts.title,
+    reportDate: opts.reportDate,
+    mode,
+    signal: opts.signal,
+  });
+  warnings.push(...identity.warnings);
 
   const detailSnapshot = detailToSnapshot({
     productId: opts.productId,
@@ -75,20 +94,6 @@ export async function runDouyinDeepDive(opts: {
     shareCode: identity.snapshot?.shareCode,
     shop: identity.shop,
   });
-
-  const remainingQueries =
-    opts.config.budgets.maxSearchQueriesPerDay - budget.searchQueriesUsed;
-  const maxQueries = Math.max(0, Math.min(3, remainingQueries));
-  const search = await runDouyinSearch({
-    candidateId: opts.candidateId,
-    title: detail.title,
-    coreAttrs: detail.skus.map((s) => s.label),
-    maxQueries,
-    maxResults: 20,
-    mode,
-  });
-  budget.searchQueriesUsed += search.queries.length;
-  warnings.push(...search.warnings);
 
   const { variants } = searchResultsToVariants({
     candidateId: opts.candidateId,

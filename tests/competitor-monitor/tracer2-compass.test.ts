@@ -55,6 +55,31 @@ test("parseRankRows extracts stable product id and sales range", () => {
   assert.equal(rows[0]!.salesRange.upper, 250);
 });
 
+test("parseRankRows extracts 商品卡榜 product_card_hot_v2 rows", () => {
+  const rows = parseRankRows({
+    code: 0,
+    data: {
+      card_list: [
+        {
+          rank: 1,
+          pay_cnt: { value_range: [{ value: 0 }, { value: 50 }] },
+          pay_amt: { value_range: [{ value: 100000 }, { value: 250000 }] },
+          shop_info: { shop_name: "Jellycat官方旗舰店" },
+          product_info: { id: "123456789", name: "测试商品", price_bin: "0-13" },
+        },
+      ],
+    },
+  });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0]!.productId, "123456789");
+  assert.equal(rows[0]!.rank, 1);
+  assert.equal(rows[0]!.title, "测试商品");
+  assert.equal(rows[0]!.shopName, "Jellycat官方旗舰店");
+  assert.equal(rows[0]!.salesRange.lower, 0);
+  assert.equal(rows[0]!.salesRange.upper, 50);
+  assert.equal(rows[0]!.payRange?.lower, 100000);
+});
+
 test("parseSearchTerms and own-shop fixtures", () => {
   const search = parseSearchTerms(
     JSON.parse(fs.readFileSync(path.join(FIXTURE_DIR, "search-7d.json"), "utf8")),

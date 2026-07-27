@@ -172,3 +172,4 @@ updated_at: "2026-07-24 00:26 +08:00"
 
 - [[README]]
 - [[Features/xf-ali-find-low-goods/README]]
+- **2026-07-25 Compass 商品卡榜契约校正**：用户本地 Edge 登录态验证 `/shop/chance/rank-product` 可见真实商品；成功请求为 `product_card_hot_v2`，HTTP 200、`code=0`、`data.card_list` 10 行。已将此前 `market_hot_sale`/`11001` 定性为错误 endpoint，不记录敏感 session 内容。

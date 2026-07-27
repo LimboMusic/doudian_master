@@ -118,3 +118,7 @@
 - [x] 10.2 更新Web/operations、Appium和晓风复用相关AI/人工文档，确保路径与实际模块一致。
 - [x] 10.3 更新Obsidian `README`、`Run Log`、`Decision Map` 和 `OpenSpec/Change Log`，链接最终OpenSpec、真实runId、报告和未解决样本校准项。
 - [x] 10.4 核对 `.env.example`、`.gitignore` 和提交diff，确认没有token、Cookie、storage-state、`.data`、原始响应或含敏感信息的报告进入Git。
+## 3.x Compass 商品卡榜契约修正（2026-07-25）
+
+- [x] 3.3A 根据真实 Edge 页面固定 `/shop/chance/rank-product`、`rank_type=3`、`cate_id` 和 `product_card_hot_v2` 契约，并保留 legacy endpoint 仅用于历史兼容。
+- [x] 3.4A 更新浏览器采集监听、查询参数和 `data.card_list` / `shop_info.shop_name` / `value_range` 解析，并添加真实响应形状的单元测试。

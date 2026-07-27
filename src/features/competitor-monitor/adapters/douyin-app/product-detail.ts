@@ -74,7 +74,7 @@ function parseCount(raw: string): number | null {
   return Math.round(n * (m[2] === "万" ? 10_000 : m[2] === "千" ? 1_000 : 1));
 }
 
-function parseDetailXml(xml: string, titleHint?: string): ProductDetailResult {
+export function parseDetailXml(xml: string, titleHint?: string): ProductDetailResult {
   const products = parseProductsFromPageSource(xml);
   const title = products.find((p) => p.title && p.title.length >= 8)?.title ?? titleHint ?? "";
   const prices = [...xml.matchAll(/(?:text|content-desc)="([^\"]*(?:¥|￥)\s*[\d,.]+)/g)]
@@ -84,6 +84,11 @@ function parseDetailXml(xml: string, titleHint?: string): ProductDetailResult {
   const sales = [...xml.matchAll(/(?:已售|月售|销量)\s*([\d,.]+\s*[万千]?)/g)]
     .map((m) => parseCount(m[1] ?? ""))
     .filter((n): n is number => n !== null);
+  const appPriceMatch = xml.match(/App专享价[\s\S]{0,3000}?text="([\d,.]+)"/);
+  if (!prices.length && appPriceMatch?.[1]) {
+    const appPrice = Number(appPriceMatch[1].replace(/,/g, "")) * 100;
+    if (Number.isFinite(appPrice) && appPrice > 0) prices.push(Math.round(appPrice));
+  }
   const priceFen = prices[0] ?? null;
   const uniquePrices = [...new Set(prices)].slice(0, 20);
   return {
@@ -119,6 +124,7 @@ export async function collectProductDetailLive(_input: {
       "appium:automationName": "UiAutomator2",
       "appium:deviceName": "Android",
       "appium:appPackage": mobileDouyinPackage(),
+      "appium:autoLaunch": false,
       "appium:noReset": true,
       "appium:dontStopAppOnReset": true,
       "appium:newCommandTimeout": 120,
@@ -127,6 +133,18 @@ export async function collectProductDetailLive(_input: {
   });
   try {
     if (_input.signal?.aborted) throw new Error("aborted");
+    const activity = await driver.getCurrentActivity().catch(() => "");
+    if (!/ProductDetail|product_detail|detail/i.test(activity)) {
+      return {
+        title: "",
+        skus: [],
+        priceFen: null,
+        salesLower: null,
+        salesUpper: null,
+        sourceStatus: "unavailable",
+        warnings: ["not_on_verified_product_detail"],
+      };
+    }
     return parseDetailXml(await driver.getPageSource(), _input.titleHint);
   } finally {
     await driver.deleteSession().catch(() => {});

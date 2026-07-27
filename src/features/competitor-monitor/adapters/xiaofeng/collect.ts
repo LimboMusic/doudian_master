@@ -3,6 +3,7 @@
  * Reuses Edge persistent capability without duplicating login logic.
  */
 import { randomUUID } from "node:crypto";
+import type { Frame } from "playwright";
 import type { CompetitorMonitorConfig } from "../../config.js";
 import type { CostEstimate, ShippingQuote, SourceOffer } from "../../domain/index.js";
 import { classifySourceGrade } from "../../rules/aggregate.js";
@@ -20,6 +21,35 @@ export type XiaofengCollectResult = {
   cost: CostEstimate | null;
   warnings: string[];
 };
+
+function fallbackSearchTerm(value: string): string | null {
+  const latin = value.match(/[A-Za-z][A-Za-z0-9-]{2,}/)?.[0];
+  if (latin) return latin;
+  const cjk = value.match(/[\u4e00-\u9fff]{2,}/)?.[0];
+  return cjk ? cjk.slice(0, 12) : null;
+}
+
+function buildObservedCostEstimate(candidateId: string, offer: SourceOffer): CostEstimate {
+  const text = `${offer.title} ${offer.supplierName ?? ""}`;
+  const freeShipping = /包邮|包郵/i.test(text);
+  const freightFen = freeShipping ? 0 : null;
+  return {
+    schemaVersion: 1,
+    candidateId,
+    lowerFen: offer.priceFen + (freightFen ?? 0),
+    upperFen: null,
+    confidence: "low",
+    components: {
+      source: { fen: offer.priceFen, source: "xiaofeng_live_offer" },
+      freight: { fen: freightFen, source: freeShipping ? "observed_offer_text" : "not_observed" },
+    },
+    uncertain: true,
+    reasonCodes: [
+      ...(freeShipping ? [] : ["freight_not_observed"]),
+      "platform_fee_not_observed",
+    ],
+  };
+}
 
 function fixtureOffers(candidateId: string, title: string): SourceOffer[] {
   const capturedAt = new Date().toISOString();
@@ -139,31 +169,47 @@ async function collectFixture(input: {
   };
 }
 
-async function collectLive(input: {
+type XiaofengLiveContext = {
+  session: XiaofengBrowserSession;
+  page: XiaofengBrowserSession["page"];
+  air: Frame;
+};
+
+async function collectLive(
+  input: {
   candidateId: string;
   title: string;
   config: CompetitorMonitorConfig;
-}): Promise<XiaofengCollectResult> {
+  },
+  reuse?: XiaofengLiveContext,
+): Promise<XiaofengCollectResult> {
   let session: XiaofengBrowserSession | null = null;
+  let page: XiaofengBrowserSession["page"];
+  let air: Frame | undefined = reuse?.air;
   try {
-    session = await launchXiaofengBrowser();
-    const routed = await navigateToXiaofengViaDoudian(session);
-    if (!routed.bound) {
-      return {
-        sourceStatus: "unavailable",
-        offers: [],
-        similarOffers: [],
-        shippingQuotes: [],
-        cost: null,
-        warnings: ["xiaofeng_shop_binding_route_failed"],
-      };
+    if (reuse) {
+      session = reuse.session;
+      page = reuse.page;
+    } else {
+      session = await launchXiaofengBrowser();
+      const routed = await navigateToXiaofengViaDoudian(session);
+      if (!routed.bound) {
+        return {
+          sourceStatus: "unavailable",
+          offers: [],
+          similarOffers: [],
+          shippingQuotes: [],
+          cost: null,
+          warnings: ["xiaofeng_shop_binding_route_failed"],
+        };
+      }
+      page = routed.page;
+      await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => {});
     }
-    const page = routed.page;
-    await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => {});
 
     // The real goods table is hosted in an air.1688 iframe. Search is a
     // read-only operation; no select/import/publish controls are touched.
-    let air = page.frames().find((frame) => frame.url().includes("air.1688.com"));
+    air = air ?? page.frames().find((frame) => frame.url().includes("air.1688.com"));
     for (let attempt = 0; !air && attempt < 15; attempt++) {
       await page.waitForTimeout(2_000);
       air = page.frames().find((frame) => frame.url().includes("air.1688.com"));
@@ -209,7 +255,7 @@ async function collectLive(input: {
     }
     await page.waitForTimeout(4_000);
 
-    const rows = await air.locator("a").evaluateAll((anchors) =>
+    let rows = await air.locator("a").evaluateAll((anchors) =>
       (anchors as unknown as Array<{
         href?: string;
         textContent?: string | null;
@@ -225,6 +271,31 @@ async function collectLive(input: {
         .filter((row, index, all) => all.findIndex((other) => other.href === row.href) === index)
         .slice(0, 40),
     );
+
+    const fallback = fallbackSearchTerm(input.title);
+    let fallbackUsed = false;
+    if (!rows.length && fallback && fallback !== input.title.slice(0, 80)) {
+      fallbackUsed = true;
+      await searchInput.fill(fallback, { timeout: 8_000 });
+      const fallbackButton = air.getByRole("button", { name: "鎼滅储", exact: true }).first();
+      if (await fallbackButton.isVisible({ timeout: 2_000 }).catch(() => false)) {
+        await fallbackButton.click({ timeout: 8_000 }).catch(() => searchInput.press("Enter"));
+      } else {
+        await searchInput.press("Enter").catch(() => {});
+      }
+      await page.waitForTimeout(4_000);
+      rows = await air.locator("a").evaluateAll((anchors) =>
+        (anchors as unknown as Array<{ href?: string; textContent?: string | null; parentElement?: { textContent?: string | null } | null }>)
+          .map((a) => ({
+            href: a.href || "",
+            text: (a.textContent || "").replace(/\s+/g, " ").trim(),
+            parent: (a.parentElement?.textContent || "").replace(/\s+/g, " ").trim(),
+          }))
+          .filter((row) => /^https?:\/\/detail\.1688\.com\/offer\/\d+\.html(?:\?|$)/i.test(row.href))
+          .filter((row, index, all) => all.findIndex((other) => other.href === row.href) === index)
+          .slice(0, 40),
+      );
+    }
 
     const offers: SourceOffer[] = [];
     const tokens = titleTokens(input.title);
@@ -266,13 +337,19 @@ async function collectLive(input: {
       if (offers.length >= 3) break;
     }
 
+    const observedCost = offers.length ? buildObservedCostEstimate(input.candidateId, offers[0]!) : null;
     return {
       sourceStatus: offers.length ? "available" : "degraded",
       offers,
       similarOffers: [],
       shippingQuotes: [],
-      cost: null,
-      warnings: offers.length ? ["xiaofeng_live_cost_not_observed"] : ["xiaofeng_live_no_offer_rows"],
+      cost: observedCost,
+      warnings: offers.length
+        ? [
+            ...(fallbackUsed ? ["xiaofeng_live_core_term_fallback"] : []),
+            "xiaofeng_live_cost_partial",
+          ]
+        : ["xiaofeng_live_no_offer_rows"],
     };
   } catch (err) {
     return {
@@ -286,7 +363,7 @@ async function collectLive(input: {
       ],
     };
   } finally {
-    await session?.close().catch(() => {});
+    if (!reuse) await session?.close().catch(() => {});
   }
 }
 
@@ -313,6 +390,63 @@ export async function collectXiaofengSources(opts: {
     ...opts,
     includeSimilar: opts.includeSimilar ?? true,
   });
+}
+
+/** Collect a batch in one bound Edge context so each candidate does not repeat
+ * the expensive Doudian -> service-market handoff. The page remains read-only. */
+export async function collectXiaofengSourcesBatch(
+  inputs: Array<{
+    candidateId: string;
+    title: string;
+    config: CompetitorMonitorConfig;
+    mode?: "fixture" | "live" | "unavailable";
+    includeSimilar?: boolean;
+  }>,
+): Promise<XiaofengCollectResult[]> {
+  if (!inputs.length) return [];
+  const mode = inputs[0]!.mode ?? resolveXiaofengMode();
+  if (mode !== "live") return Promise.all(inputs.map((input) => collectXiaofengSources(input)));
+
+  let session: XiaofengBrowserSession | null = null;
+  try {
+    session = await launchXiaofengBrowser();
+    const routed = await navigateToXiaofengViaDoudian(session);
+    if (!routed.bound) {
+      return inputs.map(() => ({
+        sourceStatus: "unavailable" as const,
+        offers: [],
+        similarOffers: [],
+        shippingQuotes: [],
+        cost: null,
+        warnings: ["xiaofeng_shop_binding_route_failed"],
+      }));
+    }
+    const page = routed.page;
+    await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => {});
+    let air = page.frames().find((frame) => frame.url().includes("air.1688.com"));
+    for (let attempt = 0; !air && attempt < 15; attempt++) {
+      await page.waitForTimeout(2_000);
+      air = page.frames().find((frame) => frame.url().includes("air.1688.com"));
+    }
+    if (!air) {
+      return inputs.map(() => ({
+        sourceStatus: "unavailable" as const,
+        offers: [],
+        similarOffers: [],
+        shippingQuotes: [],
+        cost: null,
+        warnings: ["xiaofeng_air_frame_missing"],
+      }));
+    }
+    const context: XiaofengLiveContext = { session, page, air };
+    const results: XiaofengCollectResult[] = [];
+    for (const input of inputs) {
+      results.push(await collectLive(input, context));
+    }
+    return results;
+  } finally {
+    await session?.close().catch(() => {});
+  }
 }
 
 export function resolveXiaofengMode(): "fixture" | "live" | "unavailable" {

@@ -241,7 +241,8 @@ export async function runOperationWorkflow(
     steps = await store.listSteps(run.runId);
     const status = convergeRunStatus(steps);
     const warnings = [...new Set(run.warnings)];
-    run = await store.updateRun(run.runId, { status, warnings });
+    const truthfulStatus = warnings.includes("web_only_mobile_pending") ? "partial" : status;
+    run = await store.updateRun(run.runId, { status: truthfulStatus, warnings });
 
     return {
       runId: run.runId,
