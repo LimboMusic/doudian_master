@@ -1,0 +1,4 @@
+interface:
+  display_name: "Long-Term Goal"
+  short_description: "跨会话持续推进长期项目目标，记录阶段状态与验证证据"
+  default_prompt: "使用 $long-term-goal，读取或初始化 GOAL.md，继续推进当前长期目标并记录验证证据。"

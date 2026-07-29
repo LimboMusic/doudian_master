@@ -35,7 +35,17 @@ export {
   isTerminalStepStatus,
   convergeRunStatus,
   predictRunStatusAssumingStepSuccess,
+  resolveOperationIntent,
+  intentMayWriteFormalSnapshot,
 } from "./runtime/runner.js";
+
+export type {
+  OperationIntent,
+  TriAxisStatus,
+  ExecutionStatus,
+  QualityStatus,
+  RecommendationStatus,
+} from "./types.js";
 
 const workflowRegistry = new Map<string, WorkflowDefinition>();
 let defaultStore: WorkflowStore | null = null;

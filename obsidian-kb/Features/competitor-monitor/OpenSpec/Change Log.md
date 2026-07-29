@@ -1,10 +1,19 @@
 ---
-updated_at: "2026-07-22 19:35 +08:00"
+updated_at: "2026-07-28 23:30 +08:00"
 ---
 
 # OpenSpec Change Log — 同行潜力商品监控
 
-> OpenSpec change：`build-competitor-monitor-observe-workflow`。实现已推进至 Web/Skill/测试质量门；Codex 定时默认禁用待 3 日 soak。
+> OpenSpec change：`harden-competitor-monitor-quality-contract`（进行中）· 历史：`build-competitor-monitor-observe-workflow`。
+
+## 2026-07-28 — harden quality contract（三轴 / 漏斗 / nextRunPlan）
+
+- 落地三轴状态（执行/质量/推荐）、`GateEvaluation`、`nextRunPlan`、操作意图 `daily_observe|repair_probe|new_formal_snapshot`。
+- Live 规范化产物改为 `evidence/normalized-observation.json`；fixture Run 仍用 `fixture.json`。
+- 高容量发现漏斗：原始≤1000 → shortlist≤100（约20%）→ 深挖≤5；来源 40% 配额与 `discovery_source_exhausted`。
+- 资源预检矩阵 + 来源级降级；`repair_probe` 不写正式快照/不更新正式推荐指针。
+- 报告/Web/CLI 展示中文三轴、门槛矩阵与可访问 hover/focus 说明。
+- 测试：`tests/competitor-monitor/quality-contract.test.ts` 纳入 `npm run test:competitor-monitor`。
 
 ## 2026-07-22 — Tracer 5 Web / Skill / 质量门 / Gate C fixture
 

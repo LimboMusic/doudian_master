@@ -9,6 +9,23 @@ export type WorkflowTrigger = "manual" | "schedule" | "skill" | "web" | "resume"
 
 export type OperationMode = "observe";
 
+/** Explicit same-day operation intent (replaces ambiguous `force` for new runs). */
+export type OperationIntent =
+  | "daily_observe"
+  | "repair_probe"
+  | "new_formal_snapshot";
+
+export type ExecutionStatus = "running" | "completed" | "failed" | "cancelled";
+export type QualityStatus = "complete" | "partial" | "degraded";
+export type RecommendationStatus = "eligible" | "warming_up" | "blocked";
+
+export type TriAxisStatus = {
+  schemaVersion: 1;
+  executionStatus: ExecutionStatus;
+  qualityStatus: QualityStatus;
+  recommendationStatus: RecommendationStatus;
+};
+
 export type RunStatus =
   | "created"
   | "preflight"
@@ -117,7 +134,12 @@ export type OperationRun = {
   trigger: WorkflowTrigger;
   mode: OperationMode;
   status: RunStatus;
+  /** @deprecated Prefer operationIntent; kept for compatibility projection. */
   force: boolean;
+  /** Same-day intent: daily_observe | repair_probe | new_formal_snapshot */
+  operationIntent?: OperationIntent;
+  /** Independent axes; `status` remains a compatibility projection. */
+  triAxis?: TriAxisStatus;
   createdAt: string;
   updatedAt: string;
   policyVersion: string;
@@ -127,6 +149,33 @@ export type OperationRun = {
   reportPath?: string;
   formalReportSelected: boolean;
   parentRunId?: string;
+  /** Structured recovery plan for partial/degraded runs (max 3 items). */
+  nextRunPlan?: {
+    schemaVersion: 1;
+    generatedAt: string;
+    items: Array<{
+      priority: number;
+      goalZh: string;
+      missingGateIds: string[];
+      suggestedIntent: OperationIntent;
+      expectedEvidenceZh: string;
+      whyNotAutoZh: string;
+    }>;
+  };
+  resourceMatrix?: {
+    schemaVersion: 1;
+    checkedAt: string;
+    entries: Array<{
+      id: string;
+      status: DataSourceStatus;
+      reasonCode?: string;
+      detailZh?: string;
+      checkedAt: string;
+    }>;
+    sourceDegrades: Record<string, DataSourceStatus>;
+    blockDeepDive: boolean;
+    blockNewSteps: boolean;
+  };
   maintenance?: {
     status: "ok" | "maintenance_partial";
     pendingCleanupCount?: number;
@@ -134,15 +183,20 @@ export type OperationRun = {
   };
   /** Offline Gate A / tests */
   fixtureId?: string;
+  /** Audit reason required when operationIntent=new_formal_snapshot */
+  formalSnapshotAuditReason?: string;
 };
 
 export type OperationRunResult = {
   runId: string;
   status: RunStatus;
+  triAxis?: TriAxisStatus;
   reportPath?: string;
   warnings: string[];
   steps: Array<{ id: string; status: StepStatus; error?: OperationError }>;
   reusedExisting: boolean;
+  nextRunPlan?: OperationRun["nextRunPlan"];
+  operationIntent?: OperationIntent;
 };
 
 export type RunOperationWorkflowInput = {
@@ -152,7 +206,11 @@ export type RunOperationWorkflowInput = {
   shopId?: string;
   runId?: string;
   date?: string;
+  /** @deprecated Prefer operationIntent */
   force?: boolean;
+  operationIntent?: OperationIntent;
+  /** Required when operationIntent=new_formal_snapshot */
+  formalSnapshotAuditReason?: string;
   /** Offline / test: use fixture pack instead of live adapters */
   fixtureId?: string;
 };

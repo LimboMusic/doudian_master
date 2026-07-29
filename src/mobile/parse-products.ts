@@ -27,35 +27,41 @@ export function parseProductsFromPageSource(xml: string): MobileProductItem[] {
   while ((m = contentDescRe.exec(xml)) !== null) {
     const attrs = m[1] ?? "";
     const cls = matchAttr(attrs, "class") ?? "";
-    const desc = matchAttr(attrs, "content-desc")?.trim() ?? "";
+    const descRaw = matchAttr(attrs, "content-desc")?.trim() ?? "";
+    const desc = cleanA11yText(descRaw);
     const rid = matchAttr(attrs, "resource-id") ?? "";
+    const text = cleanA11yText(matchAttr(attrs, "text")?.trim() ?? "");
+    const titleCandidate = desc.length >= 8 ? desc : text;
 
-    // 商品标题：ViewGroup、无 resource-id、content-desc 长度合理、不是纯数字滚轮
+    // 商品标题：ViewGroup/TextView、长文本、不是纯数字滚轮/价格标签
     if (
-      (cls === "android.view.ViewGroup" || cls.endsWith("ViewGroup")) &&
+      (cls === "android.view.ViewGroup" ||
+        cls.endsWith("ViewGroup") ||
+        cls === "android.widget.TextView" ||
+        cls.endsWith("TextView")) &&
       rid === "" &&
-      desc.length >= 8 &&
-      desc.length <= 200 &&
-      !isScrollWheelDesc(desc) &&
-      !isPriceLabel(desc) &&
-      !isNoiseDesc(desc)
+      titleCandidate.length >= 8 &&
+      titleCandidate.length <= 200 &&
+      !isScrollWheelDesc(descRaw) &&
+      !isPriceLabel(titleCandidate) &&
+      !isNoiseDesc(titleCandidate)
     ) {
-      const key = `title|${desc}`;
+      const key = `title|${titleCandidate}`;
       if (!seen.has(key)) {
         seen.add(key);
-        items.push({ title: desc.slice(0, 120) });
+        items.push({ title: titleCandidate.slice(0, 120) });
       }
     }
 
     // 价格标签：content-desc="券后价" / "到手价" 等，关联附近 content-desc 里的数字
-    if (isPriceLabel(desc) && desc.length > 0) {
+    if (isPriceLabel(desc || descRaw) && (desc || descRaw).length > 0) {
       const key = `price-label|${matchAttr(attrs, "bounds") ?? desc}`;
       if (!seen.has(key)) {
         seen.add(key);
         // 价格标签本身记下来，拼到上一个商品 item 的 detail
         const last = items[items.length - 1];
         if (last && !last.detail) {
-          last.detail = desc; // 如"券后价"
+          last.detail = desc || cleanA11yText(descRaw); // 如"券后价"
         }
       }
     }
@@ -86,17 +92,29 @@ function isScrollWheelDesc(desc: string): boolean {
   return /^[\d\n\s]+$/.test(desc) && desc.includes("\n");
 }
 
+/** Strip Douyin a11y zero-width spacers between glyphs. */
+export function cleanA11yText(value: string): string {
+  return value.replace(/[\u200b-\u200d\ufeff]/g, "").replace(/\s+/g, " ").trim();
+}
+
 /** 价格标签文本 */
 function isPriceLabel(desc: string): boolean {
-  return /券后价|到手价|促销价|活动价|秒杀价/.test(desc);
+  const t = cleanA11yText(desc);
+  return (
+    /券后价|到手价|促销价|活动价|秒杀价|优惠价/.test(t) ||
+    /^现价[\d.]+元/.test(t)
+  );
 }
 
 /** 列表里混入的统计行/销量信息，不是商品标题 */
 function isNoiseDesc(desc: string): boolean {
+  const t = cleanA11yText(desc);
   return (
-    /^(全店)?已售[\d.]+[万千]?\+?件?$/.test(desc) ||
-    /^[\d.]+[万千]?\+?人(付款|购买|想要)$/.test(desc) ||
-    /^(全店)?已售/.test(desc)
+    /^(全店)?已售[\d.]+[万千]?\+?件?$/.test(t) ||
+    /^[\d.]+[万千]?\+?人(付款|购买|想要)$/.test(t) ||
+    /^(全店)?已售/.test(t) ||
+    /^[\d.]+元$/.test(t) ||
+    /热搜度|同类品|看过的人还在搜/.test(t)
   );
 }
 
@@ -135,62 +153,159 @@ function dedupeProducts(items: MobileProductItem[]): MobileProductItem[] {
   return out;
 }
 
+export type ProductCardTarget = {
+  x: number;
+  y: number;
+  bounds: string;
+  title?: string;
+};
+
 /**
  * 从 pageSource 提取商品卡的可点击坐标（用于 driver.tap）。
- * 返回每张卡片中心点 {x, y}，按出现顺序排列。
+ * 返回每张卡片中心点 {x, y, title?}，按出现顺序排列。
  *
- * 依据：搜索结果页的商品卡是 RecyclerView(id=e-k) 的 FrameLayout 子节点，
- * 第一个子节点是价格汇总行（y < 1300 时跳过），后续才是商品卡。
+ * 抖音商城搜索结果：标题常在 TextView(content-desc/text，含零宽字符)；
+ * RecyclerView id 可能是 e-k / e-0，也可能缺失——两者都要兼容。
  */
-export function extractProductCardCenters(
+export function extractProductCards(
   xml: string,
-  skip = 1,
-): Array<{ x: number; y: number; bounds: string }> {
-  const results: Array<{ x: number; y: number; bounds: string }> = [];
-
-  // 找到 e-k RecyclerView 的起始位置
-  const rvIdx = [
-    xml.indexOf('resource-id="com.ss.android.ugc.aweme:id/e-k"'),
-    xml.indexOf('resource-id="com.ss.android.ugc.aweme:id/e-0"'),
-  ].find((index) => index >= 0) ?? -1;
-  if (rvIdx < 0) return results;
-
-  // 在 RecyclerView 之后扫描直接子 FrameLayout
-  const searchZone = xml.slice(rvIdx);
-  // Current Douyin builds expose non-clickable cards but a clickable title
-  // ViewGroup. Prefer that title hit target over tapping the card center.
-  const titleRe = /class="android\.view\.ViewGroup"[^>]*content-desc="([^"]{8,200})"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g;
-  let titleMatch: RegExpExecArray | null;
+  opts?: { maxCards?: number },
+): ProductCardTarget[] {
+  const maxCards = opts?.maxCards ?? 10;
+  const results: ProductCardTarget[] = [];
   const titleBounds = new Set<string>();
-  while ((titleMatch = titleRe.exec(searchZone)) !== null) {
-    const desc = titleMatch[1] ?? "";
-    if (/^(宸插敭|鍏ㄥ簵宸插敭)/.test(desc)) continue;
-    const x1 = Number(titleMatch[2]);
-    const y1 = Number(titleMatch[3]);
-    const x2 = Number(titleMatch[4]);
-    const y2 = Number(titleMatch[5]);
-    const bounds = `[${x1},${y1}][${x2},${y2}]`;
-    if (y2 <= y1 || titleBounds.has(bounds)) continue;
-    titleBounds.add(bounds);
-    results.push({ x: Math.round((x1 + x2) / 2), y: Math.round((y1 + y2) / 2), bounds });
-    if (results.length >= 10) return results;
-  }
-  if (results.length > 0) return results;
-  const frameRe = /class="android\.widget\.FrameLayout"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g;
-  let m: RegExpExecArray | null;
-  let skipped = 0;
-  while ((m = frameRe.exec(searchZone)) !== null) {
-    const x1 = Number(m[1]), y1 = Number(m[2]), x2 = Number(m[3]), y2 = Number(m[4]);
-    const h = y2 - y1;
-    // 跳过高度过小的行（< 400px 认为是 header/banner）
-    if (h < 400) {
-      if (skipped < skip) { skipped++; continue; }
+
+  const rvIdx =
+    [
+      xml.indexOf('resource-id="com.ss.android.ugc.aweme:id/e-k"'),
+      xml.indexOf('resource-id="com.ss.android.ugc.aweme:id/e-0"'),
+    ].find((index) => index >= 0) ?? 0;
+  const searchZone = xml.slice(rvIdx);
+
+  const clickableFrames: Array<{ x1: number; y1: number; x2: number; y2: number; bounds: string }> =
+    [];
+  const elementRe = new RegExp(ELEMENT_TAG_RE.source, "g");
+  let em: RegExpExecArray | null;
+  while ((em = elementRe.exec(searchZone)) !== null) {
+    const attrs = em[1] ?? "";
+    const cls = matchAttr(attrs, "class") ?? "";
+    if (!cls.endsWith("FrameLayout") && !cls.endsWith("RelativeLayout") && !cls.endsWith("ViewGroup")) {
+      continue;
     }
-    const cx = Math.round((x1 + x2) / 2);
-    const cy = Math.round((y1 + y2) / 2);
-    const bounds = `[${x1},${y1}][${x2},${y2}]`;
-    results.push({ x: cx, y: cy, bounds });
-    if (results.length >= 10) break;
+    if (matchAttr(attrs, "clickable") !== "true") continue;
+    const bounds = matchAttr(attrs, "bounds");
+    if (!bounds) continue;
+    const bm = /^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$/.exec(bounds);
+    if (!bm) continue;
+    const x1 = Number(bm[1]);
+    const y1 = Number(bm[2]);
+    const x2 = Number(bm[3]);
+    const y2 = Number(bm[4]);
+    const h = y2 - y1;
+    const w = x2 - x1;
+    if (h < 160 || h > 1_800 || w < 200) continue;
+    clickableFrames.push({ x1, y1, x2, y2, bounds });
+  }
+
+  const titleRe = new RegExp(ELEMENT_TAG_RE.source, "g");
+  let titleMatch: RegExpExecArray | null;
+  while ((titleMatch = titleRe.exec(searchZone)) !== null) {
+    const attrs = titleMatch[1] ?? "";
+    const cls = matchAttr(attrs, "class") ?? "";
+    if (cls.endsWith("EditText")) continue;
+    if (
+      !(
+        cls.endsWith("ViewGroup") ||
+        cls.endsWith("TextView") ||
+        cls === "android.view.ViewGroup" ||
+        cls === "android.widget.TextView"
+      )
+    ) {
+      continue;
+    }
+    const desc = cleanA11yText(matchAttr(attrs, "content-desc") ?? "");
+    const text = cleanA11yText(matchAttr(attrs, "text") ?? "");
+    const title = desc.length >= 8 ? desc : text;
+    if (
+      !title ||
+      title.length < 8 ||
+      title.length > 200 ||
+      isScrollWheelDesc(matchAttr(attrs, "content-desc") ?? "") ||
+      isPriceLabel(title) ||
+      isNoiseDesc(title) ||
+      /抖音商城App专享|专享价|立即登录/.test(title)
+    ) {
+      continue;
+    }
+    const boundsRaw = matchAttr(attrs, "bounds");
+    if (!boundsRaw) continue;
+    const bm = /^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$/.exec(boundsRaw);
+    if (!bm) continue;
+    const x1 = Number(bm[1]);
+    const y1 = Number(bm[2]);
+    const x2 = Number(bm[3]);
+    const y2 = Number(bm[4]);
+    // Skip search chrome / status area.
+    if (y2 <= y1 || y1 < 360) continue;
+
+    const parent =
+      clickableFrames.find((f) => f.x1 <= x1 && f.y1 <= y1 && f.x2 >= x2 && f.y2 >= y2) ??
+      clickableFrames.find(
+        (f) =>
+          y1 >= f.y1 - 20 &&
+          y1 <= f.y2 &&
+          (x1 + x2) / 2 >= f.x1 &&
+          (x1 + x2) / 2 <= f.x2,
+      );
+
+    let tapX: number;
+    let tapY: number;
+    let bounds: string;
+    if (parent) {
+      tapX = Math.round((parent.x1 + parent.x2) / 2);
+      tapY = Math.round((parent.y1 + parent.y2) / 2);
+      bounds = parent.bounds;
+    } else if (y2 - y1 < 120) {
+      // Thin title row: image is usually above the title in waterfall cards.
+      tapX = Math.round((x1 + x2) / 2);
+      tapY = Math.max(400, y1 - 180);
+      bounds = boundsRaw;
+    } else {
+      tapX = Math.round((x1 + x2) / 2);
+      tapY = Math.round((y1 + y2) / 2);
+      bounds = boundsRaw;
+    }
+    if (titleBounds.has(bounds)) continue;
+    titleBounds.add(bounds);
+    results.push({
+      x: tapX,
+      y: tapY,
+      bounds,
+      title: title.slice(0, 120),
+    });
+    if (results.length >= maxCards) return results;
+  }
+
+  // Fallback: large clickable frames without resolved titles
+  for (const frame of clickableFrames) {
+    if (titleBounds.has(frame.bounds)) continue;
+    const h = frame.y2 - frame.y1;
+    if (h < 400 || h > 1_500 || frame.y1 < 360) continue;
+    titleBounds.add(frame.bounds);
+    results.push({
+      x: Math.round((frame.x1 + frame.x2) / 2),
+      y: Math.round((frame.y1 + frame.y2) / 2),
+      bounds: frame.bounds,
+    });
+    if (results.length >= maxCards) break;
   }
   return results;
+}
+
+/** @deprecated Prefer extractProductCards — kept for call sites that only need centers. */
+export function extractProductCardCenters(
+  xml: string,
+  _skip = 1,
+): Array<{ x: number; y: number; bounds: string }> {
+  return extractProductCards(xml, { maxCards: 8 }).map(({ x, y, bounds }) => ({ x, y, bounds }));
 }

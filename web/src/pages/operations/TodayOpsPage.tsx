@@ -87,7 +87,7 @@ export function TodayOpsPage() {
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
             <div className="flex justify-between gap-2">
-              <span className="text-muted-foreground">今日最新运行</span>
+              <span className="text-muted-foreground">今日最新运行（观察）</span>
               {pointers?.latestRunId ? (
                 <Link
                   className="font-mono text-primary underline-offset-2 hover:underline"
@@ -100,7 +100,7 @@ export function TodayOpsPage() {
               )}
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-muted-foreground">最新完整报告</span>
+              <span className="text-muted-foreground">最新完整报告（正式推荐）</span>
               {pointers?.latestCompleteRunId ? (
                 <Link
                   className="font-mono text-primary underline-offset-2 hover:underline"

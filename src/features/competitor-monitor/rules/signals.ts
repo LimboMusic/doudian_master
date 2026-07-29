@@ -97,6 +97,8 @@ export function evaluateDemand(input: { searchLift: boolean; compassDemandOk: bo
 
 export type HardGateInput = {
   brandOrIpRisk: boolean;
+  /** When true with brandOrIpRisk, brand/IP auto-veto is lifted (not other gates). */
+  brandOrIpNonOfficialOnSale?: boolean;
   highQualificationRisk: boolean;
   hasTrustedSameProductGroup: boolean;
   hasGradeASource: boolean;
@@ -111,7 +113,8 @@ export function evaluateHardGates(input: HardGateInput): {
   failures: string[];
 } {
   const failures: string[] = [];
-  if (input.brandOrIpRisk) failures.push("brand_or_ip_risk");
+  const brandBlocks = input.brandOrIpRisk && !input.brandOrIpNonOfficialOnSale;
+  if (brandBlocks) failures.push("brand_or_ip_risk");
   if (input.highQualificationRisk) failures.push("high_qualification_risk");
   if (input.insufficientHistory) failures.push("insufficient_history");
   if (!input.hasTrustedSameProductGroup) failures.push("same_product_insufficient");
@@ -127,8 +130,10 @@ export function decideCandidateStatus(input: {
   signals: SignalEvaluation[];
   insufficientHistory: boolean;
   brandOrIpRisk: boolean;
+  brandOrIpNonOfficialOnSale?: boolean;
 }): { status: CandidateStatus; reasonCodes: string[] } {
-  if (input.brandOrIpRisk) {
+  const brandBlocks = input.brandOrIpRisk && !input.brandOrIpNonOfficialOnSale;
+  if (brandBlocks) {
     return { status: "excluded", reasonCodes: ["brand_or_ip_risk"] };
   }
   if (input.insufficientHistory) {
@@ -150,14 +155,43 @@ export function decideCandidateStatus(input: {
   return { status: "watching", reasonCodes: ["watching"] };
 }
 
-export function isTrustedSameProductGroup(group: SameProductGroup): boolean {
-  return group.trusted && (group.strictShopCount >= 3 || group.strictShopCount >= 2);
+/**
+ * Trusted strict same-product group for formal recommendation:
+ * (≥3 confirmed independent shops) OR (≥2 confirmed shops with sync growth).
+ * `group.trusted` alone is insufficient — callers must pass confirmed counts.
+ */
+export function isTrustedSameProductGroup(
+  group: SameProductGroup,
+  opts?: { confirmedStrictShopCount?: number; confirmedSyncGrowthShopCount?: number },
+): boolean {
+  const confirmedStrict = opts?.confirmedStrictShopCount ?? group.strictShopCount;
+  const syncGrowth = opts?.confirmedSyncGrowthShopCount ?? 0;
+  if (confirmedStrict >= 3) return true;
+  if (confirmedStrict >= 2 && syncGrowth >= 2) return true;
+  return false;
 }
 
 export function hasGradeA(offers: SourceOffer[]): boolean {
   return offers.some((o) => o.grade === "A" && !o.similarOnly);
 }
 
+/**
+ * Observation-period cost: source lower bound present and not marked uncertain.
+ * Does NOT satisfy formal recommendation complete-cost gate.
+ */
+export function costIsCompleteForObserve(cost: CostEstimate): boolean {
+  return !cost.uncertain && cost.lowerFen != null;
+}
+
+/**
+ * Formal recommendation complete cost: lower + upper bounds and not uncertain.
+ * Upper bound must be computable from SKU / freight / fees / loss components.
+ */
+export function costIsCompleteForFormal(cost: CostEstimate): boolean {
+  return !cost.uncertain && cost.lowerFen != null && cost.upperFen != null && cost.upperFen >= cost.lowerFen;
+}
+
+/** @deprecated Prefer costIsCompleteForObserve / costIsCompleteForFormal */
 export function costIsComplete(cost: CostEstimate): boolean {
-  return !cost.uncertain && cost.upperFen != null && cost.lowerFen != null;
+  return costIsCompleteForObserve(cost);
 }

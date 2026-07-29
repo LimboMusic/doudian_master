@@ -12,7 +12,7 @@ import {
   aggregateSameProductGroup,
   buildPricingPlan,
   classifySourceGrade,
-  costIsComplete,
+  costIsCompleteForFormal,
   decideCandidateStatus,
   evaluateContinuousGrowth,
   evaluateCrossShop,
@@ -21,27 +21,54 @@ import {
   evaluateTrend,
   evaluateWeakShopBreakthrough,
   hasGradeA,
+  isTrustedSameProductGroup,
   rankTop5,
   resolveFeedbackEffects,
   orderCandidatesForDeepDive,
   applyFeedbackWithoutBypassingGates,
+  variantsForCandidate,
+  evaluateRunGates,
+  evaluateCandidateFormalGates,
+  buildTriAxis,
+  deriveQualityStatus,
+  deriveRecommendationStatus,
+  buildNextRunPlan,
+  runDiscoveryFunnel,
+  type RawDiscoveryInput,
 } from "./rules/index.js";
 import { DOMAIN_SCHEMA_VERSION, normalizeShareUrl } from "./domain/index.js";
 import type {
   Candidate,
   CostEstimate,
+  DiscoveryFunnelAudit,
+  GateEvaluation,
   ProductSnapshot,
+  ResourceMatrix,
   SameProductGroup,
   SourceOffer,
   WeakShopReview,
 } from "./domain/index.js";
+import {
+  readObservationPack,
+  writeObservationPack,
+  observationEvidenceRef,
+} from "./observation-pack.js";
+import {
+  buildResourceMatrix,
+  probeAppiumAvailability,
+  probeLoginStateFile,
+  probeXiaofengEdgeProfile,
+} from "./resource-preflight.js";
 import { runBoundedAgentTask } from "./agent/index.js";
 import { updateReportPointers, writeReportArtifacts } from "./report/index.js";
 import { recordMaintenanceDay, runMaintenanceCleanupStep } from "./maintenance.js";
 import { runRetentionDryRun } from "./retention.js";
 import { loadCompetitorMonitorConfig } from "./config.js";
 import { listHumanReviewEvents } from "./feedback.js";
-import { predictRunStatusAssumingStepSuccess } from "../../operations/runtime/runner.js";
+import {
+  intentMayWriteFormalSnapshot,
+  predictRunStatusAssumingStepSuccess,
+} from "../../operations/runtime/runner.js";
 import {
   runCompassPreflight,
   throwIfCredentialExpired,
@@ -153,9 +180,8 @@ export function buildCompetitorMonitorSteps(
   ];
 }
 
-function variantsForCandidate(pack: FixturePack, candidateId: string) {
-  const tagged = pack.variants.filter((v) => v.variantId.includes(candidateId));
-  return tagged.length ? tagged : pack.variants;
+function packVariantsForCandidate(pack: FixturePack, candidateId: string) {
+  return variantsForCandidate(pack.variants, candidateId);
 }
 
 function gradeAOffers(offers: SourceOffer[]): SourceOffer[] {
@@ -169,6 +195,39 @@ function medianPeerFen(variants: FixturePack["variants"], detailPrice: number | 
   if (!prices.length) return detailPrice;
   prices.sort((a, b) => a - b);
   return prices[Math.floor(prices.length / 2)] ?? detailPrice;
+}
+
+/**
+ * Confirmed shop counts for a same-product group. Only trusts per-member shop
+ * identity when every strict_same member resolves to a known Shop record;
+ * otherwise falls back to the legacy strictShopCount / syncGrowth heuristic.
+ */
+function confirmedShopCounts(
+  group: SameProductGroup,
+  snapshots: ProductSnapshot[],
+): { confirmedStrictShopCount: number; confirmedSyncGrowthShopCount: number } {
+  const strictMembers = group.members.filter((m) => m.match === "strict_same");
+  const shopById = new Map(
+    snapshots.filter((s) => s.shop?.shopId).map((s) => [s.shop!.shopId as string, s.shop!]),
+  );
+  const knownMembers = strictMembers.filter(
+    (m) => m.shopId && m.shopId !== "unknown" && shopById.has(m.shopId),
+  );
+  if (strictMembers.length > 0 && knownMembers.length === strictMembers.length) {
+    const confirmedShopIds = new Set(
+      knownMembers
+        .filter((m) => shopById.get(m.shopId)!.identityStatus === "confirmed")
+        .map((m) => m.shopId),
+    );
+    return {
+      confirmedStrictShopCount: confirmedShopIds.size,
+      confirmedSyncGrowthShopCount: confirmedShopIds.size >= 2 ? 2 : 0,
+    };
+  }
+  return {
+    confirmedStrictShopCount: group.strictShopCount,
+    confirmedSyncGrowthShopCount: group.strictShopCount >= 2 ? 2 : 0,
+  };
 }
 
 function useFixturePath(run: OperationRun, opts: { fixtureId?: string }): boolean {
@@ -186,6 +245,38 @@ function webOnlyMode(): boolean {
 function douyinMode(): "fixture" | "live" {
   const env = (process.env.COMPETITOR_MONITOR_DOUYIN_MODE ?? "").trim().toLowerCase();
   return env === "live" ? "live" : "fixture";
+}
+
+function ignoreCutoffEnv(): boolean {
+  return process.env.COMPETITOR_MONITOR_IGNORE_CUTOFF === "1";
+}
+
+/** Resource matrix probe: Compass status is caller-supplied; Appium probe is skipped (network-safe) for fixture-only runs. */
+async function runResourcePreflight(opts: {
+  run: OperationRun;
+  store: WorkflowStore;
+  compassStatus: "available" | "degraded" | "unavailable";
+  skipNetworkProbes: boolean;
+}): Promise<ResourceMatrix> {
+  const appium = opts.skipNetworkProbes
+    ? {
+        status: "available" as const,
+        reasonCode: "fixture_skip_probe",
+        detailZh: "Fixture-only 预检跳过 Appium 网络探测",
+      }
+    : await probeAppiumAvailability();
+  const xiaofengEdge = probeXiaofengEdgeProfile();
+  const loginState = probeLoginStateFile();
+  const matrix = buildResourceMatrix({
+    compass: { status: opts.compassStatus },
+    appium,
+    xiaofengEdge,
+    loginState,
+    ignoreCutoff: ignoreCutoffEnv(),
+  });
+  await opts.store.writeJsonArtifact(opts.run.runId, "evidence/resource-matrix.json", matrix);
+  await opts.store.updateRun(opts.run.runId, { resourceMatrix: matrix });
+  return matrix;
 }
 
 const handlers: Record<string, StepHandler> = {
@@ -252,9 +343,16 @@ const handlers: Record<string, StepHandler> = {
         repairHint: undefined as string | undefined,
       };
       await store.writeJsonArtifact(run.runId, "evidence/compass-preflight.json", result);
+      const matrix = await runResourcePreflight({
+        run,
+        store,
+        compassStatus: result.status,
+        skipNetworkProbes: true,
+      });
       return {
         outputSummary: { status: result.status, fixtureOnly: true },
-        dataSources: { compass: "available" },
+        dataSources: { compass: "available", ...matrix.sourceDegrades },
+        warnings: matrix.blockDeepDive ? ["resource_block_deep_dive"] : [],
       };
     }
 
@@ -275,26 +373,30 @@ const handlers: Record<string, StepHandler> = {
       throwIfCredentialExpired(result);
     }
 
+    const compassStatus: "available" | "degraded" | "unavailable" =
+      result.status === "available" ? "available" : result.status === "degraded" ? "degraded" : "unavailable";
+    const matrix = await runResourcePreflight({
+      run,
+      store,
+      compassStatus,
+      skipNetworkProbes: compassFixtureOnly(),
+    });
+
     return {
       outputSummary: {
         status: result.status,
         schemaOk: result.schemaOk,
         repairHint: result.repairHint,
       },
-      dataSources: {
-        compass:
-          result.status === "available"
-            ? "available"
-            : result.status === "degraded"
-              ? "degraded"
-              : "unavailable",
-      },
-      warnings:
-        result.status === "degraded"
+      dataSources: { compass: compassStatus, ...matrix.sourceDegrades },
+      warnings: [
+        ...(result.status === "degraded"
           ? ["compass_preflight_degraded"]
           : result.status === "unavailable"
             ? ["compass_unavailable"]
-            : [],
+            : []),
+        ...(matrix.blockDeepDive ? ["resource_block_deep_dive"] : []),
+      ],
     };
   },
 
@@ -314,7 +416,7 @@ const handlers: Record<string, StepHandler> = {
       reportDate: run.reportDate,
       evidenceDir,
       fixtureOnly: compassFixtureOnly(),
-      maxCandidates: config.budgets.maxDeepCandidatesPerDay,
+      maxCandidates: config.budgets.maxRawDiscoveredCandidates,
     });
 
     await store.writeJsonArtifact(run.runId, "evidence/compass-collect.json", {
@@ -343,13 +445,37 @@ const handlers: Record<string, StepHandler> = {
     }
 
     const summaries = collected.candidates ?? [];
+
+    // High-capacity discovery funnel: raw compass rank rows → dedupe/quota → lightweight
+    // shortlist → deep pool. Only `funnel.deep` goes on to Douyin/晓风 deep-dive budgets.
+    const rawDiscovered: RawDiscoveryInput[] = summaries.map((s) => ({
+      discoveryId: `disc-${s.productId}`,
+      productId: s.productId,
+      title: s.title,
+      sourceId: "compass-rank-1d",
+      sourceKind: "rank_board",
+      capturedAt: new Date().toISOString(),
+      marketGrowth: s.rank != null ? -s.rank : undefined,
+    }));
+    const funnel = runDiscoveryFunnel(rawDiscovered, config);
+    await store.writeJsonArtifact(run.runId, "evidence/discovery-funnel.json", funnel.audit);
+
+    const deepProductIds = new Set(funnel.deep.map((d) => d.productId));
+    const deepSummaries = summaries.filter((s) => deepProductIds.has(s.productId));
+    const repairProbe = run.operationIntent === "repair_probe";
+
     const candidates: Candidate[] = [];
     const allSnapshots: ProductSnapshot[] = [];
 
-    for (const summary of summaries) {
+    for (const summary of deepSummaries) {
       const history = await loadHistoryForProduct(summary.productId);
       const snaps = history.length > 0 ? history : collected.snapshots.filter((s) => s.productId === summary.productId);
-      allSnapshots.push(...snaps);
+      // repair_probe is observe-only auxiliary probing: never let it masquerade as a formal snapshot.
+      allSnapshots.push(
+        ...(repairProbe
+          ? snaps.map((s) => (s.role === "formal" ? { ...s, role: "auxiliary" as const } : s))
+          : snaps),
+      );
       candidates.push({
         schemaVersion: DOMAIN_SCHEMA_VERSION,
         candidateId: `cand-${summary.productId}`,
@@ -374,7 +500,7 @@ const handlers: Record<string, StepHandler> = {
       partialSources: true,
     };
 
-    await store.writeJsonArtifact(run.runId, "evidence/fixture.json", pack);
+    await writeObservationPack(store, run.runId, pack, { fixtureId: run.fixtureId });
     await store.writeJsonArtifact(run.runId, "evidence/compass-demand.json", {
       searchLift: collected.searchTerms7d.some((t) => t.searchLift),
       compassDemandOk: collected.searchTerms7d.length > 0,
@@ -388,8 +514,8 @@ const handlers: Record<string, StepHandler> = {
     });
 
     const minHistory = Math.min(
-      ...summaries.map((s) => s.formalHistoryCount),
-      summaries.length ? summaries[0]!.formalHistoryCount : 0,
+      ...deepSummaries.map((s) => s.formalHistoryCount),
+      deepSummaries.length ? deepSummaries[0]!.formalHistoryCount : 0,
     );
 
     const compassStatus =
@@ -402,8 +528,11 @@ const handlers: Record<string, StepHandler> = {
     return {
       outputSummary: {
         candidateCount: candidates.length,
-        minFormalHistoryCount: summaries.length ? minHistory : 0,
+        minFormalHistoryCount: deepSummaries.length ? minHistory : 0,
         sourceStatus: collected.sourceStatus,
+        discoveryRawCount: funnel.audit.rawCount,
+        discoveryShortlistCount: funnel.audit.shortlistCount,
+        discoveryDeepCount: funnel.audit.deepCount,
       },
       dataSources: {
         compass: compassStatus,
@@ -415,13 +544,14 @@ const handlers: Record<string, StepHandler> = {
         ...(minHistory < config.thresholds.minComparableSnapshots
           ? ["insufficient_history_expected"]
           : []),
+        ...funnel.audit.sourceExhausted.map((id) => `discovery_source_exhausted:${id}`),
       ],
     };
   },
 
   async douyin_deep_dive({ run, store }) {
     const config = loadCompetitorMonitorConfig({ shopId: run.shopId });
-    const pack = await store.readJsonArtifact<FixturePack>(run.runId, "evidence/fixture.json");
+    const pack = await readObservationPack<FixturePack>(store, run.runId, { fixtureId: run.fixtureId });
     if (!pack?.candidates.length) {
       return {
         outputSummary: { skipped: true },
@@ -456,6 +586,9 @@ const handlers: Record<string, StepHandler> = {
     if (blocked.length) warnings.push(`feedback_exclude_blocked:${blocked.join(",")}`);
     if (followUsed > 0) warnings.push(`feedback_follow_slots:${followUsed}`);
 
+    const candidateById = new Map(pack.candidates.map((c) => [c.candidateId, { ...c }]));
+    const mergedSnapshots = [...pack.snapshots];
+
     for (const c of toDive) {
       const { result, budget: nextBudget } = await runDouyinDeepDive({
         candidateId: c.candidateId,
@@ -476,14 +609,34 @@ const handlers: Record<string, StepHandler> = {
       else if (result.sourceStatus === "degraded" && douyinStatus !== "available") {
         douyinStatus = "degraded";
       }
+
+      const shareSnap = result.detailSnapshot ?? result.identitySnapshot;
+      const existing = candidateById.get(c.candidateId);
+      if (existing && shareSnap?.shareUrl) {
+        candidateById.set(c.candidateId, {
+          ...existing,
+          shareUrl: shareSnap.shareUrl,
+          shareCode: shareSnap.shareCode ?? existing.shareCode,
+          title: shareSnap.title || existing.title,
+        });
+      }
+      if (result.identitySnapshot) mergedSnapshots.push(result.identitySnapshot);
+      if (result.detailSnapshot) mergedSnapshots.push(result.detailSnapshot);
     }
 
     await store.writeJsonArtifact(run.runId, "evidence/douyin-deep-dive.json", deepResults);
     await store.writeJsonArtifact(run.runId, "evidence/weak-shop-reviews.json", weakReviews);
-    await store.writeJsonArtifact(run.runId, "evidence/fixture.json", {
-      ...pack,
-      variants: allVariants,
-    });
+    await writeObservationPack(
+      store,
+      run.runId,
+      {
+        ...pack,
+        candidates: pack.candidates.map((c) => candidateById.get(c.candidateId) ?? c),
+        snapshots: mergedSnapshots,
+        variants: allVariants,
+      },
+      { fixtureId: run.fixtureId },
+    );
     await store.writeJsonArtifact(run.runId, "evidence/budget-usage.json", {
       ...budget,
       deepCandidates: toDive.length,
@@ -506,7 +659,7 @@ const handlers: Record<string, StepHandler> = {
 
   async xiaofeng_source_collect({ run, store }) {
     const config = loadCompetitorMonitorConfig({ shopId: run.shopId });
-    const pack = await store.readJsonArtifact<FixturePack>(run.runId, "evidence/fixture.json");
+    const pack = await readObservationPack<FixturePack>(store, run.runId, { fixtureId: run.fixtureId });
     if (!pack?.candidates.length) {
       return { outputSummary: { skipped: true }, warnings: ["no_candidates_for_xiaofeng"] };
     }
@@ -558,11 +711,12 @@ const handlers: Record<string, StepHandler> = {
     }
 
     await store.writeJsonArtifact(run.runId, "evidence/xiaofeng-collect.json", collectResults);
-    await store.writeJsonArtifact(run.runId, "evidence/fixture.json", {
-      ...pack,
-      offers: allOffers,
-      costs: allCosts,
-    });
+    await writeObservationPack(
+      store,
+      run.runId,
+      { ...pack, offers: allOffers, costs: allCosts },
+      { fixtureId: run.fixtureId },
+    );
     await store.writeJsonArtifact(run.runId, "evidence/similar-offers.json", similarOffers);
 
     const xfStatus =
@@ -585,12 +739,15 @@ const handlers: Record<string, StepHandler> = {
 
   async evaluate_rules({ run, store }) {
     const config = loadCompetitorMonitorConfig({ shopId: run.shopId });
-    const pack = await store.readJsonArtifact<FixturePack>(run.runId, "evidence/fixture.json");
+    const pack = await readObservationPack<FixturePack>(store, run.runId, { fixtureId: run.fixtureId });
     if (!pack) {
       throw new OperationWorkflowError(
-        makeError("validation", "fixture_missing", "fixture.json missing"),
+        makeError("validation", "fixture_missing", "observation pack missing"),
       );
     }
+    const brandOrIpNonOfficialOnSaleIds =
+      (pack as unknown as { brandOrIpNonOfficialOnSaleIds?: string[] })
+        .brandOrIpNonOfficialOnSaleIds ?? [];
 
     const weakReviews =
       (await store.readJsonArtifact<WeakShopReview[]>(
@@ -610,6 +767,7 @@ const handlers: Record<string, StepHandler> = {
     const evaluated: Candidate[] = [];
     const groups: SameProductGroup[] = [];
     const rankables = [];
+    const candidateGatesById: Record<string, GateEvaluation[]> = {};
     const demandMeta = await store.readJsonArtifact<{
       searchLift?: boolean;
       compassDemandOk?: boolean;
@@ -618,7 +776,7 @@ const handlers: Record<string, StepHandler> = {
     for (const c0 of pack.candidates) {
       const snaps = pack.snapshots.filter((s) => s.productId === c0.productId);
       const trend = evaluateTrend(snaps);
-      const useVariants = variantsForCandidate(pack, c0.candidateId);
+      const useVariants = packVariantsForCandidate(pack, c0.candidateId);
       const group = aggregateSameProductGroup(c0.candidateId, useVariants);
       groups.push(group);
 
@@ -678,12 +836,22 @@ const handlers: Record<string, StepHandler> = {
       const signals = [growth, cross, weak, demand];
 
       const share = normalizeShareUrl(c0.shareUrl);
+      const { confirmedStrictShopCount, confirmedSyncGrowthShopCount } = confirmedShopCounts(
+        group,
+        pack.snapshots,
+      );
+      const brandOrIpRisk = pack.brandOrIpRiskIds.includes(c0.candidateId);
+      const brandOrIpNonOfficialOnSale = brandOrIpNonOfficialOnSaleIds.includes(c0.candidateId);
       const hard = evaluateHardGates({
-        brandOrIpRisk: pack.brandOrIpRiskIds.includes(c0.candidateId),
+        brandOrIpRisk,
+        brandOrIpNonOfficialOnSale,
         highQualificationRisk: false,
-        hasTrustedSameProductGroup: group.trusted && group.strictShopCount >= 2,
+        hasTrustedSameProductGroup: isTrustedSameProductGroup(group, {
+          confirmedStrictShopCount,
+          confirmedSyncGrowthShopCount,
+        }),
         hasGradeASource: hasGradeA(gradeAOnly),
-        costComplete: cost ? costIsComplete(cost) : false,
+        costComplete: cost ? costIsCompleteForFormal(cost) : false,
         priceReplicable: pricing.priceReplicable,
         shareUrlValid: share.ok,
         insufficientHistory: trend.reasonCode === "insufficient_history",
@@ -693,7 +861,31 @@ const handlers: Record<string, StepHandler> = {
         hardGates: hard,
         signals,
         insufficientHistory: trend.reasonCode === "insufficient_history",
-        brandOrIpRisk: pack.brandOrIpRiskIds.includes(c0.candidateId),
+        brandOrIpRisk,
+        brandOrIpNonOfficialOnSale,
+      });
+
+      const shopIdentityStatus = snaps[snaps.length - 1]?.shop?.identityStatus ?? "unknown";
+      candidateGatesById[c0.candidateId] = evaluateCandidateFormalGates({
+        candidateId: c0.candidateId,
+        shareUrlValid: share.ok,
+        productIdentityResolved: Boolean(c0.productId),
+        shopIdentityStatus,
+        insufficientHistory: trend.reasonCode === "insufficient_history",
+        snapshotGap: snaps.some((s) => Boolean(s.breakpoint)),
+        signals,
+        group,
+        confirmedStrictShopCount,
+        confirmedSyncGrowthShopCount,
+        offers,
+        cost: cost ?? null,
+        priceReplicable: pricing.priceReplicable,
+        brandOrIpRisk,
+        brandOrIpNonOfficialOnSale,
+        highQualificationRisk: false,
+        identityConflict: false,
+        evidenceRefs: [`evidence/eval-${c0.candidateId}.json`],
+        evidenceCapturedAt: snaps[snaps.length - 1]?.capturedAt,
       });
 
       const cRaw: Candidate = {
@@ -747,6 +939,9 @@ const handlers: Record<string, StepHandler> = {
       groups,
       similarOffers,
     });
+    await store.writeJsonArtifact(run.runId, "evidence/gate-evaluations.json", {
+      candidateGates: candidateGatesById,
+    });
     return {
       outputSummary: {
         candidateCount: evaluated.length,
@@ -758,10 +953,9 @@ const handlers: Record<string, StepHandler> = {
 
   async agent_annotate({ run, store }) {
     const config = loadCompetitorMonitorConfig({ shopId: run.shopId });
-    const pack = await store.readJsonArtifact<{ agentFail?: boolean }>(
-      run.runId,
-      "evidence/fixture.json",
-    );
+    const pack = await readObservationPack<{ agentFail?: boolean }>(store, run.runId, {
+      fixtureId: run.fixtureId,
+    });
     const evaluated = await store.readJsonArtifact<{
       candidates: Candidate[];
       top5: Candidate[];
@@ -853,22 +1047,186 @@ const handlers: Record<string, StepHandler> = {
       (webOnly || hasDouyin) &&
       !current.warnings.includes("xiaofeng_unavailable") &&
       !current.warnings.includes("insufficient_history_expected");
-    const eligibleFormal =
+    const legacyEligibleFormal =
       !webOnly && sourcesOk && predictedStatus === "completed" && evaluated.top5.length > 0;
+
+    const gateEvaluations = await store.readJsonArtifact<{
+      candidateGates?: Record<string, GateEvaluation[]>;
+    }>(run.runId, "evidence/gate-evaluations.json");
+    const candidateGatesById = gateEvaluations?.candidateGates ?? {};
+    const candidateGates = Object.values(candidateGatesById).flat();
+    const gatesAvailable = Object.keys(candidateGatesById).length > 0;
+
+    const runGates = evaluateRunGates({
+      requiredStepsTerminal: predictedStatus === "completed",
+      integrityOk: true,
+      evidenceRefsReadable: true,
+      dataSources: current.dataSources,
+      fieldCoverageRatio: null,
+      pointerConsistent: true,
+      evidenceRefs: [
+        "evidence/compass-collect.json",
+        "evidence/evaluated.json",
+        observationEvidenceRef({ fixtureId: run.fixtureId }),
+      ],
+    });
+    const qualityStatus = deriveQualityStatus({ runGates, dataSources: current.dataSources });
+    const anyWarmingUp = evaluated.candidates.some(
+      (c) =>
+        c.status === "insufficient_history" || c.reasonCodes.includes("insufficient_history"),
+    );
+    const recommendationStatus = deriveRecommendationStatus({ candidateGatesById, anyWarmingUp });
+    const triAxis = buildTriAxis({
+      runStatus: predictedStatus,
+      qualityStatus,
+      recommendationStatus,
+    });
+    const nextRunPlan =
+      qualityStatus !== "complete" || recommendationStatus !== "eligible"
+        ? buildNextRunPlan({
+            generatedAt: new Date().toISOString(),
+            runGates,
+            candidateGates,
+            maxItems: 3,
+          })
+        : undefined;
 
     const pointersBefore = await store.getPointers();
     const existingFormalForDate = pointersBefore.formalByDate[current.reportDate];
+    const intent = current.operationIntent ?? "daily_observe";
+    const gateBasedEligible = recommendationStatus === "eligible" && evaluated.top5.length > 0;
+    const eligibleFormal =
+      !webOnly &&
+      intentMayWriteFormalSnapshot(intent) &&
+      (gatesAvailable ? gateBasedEligible : legacyEligibleFormal);
     const shouldUpdateFormalPointers =
       eligibleFormal && (!existingFormalForDate || !current.force);
 
+    const pack =
+      (await readObservationPack<{
+        candidates?: Candidate[];
+        offers?: SourceOffer[];
+        costs?: Array<{
+          candidateId: string;
+          lowerFen: number | null;
+          upperFen: number | null;
+          components?: { freight?: { fen: number | null } };
+        }>;
+        variants?: Array<{ candidateId?: string; productId?: string }>;
+      }>(store, run.runId, { fixtureId: run.fixtureId })) ?? {};
+    const resourceMatrix =
+      (await store.readJsonArtifact<ResourceMatrix>(run.runId, "evidence/resource-matrix.json")) ??
+      undefined;
+    const discoveryAudit = await store.readJsonArtifact<DiscoveryFunnelAudit>(
+      run.runId,
+      "evidence/discovery-funnel.json",
+    );
+    const discoveryAuditSummary = discoveryAudit
+      ? {
+          rawCount: discoveryAudit.rawCount,
+          shortlistCount: discoveryAudit.shortlistCount,
+          deepCount: discoveryAudit.deepCount,
+          sourceExhausted: discoveryAudit.sourceExhausted,
+        }
+      : undefined;
+    const douyin =
+      (await store.readJsonArtifact<
+        Array<{
+          candidateId: string;
+          detailSnapshot?: {
+            priceFen?: number | null;
+            salesRange?: { lower: number | null; upper: number | null };
+            shareUrl?: string;
+            shareCode?: string;
+          };
+          identitySnapshot?: { shareUrl?: string; shareCode?: string };
+          variants?: unknown[];
+          group?: { strictShopCount?: number };
+        }>
+      >(run.runId, "evidence/douyin-deep-dive.json")) ?? [];
+    const dyById = new Map(douyin.map((d) => [d.candidateId, d]));
+    const costById = new Map((pack.costs ?? []).map((c) => [c.candidateId, c]));
+    const offersById = new Map<string, SourceOffer[]>();
+    for (const o of pack.offers ?? []) {
+      const list = offersById.get(o.candidateId) ?? [];
+      list.push(o);
+      offersById.set(o.candidateId, list);
+    }
+
+    // Repair share URLs on candidates if Douyin collected them but evaluate missed the merge.
+    const candidates = evaluated.candidates.map((c) => {
+      if (c.shareUrl) return c;
+      const dy = dyById.get(c.candidateId);
+      const share = dy?.detailSnapshot?.shareUrl ?? dy?.identitySnapshot?.shareUrl;
+      const shareCode = dy?.detailSnapshot?.shareCode ?? dy?.identitySnapshot?.shareCode;
+      return share ? { ...c, shareUrl: share, shareCode } : c;
+    });
+    const top5 = evaluated.top5.map((c) => candidates.find((x) => x.candidateId === c.candidateId) ?? c);
+    const groups = (evaluated.groups ?? []).map((g) => ({
+      ...g,
+      members: g.members.map((m) => {
+        if (m.title) return m;
+        const variant = (pack.variants as Array<{ productId?: string; title?: string }> | undefined)?.find(
+          (v) => v.productId === m.productId,
+        );
+        return variant?.title ? { ...m, title: variant.title } : m;
+      }),
+    }));
+
+    const evidenceByCandidate: Record<
+      string,
+      {
+        priceFen?: number | null;
+        salesLower?: number | null;
+        salesUpper?: number | null;
+        costLowerFen?: number | null;
+        costUpperFen?: number | null;
+        freightFen?: number | null;
+        offerCount?: number;
+        offerGradeSummary?: string;
+        variantCount?: number;
+        strictShopCount?: number;
+      }
+    > = {};
+    for (const c of candidates) {
+      const dy = dyById.get(c.candidateId);
+      const cost = costById.get(c.candidateId);
+      const offers = offersById.get(c.candidateId) ?? [];
+      const grades = offers.map((o) => o.grade);
+      evidenceByCandidate[c.candidateId] = {
+        priceFen: dy?.detailSnapshot?.priceFen ?? null,
+        salesLower: dy?.detailSnapshot?.salesRange?.lower ?? null,
+        salesUpper: dy?.detailSnapshot?.salesRange?.upper ?? null,
+        costLowerFen: cost?.lowerFen ?? null,
+        costUpperFen: cost?.upperFen ?? null,
+        freightFen: cost?.components?.freight?.fen ?? null,
+        offerCount: offers.length,
+        offerGradeSummary: grades.length
+          ? `A${grades.filter((g) => g === "A").length}/B${grades.filter((g) => g === "B").length}/C${grades.filter((g) => g === "C").length}`
+          : undefined,
+        variantCount: dy?.variants?.length ?? 0,
+        strictShopCount: dy?.group?.strictShopCount ?? 0,
+      };
+    }
+
+    const evidenceRefs = [
+      "evidence/compass-collect.json",
+      "evidence/compass-demand.json",
+      "evidence/douyin-deep-dive.json",
+      "evidence/xiaofeng-collect.json",
+      "evidence/evaluated.json",
+      observationEvidenceRef({ fixtureId: run.fixtureId }),
+      ...candidates.map((c) => `evidence/eval-${c.candidateId}.json`),
+    ];
     const { htmlPath, manifest } = await writeReportArtifacts({
       reportsRoot,
       model: {
         run: current,
-        candidates: evaluated.candidates,
-        top5: evaluated.top5,
-        groups: evaluated.groups ?? [],
+        candidates,
+        top5,
+        groups,
         annotations,
+        evidenceByCandidate,
         maintenanceWarning: current.maintenance
           ? {
               status: current.maintenance.status,
@@ -877,9 +1235,17 @@ const handlers: Record<string, StepHandler> = {
             }
           : undefined,
         alerts,
+        triAxis,
+        runGates,
+        candidateGates,
+        nextRunPlan,
+        resourceMatrix,
+        discoveryAuditSummary,
+        reportKind: shouldUpdateFormalPointers ? "formal_recommendation" : "observation",
       },
       statusOverride: webOnly ? "partial" : predictedStatus,
       updateDateIndex: shouldUpdateFormalPointers,
+      evidenceRefs,
     });
 
     await updateReportPointers({
@@ -904,6 +1270,8 @@ const handlers: Record<string, StepHandler> = {
     await store.updateRun(run.runId, {
       reportPath: htmlPath,
       formalReportSelected: shouldUpdateFormalPointers,
+      triAxis,
+      nextRunPlan,
     });
 
     return {

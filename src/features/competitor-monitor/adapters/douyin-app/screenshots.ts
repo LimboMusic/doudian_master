@@ -36,12 +36,22 @@ const REQUIRED_KINDS: ScreenshotKind[] = [
   "sales_proof",
 ];
 
+/** Windows-safe dir segment: shopIds may be `shop:名` or `secuid:…`. */
+export function safeScreenshotDirName(shopId: string): string {
+  const cleaned = shopId
+    .replace(/[<>:"/\\|?*\u0000-\u001f]+/g, "_")
+    .replace(/\.+$/g, "")
+    .trim()
+    .slice(0, 120);
+  return cleaned || "shop_unknown";
+}
+
 export function fixtureScreenshotPath(
   runId: string,
   shopId: string,
   kind: ScreenshotKind,
 ): string {
-  return `runs/${runId}/evidence/screenshots/${shopId}/${kind}.png`;
+  return `runs/${runId}/evidence/screenshots/${safeScreenshotDirName(shopId)}/${kind}.png`;
 }
 
 export function hashPlaceholder(entityId: string, kind: ScreenshotKind): string {
@@ -100,27 +110,33 @@ export async function collectWeakShopScreenshots(opts: {
       const base = path.join(process.cwd(), ".data", "competitor-monitor", "runs", opts.runId, "evidence", "screenshots");
       const png = Buffer.from(await driver.takeScreenshot(), "base64");
       for (const shopId of opts.shopIds.slice(0, 3)) {
-        const dir = path.join(base, shopId);
-        await fs.mkdir(dir, { recursive: true });
-        const productPath = path.join(dir, "product_detail.png");
-        await fs.writeFile(productPath, png);
-        const hash = createHash("sha256").update(png).digest("hex").slice(0, 16);
-        screenshots.push({
-          entityId: `${shopId}-product_detail`,
-          shopId,
-          kind: "product_detail",
-          relativePath: path.relative(process.cwd(), productPath).replaceAll(path.sep, "/"),
-          contentHash: hash,
-        });
-        for (const kind of REQUIRED_KINDS.filter((k) => k !== "product_detail")) {
+        try {
+          const dir = path.join(base, safeScreenshotDirName(shopId));
+          await fs.mkdir(dir, { recursive: true });
+          const productPath = path.join(dir, "product_detail.png");
+          await fs.writeFile(productPath, png);
+          const hash = createHash("sha256").update(png).digest("hex").slice(0, 16);
           screenshots.push({
-            entityId: `${shopId}-${kind}`,
+            entityId: `${shopId}-product_detail`,
             shopId,
-            kind,
-            relativePath: "",
-            contentHash: "",
-            missingReason: "live_screen_state_not_observed",
+            kind: "product_detail",
+            relativePath: path.relative(process.cwd(), productPath).replaceAll(path.sep, "/"),
+            contentHash: hash,
           });
+          for (const kind of REQUIRED_KINDS.filter((k) => k !== "product_detail")) {
+            screenshots.push({
+              entityId: `${shopId}-${kind}`,
+              shopId,
+              kind,
+              relativePath: "",
+              contentHash: "",
+              missingReason: "live_screen_state_not_observed",
+            });
+          }
+        } catch (err) {
+          warnings.push(
+            `live_screenshot_write_failed:${safeScreenshotDirName(shopId)}:${err instanceof Error ? err.message.slice(0, 80) : "unknown"}`,
+          );
         }
       }
     } finally {

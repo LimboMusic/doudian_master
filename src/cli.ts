@@ -18,6 +18,7 @@ import {
   listWorkflowIds,
   registerWorkflow,
   runOperationWorkflow,
+  type OperationIntent,
 } from "./operations/index.js";
 import {
   COMPETITOR_MONITOR_DAILY,
@@ -38,6 +39,8 @@ function printHelp(): void {
       --mode=observe [--action=start|resume|status|repair|explain|refresh_share_link]
       [--runId=] [--date=YYYY-MM-DD] [--force] [--fixture=<id>] [--shopId=]
       [--candidateId=] [--expectedTitle=] [--douyinMode=fixture|live]
+      [--intent=daily_observe|repair_probe|new_formal_snapshot] [--formalSnapshotAuditReason=]
+      （--action=repair 默认 intent=repair_probe；new_formal_snapshot 必须带 --formalSnapshotAuditReason）
   npm run dev -- --save-session     打开浏览器，在终端按 Enter 后保存登录态
   npm run dev -- --save-session=watch  Chromium：监听导航，登录成功后自动刷新 STORAGE_STATE_PATH，按 Enter 退出
   npm run dev -- --save-session=edge  使用 Edge persistent profile 自动导出登录态（免扫码）
@@ -67,12 +70,32 @@ async function runWorkflowCli(argv: string[]): Promise<void> {
   const fixtureId = argValue(argv, "fixture");
   const force = argv.includes("--force");
   const store = getDefaultStore();
+  const intentRaw = argValue(argv, "intent");
+  if (
+    intentRaw &&
+    intentRaw !== "daily_observe" &&
+    intentRaw !== "repair_probe" &&
+    intentRaw !== "new_formal_snapshot"
+  ) {
+    throw new Error(
+      `--intent must be one of daily_observe|repair_probe|new_formal_snapshot, got ${intentRaw}`,
+    );
+  }
+  const formalSnapshotAuditReason = argValue(argv, "formalSnapshotAuditReason");
+  const operationIntent: OperationIntent | undefined =
+    (intentRaw as OperationIntent | undefined) ?? (action === "repair" ? "repair_probe" : undefined);
 
   if (action === "status") {
     if (!runId) throw new Error("--runId required for status");
     const run = await store.getRun(runId);
     const steps = run ? await store.listSteps(runId) : [];
-    console.log(JSON.stringify({ run, steps }, null, 2));
+    console.log(
+      JSON.stringify(
+        { run, steps, triAxis: run?.triAxis, nextRunPlan: run?.nextRunPlan },
+        null,
+        2,
+      ),
+    );
     return;
   }
 
@@ -97,9 +120,16 @@ async function runWorkflowCli(argv: string[]): Promise<void> {
 
   if (action === "explain") {
     if (!runId) throw new Error("--runId required for explain");
+    const run = await store.getRun(runId);
     const evaluated = await store.readJsonArtifact(runId, "evidence/evaluated.json");
     const annotations = await store.readJsonArtifact(runId, "evidence/annotations.json");
-    console.log(JSON.stringify({ evaluated, annotations }, null, 2));
+    console.log(
+      JSON.stringify(
+        { evaluated, annotations, triAxis: run?.triAxis, nextRunPlan: run?.nextRunPlan },
+        null,
+        2,
+      ),
+    );
     return;
   }
 
@@ -112,6 +142,8 @@ async function runWorkflowCli(argv: string[]): Promise<void> {
       runId,
       fixtureId,
       shopId,
+      operationIntent,
+      formalSnapshotAuditReason,
     });
     console.log(JSON.stringify(result, null, 2));
     return;
@@ -127,6 +159,8 @@ async function runWorkflowCli(argv: string[]): Promise<void> {
     force,
     fixtureId,
     shopId,
+    operationIntent,
+    formalSnapshotAuditReason,
   });
   console.log(JSON.stringify(result, null, 2));
 }

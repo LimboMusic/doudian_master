@@ -1,16 +1,29 @@
 ---
-updated_at: "2026-07-22 19:35 +08:00"
+updated_at: "2026-07-28 23:30 +08:00"
 ---
 
 # 同行潜力商品监控决策地图
 
-主链路：市场发现 → 硬门槛 → 观察池 → 同款竞争群 → 货源与价格可复制性 → 本店定价实验 → 每日报告 → 人工反馈。
+主链路：市场发现（高容量漏斗）→ 硬门槛矩阵 → 观察池 → 同款竞争群 → 货源与价格可复制性 → 本店定价实验 → 观察报告 / 正式推荐报告 → 人工反馈。
 
-实现入口（2026-07-22）：CLI/Web/Skill 共用 `runOperationWorkflow`；人工反馈见 `src/features/competitor-monitor/feedback.ts` 与 `rules/feedback-priority.ts`（跟进最多 2/5、证据不足补采 ≤3 日、排除冷却；不可绕过硬门槛）。定时任务默认禁用，见 `.codex/automations/competitor-monitor-daily.md`。
+实现入口（2026-07-28）：CLI/Web/Skill 共用 `runOperationWorkflow`；操作意图 `daily_observe|repair_probe|new_formal_snapshot`；Run 三轴状态（执行/质量/推荐）；质量契约见 OpenSpec `harden-competitor-monitor-quality-contract`。人工反馈见 `src/features/competitor-monitor/feedback.ts` 与 `rules/feedback-priority.ts`（跟进最多 2/5、证据不足补采 ≤3 日、排除冷却；不可绕过硬门槛）。定时任务默认禁用，见 `.codex/automations/competitor-monitor-daily.md`。
 
 所有后续决策必须同时记录四项可实现性：数据可得性、实现复杂度（低/中/高）、运行稳定性、验证成本。数据源尚未验证或只能偶发取得的指标不得成为第一版硬门槛，只能作为增强信号或降级缺失项。
 
 统一时间口径：所有 `reportDate`、正式快照日、维护日和调度时间使用 `Asia/Shanghai`；`reportDate` 是自然日。每天 17:00 后禁止启动新的 Step，已启动的原子 Step 可以安全收尾并生成 `partial` 报告。18～30 小时的正式快照间隔按本地日期差计算。
+
+## #0：质量契约与双报告（2026-07-28）
+
+Blocked by: 无
+Type: Discuss
+
+### Question
+
+如何区分「流程跑完」「观察数据可用」「可正式推荐」？
+
+### Answer
+
+已确认：采用三轴状态 + 双报告指针。`executionStatus` / `qualityStatus` / `recommendationStatus` 互相独立；观察报告每日更新 `latestDailyPath`；仅 `recommendationStatus=eligible` 时更新 `latestCompletePath`。覆盖率只是健康指标；身份、历史、严格同款、货源、完整成本上界、价格、信号、风险为不可抵消关键门槛。品牌/IP 在非官方旗舰店在售证据下仅解除自动否决。发现采用漏斗预算（≤1000 → ≤100 → ≤5）。同日修复用 `repair_probe`，不写正式快照。
 
 ## #1：候选进入、晋级与淘汰阈值
 

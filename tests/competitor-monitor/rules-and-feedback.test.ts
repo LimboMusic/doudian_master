@@ -284,3 +284,37 @@ test("8.4 scanSensitive and validateReportIntegrity", () => {
   const integrity = validateReportIntegrity(model);
   assert.equal(integrity.ok, true);
 });
+
+test("variantsForCandidate never falls back to other candidates' peers", async () => {
+  const { variantsForCandidate, aggregateSameProductGroup } = await import(
+    "../../src/features/competitor-monitor/rules/aggregate.ts"
+  );
+  const variants = [
+    {
+      schemaVersion: 1 as const,
+      variantId: "var-cand-jelly-1",
+      productId: "p1",
+      shopId: "shop-a",
+      match: "strict_same" as const,
+      title: "Jellycat A",
+      evidenceIds: [],
+    },
+    {
+      schemaVersion: 1 as const,
+      variantId: "var-cand-jelly-2",
+      productId: "p2",
+      shopId: "shop-b",
+      match: "strict_same" as const,
+      title: "Jellycat B",
+      evidenceIds: [],
+    },
+  ];
+  const empty = variantsForCandidate(variants, "cand-leopard");
+  assert.equal(empty.length, 0);
+  const group = aggregateSameProductGroup("cand-leopard", empty);
+  assert.equal(group.strictShopCount, 0);
+  assert.equal(group.members.length, 0);
+  const jelly = variantsForCandidate(variants, "cand-jelly");
+  assert.equal(jelly.length, 2);
+  assert.equal(aggregateSameProductGroup("cand-jelly", jelly).strictShopCount, 2);
+});

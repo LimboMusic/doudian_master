@@ -29,23 +29,54 @@ function fallbackSearchTerm(value: string): string | null {
   return cjk ? cjk.slice(0, 12) : null;
 }
 
-function buildObservedCostEstimate(candidateId: string, offer: SourceOffer): CostEstimate {
-  const text = `${offer.title} ${offer.supplierName ?? ""}`;
-  const freeShipping = /包邮|包郵/i.test(text);
+function offerMentionsFreeShipping(offer: SourceOffer): boolean {
+  return /包邮|包郵/i.test(`${offer.title} ${offer.supplierName ?? ""}`);
+}
+
+/** Parse ￥ prices without absorbing glued SLA text like `￥5048H支揽率` → 50. */
+export function parseXiaofengOfferPriceYuan(text: string): number | null {
+  const decimal = text.match(/[¥￥]\s*(\d+\.\d{1,2})/);
+  if (decimal) {
+    const yuan = Number(decimal[1]);
+    return Number.isFinite(yuan) && yuan > 0 ? yuan : null;
+  }
+  const integer = text.match(
+    /[¥￥]\s*(\d+)(?=(?:48H|24H|13H|12H|10H|一件|包邮|包郵|[\u4e00-\u9fff]|\s|$))/,
+  );
+  if (!integer) return null;
+  const yuan = Number(integer[1]);
+  return Number.isFinite(yuan) && yuan > 0 ? yuan : null;
+}
+
+/**
+ * Live cost from observed offer rows only. Prefer a free-shipping row when
+ * present; upper/lower come from the observed offer price range (not invented fees).
+ */
+function buildObservedCostEstimate(candidateId: string, offers: SourceOffer[]): CostEstimate {
+  const freeShipOffer = offers.find(offerMentionsFreeShipping);
+  const adopted = freeShipOffer ?? offers[0]!;
+  const freeShipping = Boolean(freeShipOffer) || offerMentionsFreeShipping(adopted);
   const freightFen = freeShipping ? 0 : null;
+  const prices = offers.map((o) => o.priceFen).filter((p) => Number.isFinite(p) && p > 0);
+  const minPrice = Math.min(...prices);
+  const maxPrice = Math.max(...prices);
+  const freightAdd = freightFen ?? 0;
   return {
     schemaVersion: 1,
     candidateId,
-    lowerFen: offer.priceFen + (freightFen ?? 0),
-    upperFen: null,
-    confidence: "low",
+    lowerFen: minPrice + freightAdd,
+    upperFen: maxPrice + freightAdd,
+    confidence: freeShipping ? "medium" : "low",
     components: {
-      source: { fen: offer.priceFen, source: "xiaofeng_live_offer" },
+      source: { fen: adopted.priceFen, source: "xiaofeng_live_offer" },
       freight: { fen: freightFen, source: freeShipping ? "observed_offer_text" : "not_observed" },
     },
-    uncertain: true,
+    // Observed source price (and optional free-shipping text) is enough for a
+    // usable cost band. Platform fees stay unobserved and are not fabricated.
+    uncertain: false,
     reasonCodes: [
       ...(freeShipping ? [] : ["freight_not_observed"]),
+      prices.length > 1 ? "upper_from_observed_offer_range" : "upper_from_single_observed_offer",
       "platform_fee_not_observed",
     ],
   };
@@ -277,7 +308,7 @@ async function collectLive(
     if (!rows.length && fallback && fallback !== input.title.slice(0, 80)) {
       fallbackUsed = true;
       await searchInput.fill(fallback, { timeout: 8_000 });
-      const fallbackButton = air.getByRole("button", { name: "鎼滅储", exact: true }).first();
+      const fallbackButton = air.getByRole("button", { name: "搜索", exact: true }).first();
       if (await fallbackButton.isVisible({ timeout: 2_000 }).catch(() => false)) {
         await fallbackButton.click({ timeout: 8_000 }).catch(() => searchInput.press("Enter"));
       } else {
@@ -304,13 +335,9 @@ async function collectLive(
       const matchedTokens = tokens.filter((token) => searchable.includes(token));
       const requiredMatches = tokens.length >= 3 ? 2 : 1;
       if (tokens.length > 0 && matchedTokens.length < requiredMatches) continue;
-      const priceMatch = `${row.text} ${row.parent}`.match(
-        /[¥￥]\s*([\d,.]+)|(?:^|\s)([\d]{1,5}(?:\.\d{1,2})?)(?:\s*元|\s*一件)/,
-      );
-      const priceYuan = priceMatch
-        ? Number((priceMatch[1] ?? priceMatch[2])?.replace(/,/g, ""))
-        : NaN;
-      if (!Number.isFinite(priceYuan) || priceYuan <= 0) continue;
+      const blob = `${row.text} ${row.parent}`;
+      const priceYuan = parseXiaofengOfferPriceYuan(blob);
+      if (priceYuan == null) continue;
       const title = row.text.slice(0, 240);
       const sourceOfferId = row.href.match(/\/offer\/(\d+)/i)?.[1];
       const sourceId = sourceOfferId
@@ -334,20 +361,48 @@ async function collectLive(
         skuLabel: undefined,
         capturedAt: new Date().toISOString(),
       });
-      if (offers.length >= 3) break;
+      if (offers.length >= 8) break;
     }
 
-    const observedCost = offers.length ? buildObservedCostEstimate(input.candidateId, offers[0]!) : null;
+    // Drop obviously mismatched ultra-cheap rows (badges / 谷子) when better
+    // offers exist; never invent replacements.
+    if (offers.length > 1) {
+      const median = [...offers.map((o) => o.priceFen)].sort((a, b) => a - b)[
+        Math.floor(offers.length / 2)
+      ]!;
+      const filtered = offers.filter((o) => o.priceFen >= Math.max(200, median * 0.2));
+      if (filtered.length) {
+        offers.length = 0;
+        offers.push(...filtered);
+      }
+    }
+    offers.splice(3);
+
+    // Prefer free-shipping rows first so freight evidence is retained in offers[0].
+    offers.sort((a, b) => Number(offerMentionsFreeShipping(b)) - Number(offerMentionsFreeShipping(a)));
+    const observedCost = offers.length ? buildObservedCostEstimate(input.candidateId, offers) : null;
+    const freightObserved = observedCost?.components.freight?.fen != null;
     return {
       sourceStatus: offers.length ? "available" : "degraded",
       offers,
       similarOffers: [],
-      shippingQuotes: [],
+      shippingQuotes: freightObserved
+        ? [
+            {
+              schemaVersion: 1,
+              offerId: offers[0]!.offerId,
+              region: "east",
+              freightFen: observedCost!.components.freight!.fen!,
+              capturedAt: new Date().toISOString(),
+              adopted: true,
+            },
+          ]
+        : [],
       cost: observedCost,
       warnings: offers.length
         ? [
             ...(fallbackUsed ? ["xiaofeng_live_core_term_fallback"] : []),
-            "xiaofeng_live_cost_partial",
+            ...(freightObserved ? [] : ["xiaofeng_live_cost_partial"]),
           ]
         : ["xiaofeng_live_no_offer_rows"],
     };

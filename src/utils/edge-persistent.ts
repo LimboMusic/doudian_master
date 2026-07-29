@@ -8,6 +8,8 @@ export type LaunchEdgePersistentResult = {
   context: BrowserContext;
   page: Page;
   close: () => Promise<void>;
+  /** Actual profile directory, which may be a lock-safe fallback profile. */
+  userDataDir: string;
 };
 
 export type EdgeUserDataResolution = {
@@ -83,6 +85,43 @@ function enhanceLaunchError(err: unknown, userDataDir: string): Error {
   );
 }
 
+function isProfileUnavailable(err: unknown): boolean {
+  const lowered = (err instanceof Error ? err.message : String(err)).toLowerCase();
+  return (
+    lowered.includes("already in use") ||
+    lowered.includes("singleton") ||
+    lowered.includes("target page, context or browser has been closed") ||
+    (lowered.includes("profile") && lowered.includes("in use"))
+  );
+}
+
+async function launchPersistent(
+  userDataDir: string,
+  args: string[],
+): Promise<{ context: BrowserContext; page: Page; close: () => Promise<void> }> {
+  const context = await chromium.launchPersistentContext(userDataDir, {
+    channel: "msedge",
+    headless: false,
+    args,
+  });
+  const page = context.pages()[0] ?? (await context.newPage());
+  return { context, page, close: () => context.close() };
+}
+
+async function connectExistingEdge(
+  cdpUrl: string,
+): Promise<{ context: BrowserContext; page: Page; close: () => Promise<void> }> {
+  const browser = await chromium.connectOverCDP(cdpUrl);
+  const context = browser.contexts()[0] ?? (await browser.newContext());
+  const page = context.pages()[0] ?? (await context.newPage());
+  return {
+    context,
+    page,
+    // Do not close a browser owned by the user or another process.
+    close: async () => {},
+  };
+}
+
 /**
  * 使用 Edge 的 persistent profile 启动浏览器上下文（复用长期登录态）。
  *
@@ -108,24 +147,34 @@ export async function launchEdgePersistentContext(): Promise<LaunchEdgePersisten
     args.push(`--profile-directory=${profileDir}`);
   }
 
-  let context: BrowserContext;
-  try {
-    context = await chromium.launchPersistentContext(userDataDir, {
-      channel: "msedge",
-      headless: false,
-      args,
-    });
-  } catch (e) {
-    throw enhanceLaunchError(e, userDataDir);
+  const cdpUrl = (process.env.EDGE_REUSE_CDP_URL ?? "").trim();
+  if (cdpUrl) {
+    try {
+      const connected = await connectExistingEdge(cdpUrl);
+      return { ...connected, userDataDir };
+    } catch (err) {
+      log.warn(`[save-session=edge] EDGE_REUSE_CDP_URL 连接失败，将继续尝试 profile：${String(err).slice(0, 160)}`);
+    }
   }
 
-  const page = context.pages()[0] ?? (await context.newPage());
+  try {
+    const launched = await launchPersistent(userDataDir, args);
+    return { ...launched, userDataDir };
+  } catch (e) {
+    if (!isProfileUnavailable(e)) throw enhanceLaunchError(e, userDataDir);
 
-  return {
-    context,
-    page,
-    close: async () => {
-      await context.close();
-    },
-  };
+    // Another Edge process owns the normal profile. Keep it open and use a
+    // lock-safe temporary profile; Xiaofeng hydrates this context from the
+    // exported storage state immediately after launch.
+    const fallbackDir = fs.mkdtempSync(path.join(path.dirname(userDataDir), "edge-profile-reuse-"));
+    log.warn(
+      `[save-session=edge] profile 正被占用，切换临时复用登录态目录：${fallbackDir}`,
+    );
+    try {
+      const launched = await launchPersistent(fallbackDir, args);
+      return { ...launched, userDataDir: fallbackDir };
+    } catch (fallbackError) {
+      throw enhanceLaunchError(fallbackError, fallbackDir);
+    }
+  }
 }

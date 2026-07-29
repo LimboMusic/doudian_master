@@ -34,6 +34,17 @@ export function classifySourceGrade(input: {
   return { grade: "C", reasonCodes: [...reasonCodes, "sku_not_exact"], needsReview };
 }
 
+/**
+ * Bind variants to one candidate. variantId is `var-${candidateId}-…`.
+ * Never fall back to the global pack — that leaks peers across candidates.
+ */
+export function variantsForCandidate(
+  variants: ComparableVariant[],
+  candidateId: string,
+): ComparableVariant[] {
+  return variants.filter((v) => v.variantId.includes(candidateId));
+}
+
 export function aggregateSameProductGroup(
   candidateId: string,
   variants: ComparableVariant[],
@@ -45,10 +56,13 @@ export function aggregateSameProductGroup(
     productId: v.productId,
     variantId: v.variantId,
     match: v.match,
+    title: v.title,
     shareUrl: v.shareUrl,
   }));
   const strictShopCount = shopIds.size;
-  const trusted = strictShopCount >= 3 || strictShopCount >= 2;
+  // Preliminary trust: ≥3 strict shops. Formal trust also requires confirmed
+  // shop identity and/or sync-growth (≥2) — see isTrustedSameProductGroup().
+  const trusted = strictShopCount >= 3;
   return {
     schemaVersion: 1,
     groupId: `group-${candidateId}`,

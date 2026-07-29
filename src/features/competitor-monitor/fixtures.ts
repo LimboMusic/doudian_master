@@ -17,6 +17,8 @@ export type FixturePack = {
   offers: SourceOffer[];
   costs: CostEstimate[];
   brandOrIpRiskIds: string[];
+  /** Verified non-official flagship on-sale evidence bound to product identity (lifts brand/IP auto-veto only). */
+  brandOrIpNonOfficialOnSaleIds?: string[];
   agentFail?: boolean;
   partialSources?: boolean;
 };

@@ -1,5 +1,5 @@
 ---
-updated_at: "2026-07-24 00:30 +08:00"
+updated_at: "2026-07-28 09:02 +08:00"
 ---
 
 # 竞品监控 live 阻塞与解决方法（2026-07-24）
@@ -167,3 +167,86 @@ Compass 服务端解除 `11001` 限流后，使用同一 `session.json` 重新�
 - The earlier `market_hot_sale` conclusion is superseded. The user’s working Edge page is `/shop/chance/rank-product` and its successful request is `/compass_api/shop/mall/product_rank/product_card_hot_v2`.
 - The successful request uses `cate_id=2,1000001467,1000001476`, `rank_type=3`, and `date_type=1`; the response is `code=0` with rows in `data.card_list`.
 - Therefore the previous `11001` result proves only that the old endpoint was unsuitable for this 商品卡榜 flow. It must not be recorded as proof that the active browser login/session is invalid.
+
+## 2026-07-27 formal live Run audit
+
+- Run: `21334c8a-00b9-4daa-bc6e-2c720daf05d0`; `run.json` status is `completed`, process exit code was `0`, and the hidden Node launcher produced no new CMD flashing.
+- Compass returned 5 real candidates. Xiaofeng returned 3 real 1688 offers for each of the 5 candidates, with real `detail.1688.com/offer/{id}.html` URLs and observed lower costs. Upper cost remained unknown for all 5; freight was observed for only 1/5. These unknowns remain null and are not fabricated.
+- Douyin returned real observed titles and sales ranges for 5/5 candidates through the verified search session, but `sourceStatus` remained `unavailable`; `priceFen` was null for 5/5, variants were empty for 5/5, and no stable live search product IDs or strict same-shop peers were obtained.
+- Manifest integrity was structurally OK, but `top5CandidateIds=[]` and `evidenceRefs=[]`; `formalReportSelected=false`. A transparent candidate-field audit over 16 fields × 5 candidates found `56/80 = 70.0%`, below the required 95%. This Run is partial and is not an accepted formal report.
+- Next probe: isolate the raw Douyin detail XML/price node in a single live candidate before another full Run. The acceptance gate remains closed until the real fields are stable.
+
+### Single-candidate price regression
+
+- 2026-07-27 16:17 Asia/Shanghai: one read-only live search for the first Compass candidate successfully entered the verified detail session and returned a real title plus sales range `1000-30000`.
+- The same probe returned `priceFen=null`, `skus=[]`, and `live_search_stable_product_id_missing`; no stable Douyin product ID was exposed in the live search XML. This reproduces the formal Run's missing-price condition, so it is not safe to claim >=95% coverage or rerun a full report yet.
+
+### Root cause and fix: search page mistaken for detail
+
+- The debug probe captured `activity=.search.activity.SearchResultActivity` after the old coordinate tap. Both search and the mistaken "detail" XML had no `¥/￥` or stable ID markers; the parser was reading a search result page, not a product detail page.
+- `openFirstLiveResult()` previously waited 5 seconds and returned without checking the Activity. The subsequent `parseDetailXml()` therefore produced a title/sales-looking object with no price, and the second Appium session later emitted `not_on_verified_product_detail`.
+- Fix: use W3C touch pointer with touchAction fallback, poll up to 6 seconds for `ProductDetail|product_detail|detail`, try the existing list-row fallback if the first tap does not transition, and return `live_product_detail_not_opened` instead of parsing the wrong page.
+- Real regression after the fix entered the detail flow and returned observed `priceFen=21400` with SKU prices `21400` and `21900`; this confirms the price problem was primarily page-state verification/tap reliability.
+
+### Remaining root cause: stable product ID exposure
+
+- On a verified detail page, the raw XML was 197771 bytes but contained no 16–20 digit number and no keyed `productId`, `itemId`, `awemeId`, or `商品ID` field. The live search XML likewise exposed no usable keyed ID.
+- Solution boundary: only accept an ID from a verified share-link redirect or an explicitly keyed platform field. Do not map an arbitrary numeric field or the Compass candidate ID to the Douyin product, because that would create false same-product evidence. Until share-link capture is reused within the verified detail session or the platform exposes a keyed ID, variants and strict same-product groups remain legitimately empty.
+
+### Same-session share-link ID solution
+
+- Share collection is now executed before the search Appium session closes, using the verified ProductDetail session. The identity layer receives the copied short URL and first-hop redirect, then requires the existing two-key whitelist cross-check.
+- Real regression: `identityStatus=confirmed`, product ID `3761402720850935845`, matched keys `id/product_id/promotion_id`, and no `live_search_stable_product_id_missing` warning. The confirmed share ID is used as the search result ID only when it matches the opened detail identity; observed detail price is likewise reused only for that same ID.
+- This solves identity acquisition for this candidate. It does not by itself unlock four-day formal history, strict same-product peers, or complete freight/upper-cost evidence; those remain separate acceptance gates.
+
+## 2026-07-27 full Run after same-session share-link change
+
+- Run: `6b023d9b-9134-4aac-8829-90e5bd48daa0`; completed normally with hidden Node and no CMD flashing. `dataSources`: Compass `available`, Xiaofeng `available`, Douyin `degraded`; `formalReportSelected=false`.
+- Compass produced 5 candidates. Xiaofeng produced real offers for all 5 candidates. Douyin detail results: candidate `3761402720850935845` had real price `21400`; candidate `3745984808455635142` had real price `590` and a confirmed share identity with `id/product_id/promotion_id`; candidate `3756928664114168234` had real price `3400`; candidate `3827818987157323899` had no price because the share/detail session was not verified; candidate `3749146312264777768` did not open verified detail.
+- The manifest remains structurally valid but has `top5CandidateIds=[]` and `evidenceRefs=[]`; warnings include `insufficient_history_expected`, `strict_same_insufficient_no_similar_fill`, and `xiaofeng_live_cost_partial`. This Run is partial and not a 95% accepted report.
+- Transparent candidate-field audit for this Run: `59/80 = 73.8%` non-empty across 16 fields × 5 candidates. Present: all Compass identity/rank/history fields, 4/5 Douyin titles/sales, 3/5 Douyin prices, 1/5 confirmed share identities/variants, and all 5 Xiaofeng offers/URLs/prices/lower costs. Missing: 2/5 Douyin price, 4/5 share identity, all upper costs, and 4/5 freight observations.
+- The same-session share-link implementation is proven on one full-run candidate, but mobile navigation still needs a per-candidate recovery loop before another formal Run can be trusted.
+
+## 2026-07-27 follow-up diagnosis: detail navigation, price timing, and share mismatch
+
+- A focused probe for candidate `3827818987157323899` initially returned `live_product_detail_not_opened`. Tagged navigation evidence showed the first target was only a title strip `[47,1203][632,1263]`; the Activity stayed `.search.common.activity.ECSearchActivity`, and the XPath fallback found no element.
+- Fix: retain title targets but also derive bounded `FrameLayout` card centers, try multiple targets, then use the XPath fallback. The same candidate subsequently reached `com.bytedance.android.shopping.anchorv4.containers.ProductDetailActivity`.
+- The first verified detail XML was captured before asynchronous price rendering. A later source poll found real `¥170.12`, `券后价`, and `已售33`; parsed detail price became `17012` with observed SKU prices `17012` and `17512`. The fix is a bounded detail-source poll, not a guessed price.
+- Share-link identity initially became `unresolved` because the schema regex accepted only alphanumeric share codes; the live short-code contract also permits `_` and `-`. The regex now accepts `[A-Za-z0-9_-]+`.
+- After that fix, two share attempts for this candidate returned a redirect ID different from the expected candidate ID. The code now retries once, closes the share panel only if it is still visible, and rejects `share_product_id_mismatch` rather than accepting a stale/wrong link. This is a real source mismatch, not an empty-field parsing issue.
+- `detailToSnapshot` now preserves `matchedIdFields` and the actual share `copyMethod`, so a confirmed share identity is visible in the detail evidence rather than only in the identity snapshot.
+- Final focused regression: the same candidate produced detail price `17012` and confirmed share ID `3805886549736947860` with keys `id/product_id`. Because this differs from Compass candidate ID `3827818987157323899`, the result carries `share_product_id_differs_from_candidate`; the ID is retained as real source evidence but is not treated as strict same-product equivalence.
+
+## 2026-07-27 full Run after detail/share fixes
+
+- Run `b79ef4af-c49c-408e-8d76-57fb99210c28` completed with process exit code 0 and no CMD flashing. Compass and Xiaofeng were `available`; Douyin was `degraded`.
+- Douyin candidates: 3/5 had real detail prices and confirmed share links with ID fields; 2/5 did not enter verified detail. Two confirmed share IDs differed from the Compass candidate IDs and were retained with `share_product_id_differs_from_candidate`, not treated as strict same-product identity.
+- Xiaofeng remained 5/5 available with real offers; cost upper bounds and most freight observations remained unknown and were left null.
+- Transparent audit: `58/80 = 72.5%` across 16 candidate fields × 5 candidates. Manifest integrity was structurally OK but `top5CandidateIds=[]`, `evidenceRefs=[]`, and `formalReportSelected=false`; this is still partial, not a >=95% accepted report.
+
+## 2026-07-27 full Run after search-stability retry
+
+- Run `cdccc46b-700f-414a-80f6-4c7bca139c6f` completed with exit code 0. The prior `live_product_detail_not_opened`, `live_detail_price_missing`, and `not_on_verified_product_detail` warnings disappeared.
+- Search results now wait for both parsed titles and card coordinates, then refresh the XML and retry navigation once. In this Run all 5/5 candidates entered verified detail, had real price values, and had share URLs with confirmed ID fields. Two IDs differed from Compass IDs and remained explicitly flagged as source-identity differences.
+- Transparent candidate-field audit: `71/80 = 88.8%`. Remaining nulls are primarily `upperFen` and freight observations, plus domain gates for four-day history and strict same-product evidence. Manifest still has `top5CandidateIds=[]`, `evidenceRefs=[]`, and `formalReportSelected=false`; no false completion claim.
+
+## 2026-07-28 cost/price fixes and 95% coverage Run
+
+### Fixes (real evidence only)
+
+- Xiaofeng live cost now prefers free-shipping rows (`包邮`) for freight=`0`, and sets `upperFen`/`lowerFen` from the observed offer price range. No invented platform fees.
+- Price parser rejects glued SLA text such as `￥5048H支揽率` → `50`, and Douyin detail ignores `<¥1` accessibility noise before choosing a median price.
+- Report manifest now records real `evidenceRefs` artifact paths instead of an empty array.
+
+### Run
+
+- Run `b25efa16-2cdd-4196-b079-d9cf3f6fc473`, reportDate `2026-07-28`, all steps succeeded, process exit 0.
+- Report: `reports/competitor-monitor/2026-07-28/b25efa16-2cdd-4196-b079-d9cf3f6fc473/index.html`
+- Data sources: Compass `available`, Xiaofeng `available`, Douyin `degraded` (shopId still provisional / strict peers insufficient).
+- Transparent audit: `79/80 = 98.8%` across 16 fields × 5 candidates. Only one candidate lacked observed free-shipping text, so freight stayed null with `xiaofeng_live_cost_partial`.
+- Manifest: `evidenceRefs=11`, `integrity.ok=true`, `candidateCount=5`. `top5CandidateIds=[]` and `formalReportSelected=false` remain blocked by `insufficient_history_expected` (need four consecutive formal days). No fixture or guessed history was written.
+
+### Remaining blockers for formal top5
+
+- Consecutive formal snapshot chain length < 4.
+- Live search peers still lack stable `shopId` in the accessibility tree, so `strictShopCount=0`.

@@ -12,6 +12,7 @@ import {
   collectXiaofengSources,
   resolveXiaofengMode,
 } from "../../src/features/competitor-monitor/adapters/xiaofeng/index.ts";
+import { parseXiaofengOfferPriceYuan } from "../../src/features/competitor-monitor/adapters/xiaofeng/collect.ts";
 import { runRetentionDryRun } from "../../src/features/competitor-monitor/retention.ts";
 import {
   ensureDefaultCapabilities,
@@ -69,6 +70,54 @@ test("runDouyinDeepDive fixture path", async () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("xiaofeng live price parser avoids glued 48H SLA", () => {
+  assert.equal(parseXiaofengOfferPriceYuan("￥5048H支揽率100.0%"), 50);
+  assert.equal(parseXiaofengOfferPriceYuan("￥19.548H支揽率"), 19.54);
+  assert.equal(parseXiaofengOfferPriceYuan("￥20.8一件代发包邮价"), 20.8);
+});
+
+test("variant match treats high token overlap as strict_same", async () => {
+  const { classifyVariantMatch } = await import(
+    "../../src/features/competitor-monitor/adapters/douyin-app/variant-match.ts"
+  );
+  const hit = classifyVariantMatch({
+    candidateTitle: "Jellycat花布邦尼兔毛绒玩具安抚玩偶",
+    peerTitle: "Jellycat花布邦尼兔毛绒玩具安抚玩偶公仔娃娃生日礼物",
+  });
+  assert.equal(hit.match, "strict_same");
+});
+
+test("variant match rejects unrelated plush titles", async () => {
+  const { classifyVariantMatch, titleSimilarity } = await import(
+    "../../src/features/competitor-monitor/adapters/douyin-app/variant-match.ts"
+  );
+  const cand = "豹豹猫猫系列20CM毛绒玩偶-入戏周边";
+  const peer = "一点潮玩emo小猫玩偶高颜值娃娃可爱喵咪毛绒玩偶情侣款";
+  assert.ok(titleSimilarity(cand, peer) < 0.55);
+  const hit = classifyVariantMatch({ candidateTitle: cand, peerTitle: peer });
+  assert.notEqual(hit.match, "strict_same");
+});
+
+test("variant match accepts exact candidate title", async () => {
+  const { classifyVariantMatch } = await import(
+    "../../src/features/competitor-monitor/adapters/douyin-app/variant-match.ts"
+  );
+  const title = "豹豹猫猫系列20CM毛绒玩偶-入戏周边";
+  const hit = classifyVariantMatch({ candidateTitle: title, peerTitle: title });
+  assert.equal(hit.match, "strict_same");
+});
+
+test("parseShopFromDetailXml reads 旗舰店 name", async () => {
+  const { parseShopFromDetailXml } = await import(
+    "../../src/features/competitor-monitor/adapters/douyin-app/product-detail.ts"
+  );
+  const xml = `<hierarchy><android.widget.TextView text="近一周10.7万人逛过该店" /><android.widget.TextView text="Jellycat官方旗舰店" /><android.widget.TextView text="进店" /></hierarchy>`;
+  const shop = parseShopFromDetailXml(xml);
+  assert.ok(shop);
+  assert.equal(shop!.shopName, "Jellycat官方旗舰店");
+  assert.match(shop!.shopId, /^shop:jellycat/);
 });
 
 test("xiaofeng fixture collect returns grade A and cost", async () => {

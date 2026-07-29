@@ -2,9 +2,11 @@
 
 export const DOMAIN_SCHEMA_VERSION = 1 as const;
 export const SHARE_URL_SCHEMA_VERSION = 1 as const;
+/** Quality-contract payloads (tri-axis, gates, nextRunPlan). Compatible with schemaVersion=1 runs. */
+export const QUALITY_CONTRACT_SCHEMA_VERSION = 1 as const;
 
 /** Current share URL: https://v.douyin.com/{shareCode}/ only */
-export const SHARE_URL_V1_RE = /^https:\/\/v\.douyin\.com\/([A-Za-z0-9]+)\/$/;
+export const SHARE_URL_V1_RE = /^https:\/\/v\.douyin\.com\/([A-Za-z0-9_-]+)\/$/;
 
 /** Align with Research: native_node / validated_ratio_coordinate; keep legacy aliases. */
 export type ShareCopyMethod =
@@ -143,6 +145,7 @@ export type GroupMember = {
   productId: string;
   variantId: string;
   match: SameProductMatch;
+  title?: string;
   shareUrl?: string;
 };
 
@@ -237,18 +240,155 @@ export type ReportSectionId =
   | "maintenance"
   | "alerts";
 
+/** Run execution lifecycle (independent of quality / recommendation). */
+export type ExecutionStatus = "running" | "completed" | "failed" | "cancelled";
+
+/** Observation data quality for the Run as a whole. */
+export type QualityStatus = "complete" | "partial" | "degraded";
+
+/** Whether any candidate may update the formal recommendation pointer. */
+export type RecommendationStatus = "eligible" | "warming_up" | "blocked";
+
+export type TriAxisStatus = {
+  schemaVersion: typeof QUALITY_CONTRACT_SCHEMA_VERSION;
+  executionStatus: ExecutionStatus;
+  qualityStatus: QualityStatus;
+  recommendationStatus: RecommendationStatus;
+};
+
+export type OperationIntent =
+  | "daily_observe"
+  | "repair_probe"
+  | "new_formal_snapshot";
+
+export type GateLevel = "run" | "candidate";
+
+export type GateOutcome = "pass" | "fail" | "warn" | "skip";
+
+/** Structured gate evaluation consumed by report/Web (no re-derivation). */
+export type GateEvaluation = {
+  schemaVersion: typeof QUALITY_CONTRACT_SCHEMA_VERSION;
+  gateId: string;
+  level: GateLevel;
+  labelZh: string;
+  status: GateOutcome;
+  actualValue: string | number | boolean | null;
+  reasonCode: string;
+  evidenceRefs: string[];
+  evidenceCapturedAt?: string;
+  source?: string;
+  nextActionZh?: string;
+  candidateId?: string;
+};
+
+export type NextRunPlanItem = {
+  schemaVersion: typeof QUALITY_CONTRACT_SCHEMA_VERSION;
+  priority: number;
+  goalZh: string;
+  missingGateIds: string[];
+  suggestedIntent: OperationIntent;
+  expectedEvidenceZh: string;
+  whyNotAutoZh: string;
+};
+
+export type NextRunPlan = {
+  schemaVersion: typeof QUALITY_CONTRACT_SCHEMA_VERSION;
+  generatedAt: string;
+  items: NextRunPlanItem[];
+};
+
+export type ResourceId =
+  | "compass"
+  | "appium"
+  | "xiaofeng_edge"
+  | "login_state"
+  | "time_window";
+
+export type ResourceAvailability = "available" | "degraded" | "unavailable";
+
+export type ResourceMatrixEntry = {
+  id: ResourceId;
+  status: ResourceAvailability;
+  reasonCode?: string;
+  detailZh?: string;
+  checkedAt: string;
+};
+
+export type ResourceMatrix = {
+  schemaVersion: typeof QUALITY_CONTRACT_SCHEMA_VERSION;
+  checkedAt: string;
+  entries: ResourceMatrixEntry[];
+  /** Source-level degrade decisions derived from entries. */
+  sourceDegrades: Record<string, ResourceAvailability>;
+  blockDeepDive: boolean;
+  blockNewSteps: boolean;
+};
+
+export type DiscoveryDisposition =
+  | "kept_raw"
+  | "merged"
+  | "quota_capped"
+  | "risk_filtered"
+  | "shortlisted"
+  | "deep_selected"
+  | "deep_deferred"
+  | "exhausted_source";
+
+export type DiscoveryRecord = {
+  schemaVersion: typeof QUALITY_CONTRACT_SCHEMA_VERSION;
+  discoveryId: string;
+  productId?: string;
+  title: string;
+  sourceId: string;
+  sourceKind: "category" | "rank_board" | "search" | "fixture" | "other";
+  queryOrPage?: string;
+  capturedAt: string;
+  priceBandFen?: number | null;
+  fingerprint?: string;
+  disposition: DiscoveryDisposition;
+  dispositionReasonZh: string;
+  mergedIntoDiscoveryId?: string;
+  evidenceRefs: string[];
+};
+
+export type DiscoveryFunnelAudit = {
+  schemaVersion: typeof QUALITY_CONTRACT_SCHEMA_VERSION;
+  generatedAt: string;
+  rawCount: number;
+  afterDedupeCount: number;
+  shortlistCount: number;
+  deepCount: number;
+  sourceExhausted: string[];
+  quotaBackfills: Array<{ sourceId: string; reasonZh: string; added: number }>;
+  records: DiscoveryRecord[];
+};
+
 export type ReportManifest = {
   schemaVersion: typeof DOMAIN_SCHEMA_VERSION;
   runId: string;
   reportDate: string;
   generatedAt: string;
   status: string;
+  /** Tri-axis status when quality contract is active. */
+  triAxis?: TriAxisStatus;
   htmlRelativePath: string;
+  /** Observation vs formal recommendation report kind. */
+  reportKind?: "observation" | "formal_recommendation";
   top5CandidateIds: string[];
   candidateCount: number;
   warnings: string[];
   evidenceRefs: string[];
   shareUrlSchemaVersion: typeof SHARE_URL_SCHEMA_VERSION;
+  runGates?: GateEvaluation[];
+  candidateGates?: GateEvaluation[];
+  nextRunPlan?: NextRunPlan;
+  resourceMatrix?: ResourceMatrix;
+  discoveryAuditSummary?: {
+    rawCount: number;
+    shortlistCount: number;
+    deepCount: number;
+    sourceExhausted: string[];
+  };
   integrity: {
     ok: boolean;
     issues: string[];

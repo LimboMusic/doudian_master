@@ -4,6 +4,7 @@ import type {
   AuditEvent,
   FeedbackAction,
   HumanReviewEvent,
+  OperationIntent,
   OperationRun,
   OperationRunResult,
   OperationStep,
@@ -89,6 +90,18 @@ export async function fetchRunReport(runId: string): Promise<{
     top5CandidateIds?: string[];
     warnings?: string[];
     integrity?: { ok: boolean; issues: string[] };
+    reportKind?: "observation" | "formal_recommendation";
+    triAxis?: import("./operations-types").TriAxisStatus;
+    runGates?: import("./operations-types").GateEvaluation[];
+    candidateGates?: import("./operations-types").GateEvaluation[];
+    nextRunPlan?: import("./operations-types").NextRunPlan;
+    resourceMatrix?: import("./operations-types").ResourceMatrix;
+    discoveryAuditSummary?: {
+      rawCount: number;
+      shortlistCount: number;
+      deepCount: number;
+      sourceExhausted: string[];
+    };
   } | null;
   htmlExists: boolean;
   htmlUrl: string | null;
@@ -103,6 +116,8 @@ export async function startOrResumeRun(body: {
   fixtureId?: string;
   date?: string;
   shopId?: string;
+  operationIntent?: OperationIntent;
+  formalSnapshotAuditReason?: string;
 }): Promise<OperationRunResult> {
   const r = await fetch("/api/operations/runs", {
     method: "POST",

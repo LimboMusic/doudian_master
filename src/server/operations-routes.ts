@@ -76,6 +76,8 @@ export function registerOperationsRoutes(app: Express): void {
         force: Boolean(body.force),
         fixtureId: body.fixtureId,
         runId: body.runId,
+        operationIntent: body.operationIntent,
+        formalSnapshotAuditReason: body.formalSnapshotAuditReason,
       });
       res.json(result);
     } catch (err) {

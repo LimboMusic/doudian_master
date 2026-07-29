@@ -11,6 +11,7 @@ import {
 } from "./share-collect.js";
 import type { ShareIdentityResult } from "./identity.js";
 import {
+  confirmShopIdentity,
   createProvisionalShop,
   finalizeFailedIdentityAttempt,
   planShopIdentityAttempt,
@@ -69,6 +70,7 @@ export async function collectDouyinProductIdentity(opts: {
   mode?: "fixture" | "live";
   signal?: AbortSignal;
   onPartial?: CollectShareLinkInput["onPartial"];
+  existingIdentity?: ShareIdentityResult;
 }): Promise<DouyinAdapterResult> {
   const reportDate = opts.reportDate ?? shanghaiReportDate();
   const warnings: string[] = [];
@@ -89,7 +91,7 @@ export async function collectDouyinProductIdentity(opts: {
 
   let identity: ShareIdentityResult;
   try {
-    identity = await collectShareLink({
+    identity = opts.existingIdentity ?? await collectShareLink({
       candidateId: opts.candidateId,
       expectedTitle: opts.title,
       mode: opts.mode,
@@ -120,10 +122,13 @@ export async function collectDouyinProductIdentity(opts: {
     };
   }
 
-  // Product share identity confirmed ≠ shop confirmed. shopId stays null until verified path.
+  // Prefer share-derived shop id when Location exposed verified shop fields.
   if (identityAttemptRecorded) {
-    shop = finalizeFailedIdentityAttempt(shop);
-    if (!identity.shopId) {
+    if (identity.shopId) {
+      shop = confirmShopIdentity(shop, identity.shopId);
+      warnings.push(`shop_id_from_share:${identity.shopIdSource ?? "share"}`);
+    } else {
+      shop = finalizeFailedIdentityAttempt(shop);
       warnings.push("shop_id_unresolved_keep_provisional");
     }
   }
@@ -165,15 +170,18 @@ export {
   collectShareLink,
   collectShareLinkFixture,
   collectShareLinkLive,
+  collectShareLinkLiveFromDriver,
 } from "./share-collect.js";
 export {
   buildShareIdentityResult,
   extractConfirmedProductId,
+  extractShopIdFromShareLocation,
   extractShortUrlFromClipboard,
   decodeClipboardPayload,
   fetchFirstHopLocation,
   type ShareIdentityResult,
 } from "./identity.js";
+export { parsePackageFromPageSource } from "./foreground.js";
 export {
   planShopIdentityAttempt,
   confirmShopIdentity,

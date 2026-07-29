@@ -1,5 +1,5 @@
 ---
-updated_at: "2026-07-24 00:26 +08:00"
+updated_at: "2026-07-28 23:30 +08:00"
 ---
 
 # Run Log — 同行潜力商品监控
@@ -7,6 +7,16 @@ updated_at: "2026-07-24 00:26 +08:00"
 > 产品访谈、数据验证、运行结果与问题记录。新条目置顶。
 
 统一时间口径：所有 `reportDate`、正式快照日、维护日和调度时间使用 `Asia/Shanghai`；`reportDate` 是自然日。每天 17:00 后禁止启动新的 Step，已启动的原子 Step 可以安全收尾并生成 `partial` 报告。18～30 小时的正式快照间隔按本地日期差计算。
+
+## 2026-07-28 — OpenSpec harden-competitor-monitor-quality-contract 实现
+
+- **Change**：`harden-competitor-monitor-quality-contract` 任务 1.1–5.6 全部勾选。
+- **契约**：三轴状态、双报告指针、Run/候选 `GateEvaluation`、`nextRunPlan`、操作意图分流、资源矩阵、发现漏斗、`normalized-observation.json`。
+- **验证**：
+  - `npm run build` / `ui:build` / `test` / `test:competitor-monitor`（75 pass，含 quality-contract）通过。
+  - Fixture smoke：`a0d1314e-a9c5-4f0d-b7a6-cc1e8a1ece62`（`--fixture=normal`）→ `fixture.json`、三轴 `eligible`、正式推荐报告。
+  - Live smoke：`a4731ac8-bd78-4e35-8a2e-1cafb3a2bd55` → `normalized-observation.json`（无 fixture 补数）、`discovery-funnel.json`、`resource-matrix.json`、`gate-evaluations.json`；三轴 `completed/degraded/warming_up`；`formalReportSelected=false`；`nextRunPlan` 3 项；evidenceRefs 均可读。
+- **备注**：一次 live smoke ≠ 连续正式日 soak；定时仍默认禁用。
 
 ## 2026-07-23 — 抖店 storage-state 登录态与密码登录流程排查
 

@@ -28,10 +28,9 @@ export function resolveXiaofengGoodsUrl(): string {
 
 /** Launch Edge persistent context — never targets system profile unless explicitly configured. */
 export async function launchXiaofengBrowser(): Promise<XiaofengBrowserSession> {
-  const { path: userDataDir } = resolveEdgeUserDataDir();
   const launched = await launchEdgePersistentContext();
   await hydrateSessionState(launched.context);
-  return { ...launched, userDataDir };
+  return { ...launched, userDataDir: launched.userDataDir ?? resolveEdgeUserDataDir().path };
 }
 
 /** Apply a Playwright session export before cross-domain navigation so the

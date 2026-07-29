@@ -12,6 +12,64 @@ export type RunStatus =
   | "failed"
   | "cancelled";
 
+export type OperationIntent = "daily_observe" | "repair_probe" | "new_formal_snapshot";
+
+export type ExecutionStatus = "running" | "completed" | "failed" | "cancelled";
+export type QualityStatus = "complete" | "partial" | "degraded";
+export type RecommendationStatus = "eligible" | "warming_up" | "blocked";
+
+export type TriAxisStatus = {
+  executionStatus: ExecutionStatus;
+  qualityStatus: QualityStatus;
+  recommendationStatus: RecommendationStatus;
+};
+
+export type GateOutcome = "pass" | "fail" | "warn" | "skip";
+
+export type GateEvaluation = {
+  gateId: string;
+  level: "run" | "candidate";
+  labelZh: string;
+  status: GateOutcome;
+  actualValue: string | number | boolean | null;
+  reasonCode: string;
+  evidenceRefs: string[];
+  evidenceCapturedAt?: string;
+  source?: string;
+  nextActionZh?: string;
+  candidateId?: string;
+};
+
+export type NextRunPlanItem = {
+  priority: number;
+  goalZh: string;
+  missingGateIds: string[];
+  suggestedIntent: OperationIntent;
+  expectedEvidenceZh: string;
+  whyNotAutoZh: string;
+};
+
+export type NextRunPlan = {
+  generatedAt: string;
+  items: NextRunPlanItem[];
+};
+
+export type ResourceAvailability = "available" | "degraded" | "unavailable";
+
+export type ResourceMatrix = {
+  checkedAt: string;
+  entries: Array<{
+    id: string;
+    status: ResourceAvailability;
+    reasonCode?: string;
+    detailZh?: string;
+    checkedAt: string;
+  }>;
+  sourceDegrades: Record<string, ResourceAvailability>;
+  blockDeepDive: boolean;
+  blockNewSteps: boolean;
+};
+
 export type WorkflowIndexEntry = {
   runId: string;
   workflowId: string;
@@ -38,6 +96,11 @@ export type OperationRun = {
   updatedAt: string;
   warnings?: string[];
   error?: { code?: string; message?: string };
+  operationIntent?: OperationIntent;
+  triAxis?: TriAxisStatus;
+  nextRunPlan?: NextRunPlan;
+  resourceMatrix?: ResourceMatrix;
+  formalSnapshotAuditReason?: string;
 };
 
 /** FE view of a step — normalized from API `id`/`description`/`finishedAt`. */
@@ -118,4 +181,7 @@ export type OperationRunResult = {
   reportDate?: string;
   warnings?: string[];
   reused?: boolean;
+  triAxis?: TriAxisStatus;
+  nextRunPlan?: NextRunPlan;
+  operationIntent?: OperationIntent;
 };

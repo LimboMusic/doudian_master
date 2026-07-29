@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type {
+  OperationIntent,
   OperationRun,
   OperationRunResult,
   OperationStep,
@@ -14,6 +15,19 @@ import { makeError, OperationWorkflowError } from "./errors.js";
 import { checkObservePolicy, ensureDefaultCapabilities, policyDenialError } from "./policy.js";
 import type { WorkflowStore } from "./store.js";
 import { isAfterStepCutoff, shanghaiReportDate } from "./time.js";
+
+/** Resolve explicit intent; `force` alone maps to daily_observe with a new run. */
+export function resolveOperationIntent(input: RunOperationWorkflowInput): OperationIntent {
+  if (input.operationIntent) return input.operationIntent;
+  if (input.trigger === "repair") return "repair_probe";
+  if (input.force) return "daily_observe";
+  return "daily_observe";
+}
+
+/** Whether this intent may write formal ProductSnapshot role=formal / formal pointers. */
+export function intentMayWriteFormalSnapshot(intent: OperationIntent): boolean {
+  return intent === "daily_observe" || intent === "new_formal_snapshot";
+}
 
 const TERMINAL_STEP: StepStatus[] = [
   "succeeded",
@@ -109,6 +123,18 @@ export async function runOperationWorkflow(
   const reportDate = input.date ?? shanghaiReportDate(now());
   const lockOwner = opts.lockOwner ?? `runner-${process.pid}-${randomUUID().slice(0, 8)}`;
 
+  const operationIntent = resolveOperationIntent(input);
+  if (operationIntent === "new_formal_snapshot" && !input.formalSnapshotAuditReason?.trim()) {
+    throw new OperationWorkflowError(
+      makeError(
+        "validation",
+        "formal_snapshot_audit_required",
+        "new_formal_snapshot requires formalSnapshotAuditReason",
+        { retryable: false },
+      ),
+    );
+  }
+
   let run: OperationRun;
   let reusedExisting = false;
 
@@ -120,8 +146,30 @@ export async function runOperationWorkflow(
       );
     }
     run = existing;
+    if (!run.operationIntent) {
+      run = await store.updateRun(run.runId, {
+        operationIntent,
+        formalSnapshotAuditReason: input.formalSnapshotAuditReason,
+      });
+    }
     reusedExisting = true;
-  } else if (!input.force) {
+  } else if (operationIntent === "repair_probe") {
+    // repair_probe attaches to today's idempotent run when present; never creates a competing formal daily run.
+    const existing = await store.findIdempotentRun({
+      workflowId: input.workflowId,
+      shopId,
+      reportDate,
+    });
+    if (existing) {
+      run = await store.updateRun(existing.runId, {
+        operationIntent: "repair_probe",
+        force: false,
+      });
+      reusedExisting = true;
+    } else {
+      run = await createNewRun(store, { ...input, operationIntent, force: false }, shopId, reportDate, now);
+    }
+  } else if (operationIntent === "daily_observe" && !input.force) {
     const existing = await store.findIdempotentRun({
       workflowId: input.workflowId,
       shopId,
@@ -131,10 +179,17 @@ export async function runOperationWorkflow(
       run = existing;
       reusedExisting = true;
     } else {
-      run = await createNewRun(store, input, shopId, reportDate, now);
+      run = await createNewRun(store, { ...input, operationIntent }, shopId, reportDate, now);
     }
   } else {
-    run = await createNewRun(store, input, shopId, reportDate, now);
+    // force or new_formal_snapshot → always create a new run
+    run = await createNewRun(
+      store,
+      { ...input, operationIntent, force: input.force || operationIntent === "new_formal_snapshot" },
+      shopId,
+      reportDate,
+      now,
+    );
   }
 
   const locked = await store.acquireLock(run.runId, lockOwner);
@@ -247,10 +302,13 @@ export async function runOperationWorkflow(
     return {
       runId: run.runId,
       status: run.status,
+      triAxis: run.triAxis,
       reportPath: run.reportPath,
       warnings: run.warnings,
       steps: steps.map((s) => ({ id: s.id, status: s.status, error: s.error })),
       reusedExisting,
+      nextRunPlan: run.nextRunPlan,
+      operationIntent: run.operationIntent ?? operationIntent,
     };
   } finally {
     await store.releaseLock(run.runId, lockOwner);
@@ -264,6 +322,7 @@ async function createNewRun(
   reportDate: string,
   now: () => Date,
 ): Promise<OperationRun> {
+  const intent = resolveOperationIntent(input);
   const run: OperationRun = {
     schemaVersion: OPERATION_WORKFLOW_SCHEMA_VERSION,
     runId: randomUUID(),
@@ -273,7 +332,9 @@ async function createNewRun(
     trigger: input.trigger,
     mode: input.mode,
     status: "created",
-    force: Boolean(input.force),
+    force: Boolean(input.force) || intent === "new_formal_snapshot",
+    operationIntent: intent,
+    formalSnapshotAuditReason: input.formalSnapshotAuditReason,
     createdAt: now().toISOString(),
     updatedAt: now().toISOString(),
     policyVersion: "observe-v1",
@@ -293,7 +354,9 @@ async function createNewRun(
       shopId,
       reportDate,
       force: run.force,
+      operationIntent: intent,
       fixtureId: input.fixtureId,
+      formalSnapshotAuditReason: input.formalSnapshotAuditReason,
     },
   });
   return run;

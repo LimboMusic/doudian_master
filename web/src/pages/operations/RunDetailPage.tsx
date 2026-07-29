@@ -13,6 +13,45 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatAsiaShanghai } from "@/lib/format-time";
 
+const EXECUTION_ZH: Record<string, string> = {
+  running: "执行中",
+  completed: "已完成",
+  failed: "失败",
+  cancelled: "已取消",
+};
+const QUALITY_ZH: Record<string, string> = {
+  complete: "完整",
+  partial: "部分完成",
+  degraded: "已降级",
+};
+const RECOMMENDATION_ZH: Record<string, string> = {
+  eligible: "可正式推荐",
+  warming_up: "历史积累中",
+  blocked: "暂不具备推荐资格",
+};
+const INTENT_ZH: Record<string, string> = {
+  daily_observe: "每日观察",
+  repair_probe: "同日修复探测",
+  new_formal_snapshot: "新建正式快照",
+};
+const RESOURCE_ZH: Record<string, string> = {
+  available: "可用",
+  degraded: "降级",
+  unavailable: "不可用",
+};
+const BADGE_TONE: Record<string, "success" | "warning" | "destructive" | "secondary"> = {
+  completed: "success",
+  complete: "success",
+  eligible: "success",
+  failed: "destructive",
+  cancelled: "destructive",
+  degraded: "warning",
+  partial: "warning",
+  warming_up: "warning",
+  blocked: "destructive",
+  running: "secondary",
+};
+
 export function RunDetailPage() {
   const { runId = "" } = useParams<{ runId: string }>();
   const [run, setRun] = useState<OperationRun | null>(null);
@@ -97,13 +136,21 @@ export function RunDetailPage() {
           <CardHeader className="pb-2">
             <CardTitle className="flex flex-wrap items-center gap-2 text-base">
               {run.reportDate} <Badge>{run.status}</Badge>
+              {run.operationIntent && (
+                <Badge variant="outline">{INTENT_ZH[run.operationIntent] ?? run.operationIntent}</Badge>
+              )}
+              {report?.manifest?.reportKind && (
+                <Badge variant="secondary">
+                  {report.manifest.reportKind === "formal_recommendation" ? "正式推荐报告" : "观察报告"}
+                </Badge>
+              )}
             </CardTitle>
             <CardDescription>
               trigger={run.trigger} · mode={run.mode} · updated{" "}
               {formatAsiaShanghai(run.updatedAt)}
             </CardDescription>
           </CardHeader>
-          <CardContent className="text-sm">
+          <CardContent className="space-y-3 text-sm">
             {(run.warnings?.length ?? 0) > 0 && (
               <p className="text-amber-600">警告：{run.warnings!.join(", ")}</p>
             )}
@@ -111,6 +158,55 @@ export function RunDetailPage() {
               <p className="text-destructive">
                 完整性问题：{report.manifest.integrity.issues?.join(", ")}
               </p>
+            )}
+            {run.triAxis && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-muted-foreground">三轴状态：</span>
+                <Badge variant={BADGE_TONE[run.triAxis.executionStatus] ?? "secondary"}>
+                  执行 · {EXECUTION_ZH[run.triAxis.executionStatus] ?? run.triAxis.executionStatus}
+                </Badge>
+                <Badge variant={BADGE_TONE[run.triAxis.qualityStatus] ?? "secondary"}>
+                  质量 · {QUALITY_ZH[run.triAxis.qualityStatus] ?? run.triAxis.qualityStatus}
+                </Badge>
+                <Badge variant={BADGE_TONE[run.triAxis.recommendationStatus] ?? "secondary"}>
+                  推荐 · {RECOMMENDATION_ZH[run.triAxis.recommendationStatus] ?? run.triAxis.recommendationStatus}
+                </Badge>
+              </div>
+            )}
+            {run.resourceMatrix && run.resourceMatrix.entries.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-muted-foreground">资源矩阵：</span>
+                {run.resourceMatrix.entries.map((e) => (
+                  <Badge key={e.id} variant={e.status === "available" ? "success" : "warning"}>
+                    {e.id} · {RESOURCE_ZH[e.status] ?? e.status}
+                  </Badge>
+                ))}
+              </div>
+            )}
+            {report?.manifest?.discoveryAuditSummary && (
+              <p className="text-xs text-muted-foreground">
+                发现漏斗：原始 {report.manifest.discoveryAuditSummary.rawCount} → Shortlist{" "}
+                {report.manifest.discoveryAuditSummary.shortlistCount} → 深挖{" "}
+                {report.manifest.discoveryAuditSummary.deepCount}
+                {report.manifest.discoveryAuditSummary.sourceExhausted.length > 0 &&
+                  ` · 已耗尽来源：${report.manifest.discoveryAuditSummary.sourceExhausted.join(", ")}`}
+              </p>
+            )}
+            {run.nextRunPlan && run.nextRunPlan.items.length > 0 && (
+              <div className="space-y-1.5 rounded-md border border-border p-3">
+                <p className="font-medium">下一步建议（最多 3 项）</p>
+                {run.nextRunPlan.items.slice(0, 3).map((item) => (
+                  <div key={item.priority} className="text-xs">
+                    <span className="font-medium">
+                      {item.priority}. {item.goalZh}
+                    </span>
+                    <p className="text-muted-foreground">
+                      建议：{INTENT_ZH[item.suggestedIntent] ?? item.suggestedIntent} ·{" "}
+                      {item.expectedEvidenceZh}
+                    </p>
+                  </div>
+                ))}
+              </div>
             )}
           </CardContent>
         </Card>

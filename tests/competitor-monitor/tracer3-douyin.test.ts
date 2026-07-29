@@ -11,6 +11,7 @@ import {
 import {
   buildShareIdentityResult,
   extractConfirmedProductId,
+  parsePackageFromPageSource,
   extractShortUrlFromClipboard,
   collectShareLinkFixture,
   collectDouyinProductIdentity,
@@ -30,6 +31,12 @@ ensureDefaultCapabilities();
 test("extractShortUrlFromClipboard normalizes trailing slash", () => {
   const url = extractShortUrlFromClipboard("分享看看 https://v.douyin.com/AbCdEf 好东西");
   assert.equal(url, "https://v.douyin.com/AbCdEf/");
+});
+
+test("parsePackageFromPageSource reads current app package", () => {
+  const xml = '<hierarchy package="com.ss.android.ugc.aweme"><node /></hierarchy>';
+  assert.equal(parsePackageFromPageSource(xml), "com.ss.android.ugc.aweme");
+  assert.equal(parsePackageFromPageSource("<hierarchy></hierarchy>"), null);
 });
 
 test("extractConfirmedProductId requires two matching whitelist keys", () => {
@@ -56,6 +63,49 @@ test("buildShareIdentityResult never invents shopId", () => {
   assert.equal(result.identityStatus, "confirmed");
   assert.equal(result.shopId, null);
   assert.equal(result.copyMethod, "native_node");
+});
+
+test("extractShopIdFromShareLocation reads sec_author_id when alone", async () => {
+  const { extractShopIdFromShareLocation, buildShareIdentityResult } = await import(
+    "../../src/features/competitor-monitor/adapters/douyin-app/identity.ts"
+  );
+  const sec = "MS4wLjABAAAA2I9Nabcdefghijklmnopqrstuv";
+  const location = `https://haohuo.jinritemai.com/ecommerce/trade/detail/index.html?id=1&product_id=1&sec_author_id=${sec}`;
+  const shop = extractShopIdFromShareLocation(location);
+  assert.ok(shop);
+  assert.equal(shop!.shopId, `secuid:${sec}`);
+  assert.equal(shop!.shopIdSource, "sec_author_id");
+  const built = buildShareIdentityResult({
+    shareUrlRaw: "https://v.douyin.com/AbCdEf/",
+    location,
+    copyMethod: "native_node",
+  });
+  assert.equal(built.shopId, `secuid:${sec}`);
+});
+
+test("extractShopIdFromShareLocation prefers ecom_share_track secuid over sec_author_id", async () => {
+  const { extractShopIdFromShareLocation } = await import(
+    "../../src/features/competitor-monitor/adapters/douyin-app/identity.ts"
+  );
+  const author = "MS4wLjABAAAA2I9Nabcdefghijklmnopqrstuv";
+  const shopSec = "MS4wLjABAAAAC77Gxyzshopuniqueidhere12";
+  const location = `https://haohuo.jinritemai.com/ecommerce/trade/detail/index.html?id=1&product_id=1&sec_author_id=${author}&ecom_share_track_params=${encodeURIComponent(JSON.stringify({ secuid: shopSec, is_ec_shopping: 1 }))}`;
+  const shop = extractShopIdFromShareLocation(location);
+  assert.ok(shop);
+  assert.equal(shop!.shopId, `secuid:${shopSec}`);
+  assert.equal(shop!.shopIdSource, "ecom_track_secuid");
+});
+
+test("extractShopIdFromShareLocation prefers numeric shop_id", async () => {
+  const { extractShopIdFromShareLocation } = await import(
+    "../../src/features/competitor-monitor/adapters/douyin-app/identity.ts"
+  );
+  const location =
+    "https://www.douyin.com/shop?shop_id=1234567890&sec_author_id=MS4wLjABAAAAabcdefghijklmnop";
+  const shop = extractShopIdFromShareLocation(location);
+  assert.ok(shop);
+  assert.equal(shop!.shopId, "1234567890");
+  assert.equal(shop!.shopIdSource, "numeric_shop_id");
 });
 
 test("shop identity: one attempt per formal day, exhaust after 3", () => {

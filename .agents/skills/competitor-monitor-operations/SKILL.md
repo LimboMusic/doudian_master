@@ -31,6 +31,12 @@ node .agents/skills/competitor-monitor-operations/scripts/repair-run.mjs --runId
 node .agents/skills/competitor-monitor-operations/scripts/explain-run.mjs --runId=<id>
 ```
 
+## Operation Intent & 三轴状态
+
+- 显式意图 `--intent=daily_observe|repair_probe|new_formal_snapshot`（`new_formal_snapshot` 必须带 `--formalSnapshotAuditReason`）；不传按 action 推导（`repair` → `repair_probe`）。
+- Run 现在有独立三轴：`triAxis.executionStatus`（执行）/ `qualityStatus`（质量）/ `recommendationStatus`（推荐），互不覆盖；`status` 字段仅为兼容投影。
+- `nextRunPlan`（最多 3 条）给出未通过质量门的下一步建议与原因码，日报 HTML 与 Web Run 详情页均会展示。
+
 ## Detail Map
 
 - Commands & flags: `references/commands.md`

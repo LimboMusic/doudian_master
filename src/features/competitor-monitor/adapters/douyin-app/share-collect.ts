@@ -17,6 +17,7 @@ import {
   fetchFirstHopLocation,
   type ShareIdentityResult,
 } from "./identity.js";
+import { assertStillInDouyinApp } from "./foreground.js";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -24,6 +25,8 @@ export type CollectShareLinkInput = {
   candidateId: string;
   /** Expected title fragment to reject stale clipboard */
   expectedTitle?: string;
+  /** Confirmed redirect ID must match this product when supplied. */
+  expectedProductId?: string;
   signal?: AbortSignal;
   /** Called with redacted fragments only (never full clipboard / Location) */
   onPartial?: (frag: {
@@ -109,21 +112,45 @@ async function waitForSource(
 }
 
 async function openShareSheet(driver: Browser): Promise<void> {
+  await assertStillInDouyinApp(driver, "before_open_share_sheet");
   const activityBefore = await driver.getCurrentActivity();
   const sourceBefore = await driver.getPageSource();
-  await clickAtRatio(driver, 0.926, 0.078);
-  await sleep(600);
+  const openedBySelector = await clickFirstDisplayed(driver, [
+    'android=new UiSelector().descriptionContains("更多")',
+    'android=new UiSelector().text("更多")',
+    'android=new UiSelector().descriptionContains("分享")',
+    'android=new UiSelector().text("分享")',
+  ]);
+  if (!openedBySelector) await clickAtRatio(driver, 0.926, 0.078);
+  await assertStillInDouyinApp(driver, "after_open_share_entry");
+  const sourceAfter = await waitForSourceChange(driver, sourceBefore, 4_000);
   const activityAfter = await driver.getCurrentActivity();
-  const sourceAfter = await driver.getPageSource();
-  if (activityAfter !== activityBefore || sourceAfter === sourceBefore) {
+  if (activityAfter === activityBefore && sourceAfter === sourceBefore) {
     throw new Error("more_tools_panel_not_observed");
   }
+  if (/复制链接/.test(sourceAfter)) return;
   const clicked = await clickFirstDisplayed(driver, [
     'android=new UiSelector().text("分享")',
     'android=new UiSelector().description("分享")',
   ]);
   if (!clicked) await clickAtRatio(driver, 0.103, 0.788);
+  await assertStillInDouyinApp(driver, "after_share_sheet_click");
   await waitForSource(driver, /复制链接/, "share_panel_missing_copy_link", 4_000);
+}
+
+async function waitForSourceChange(
+  driver: Browser,
+  before: string,
+  timeoutMs: number,
+): Promise<string> {
+  const deadline = Date.now() + timeoutMs;
+  let source = before;
+  while (Date.now() < deadline) {
+    source = await driver.getPageSource();
+    if (source !== before) return source;
+    await sleep(300);
+  }
+  return source;
 }
 
 /**
@@ -155,9 +182,23 @@ export async function collectShareLinkLive(
   });
 
   try {
-    if (input.signal?.aborted) throw new Error("aborted");
+    return await collectShareLinkLiveFromDriver(driver, input);
+  } finally {
+    await driver.deleteSession().catch(() => {});
+  }
+}
+
+/** Collect from a caller-owned, already verified ProductDetail session. */
+export async function collectShareLinkLiveFromDriver(
+  driver: Browser,
+  input: CollectShareLinkInput,
+): Promise<ShareIdentityResult> {
+  if (input.signal?.aborted) throw new Error("aborted");
+  let shareSheetOpened = false;
+  try {
 
     let source = await driver.getPageSource();
+    await assertStillInDouyinApp(driver, "before_collect_share");
     if (!/购物车|加入购物车|立即购买|去购买/.test(source)) {
       throw new Error("not_on_verified_product_detail");
     }
@@ -166,6 +207,7 @@ export async function collectShareLinkLive(
 
     try {
       await openShareSheet(driver);
+      shareSheetOpened = true;
     } catch (firstError) {
       const blockedSource = await driver.getPageSource();
       const hasSkuOverlay =
@@ -178,6 +220,7 @@ export async function collectShareLinkLive(
         throw new Error("lost_detail_after_sku_dismiss");
       }
       await openShareSheet(driver);
+      shareSheetOpened = true;
     }
 
     let copyMethod: ShareCopyMethod = "native_node";
@@ -190,16 +233,14 @@ export async function collectShareLinkLive(
       copyMethod = "validated_ratio_coordinate";
       await clickAtRatio(driver, 0.102, 0.914);
     }
+    await assertStillInDouyinApp(driver, "after_copy_link_click");
 
     await sleep(600);
     const clipboardAfter = await readClipboardText(driver);
     if (!clipboardAfter || clipboardAfter === clipboardBefore) {
       throw new Error("clipboard_not_updated");
     }
-    if (
-      input.expectedTitle &&
-      !clipboardAfter.includes(input.expectedTitle.slice(0, 8))
-    ) {
+    if (input.expectedTitle && !input.expectedProductId && !clipboardAfter.includes(input.expectedTitle.slice(0, 8))) {
       throw new Error("clipboard_title_mismatch");
     }
 
@@ -217,14 +258,20 @@ export async function collectShareLinkLive(
       raw: location ? `status=redirect_ok` : `status=redirect_missing`,
     });
 
-    return buildShareIdentityResult({
+    const identity = buildShareIdentityResult({
       shareUrlRaw,
       location,
       copyMethod,
       capturedAt: new Date().toISOString(),
     });
+    return identity;
   } finally {
-    await driver.deleteSession().catch(() => {});
+    if (shareSheetOpened) {
+      const currentSource = await driver.getPageSource().catch(() => "");
+      if (/复制链接|分享/.test(currentSource)) {
+        await driver.pressKeyCode(4).catch(() => {});
+      }
+    }
   }
 }
 

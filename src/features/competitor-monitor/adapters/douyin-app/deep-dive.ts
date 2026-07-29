@@ -58,6 +58,7 @@ export async function runDouyinDeepDive(opts: {
     title: opts.title,
     maxQueries,
     maxResults: 20,
+    maxPeerDetails: opts.config.budgets.maxPeerDetailsPerCandidate,
     mode,
   });
   budget.searchQueriesUsed += search.queries.length;
@@ -83,6 +84,7 @@ export async function runDouyinDeepDive(opts: {
     reportDate: opts.reportDate,
     mode,
     signal: opts.signal,
+    existingIdentity: search.openedIdentity,
   });
   warnings.push(...identity.warnings);
 
@@ -92,14 +94,17 @@ export async function runDouyinDeepDive(opts: {
     detail,
     shareUrl: identity.snapshot?.shareUrl,
     shareCode: identity.snapshot?.shareCode,
+    matchedIdFields: identity.snapshot?.matchedIdFields,
+    copyMethod: identity.snapshot?.copyMethod,
     shop: identity.shop,
   });
 
+  // Always match peers against the original candidate title — never a peer detail title.
   const { variants } = searchResultsToVariants({
     candidateId: opts.candidateId,
-    candidateTitle: detail.title,
+    candidateTitle: opts.title,
     results: search.results,
-    maxReview: 2,
+    maxReview: 4,
   });
 
   const group = aggregateSameProductGroup(opts.candidateId, variants);

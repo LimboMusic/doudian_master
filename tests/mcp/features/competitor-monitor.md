@@ -48,16 +48,21 @@ COMPETITOR_MONITOR_FIXTURE=normal npm run dev -- --workflow=competitor-monitor-d
 1. 确认黄金 fixture 存在：`tests/fixtures/competitor-monitor/`。
 2. 运行：
    ```bash
-   COMPETITOR_MONITOR_FIXTURE=normal COMPETITOR_MONITOR_IGNORE_CUTOFF=1 npm run dev -- --workflow=competitor-monitor-daily
+   COMPETITOR_MONITOR_FIXTURE=normal COMPETITOR_MONITOR_IGNORE_CUTOFF=1 npm run dev -- --workflow=competitor-monitor-daily --intent=daily_observe
    ```
-3. 记录终端输出的 `runId`；检查 `.data/competitor-monitor/runs/{runId}/report/`。
-4. 可选：`COMPETITOR_MONITOR_FIXTURE=agent-fail` 验证 partial + resume。
-5. 专项测试：`npm run test:competitor-monitor`。
+3. 记录终端输出的 `runId`；检查：
+   - `.data/competitor-monitor/runs/{runId}/run.json`（`triAxis` / `operationIntent`）
+   - `evidence/fixture.json`（fixture Run）或 live 的 `evidence/normalized-observation.json`
+   - `evidence/gate-evaluations.json`、`report/report-manifest.json`
+4. 可选：`COMPETITOR_MONITOR_FIXTURE=agent-fail` 验证 partial + resume；`--action=repair --runId=` 验证 `repair_probe` 不更新正式指针。
+5. 专项测试：`npm run test:competitor-monitor`（含 `quality-contract.test.ts`）。
 
 ## Web 控制台 smoke
 
 1. `npm run ui:dev`（API `:3847`，前端 `:5173`）。
-2. 打开 `/operations/today`，确认今日 latest run 与 latest complete 可区分。
+2. 打开 `/operations/today`，确认今日 **观察** 与 **正式推荐** 两个报告入口可区分。
+3. 打开 `/operations/runs/:runId`，确认三轴中文状态、资源矩阵、`nextRunPlan`、发现漏斗摘要可见。
+4. HTML 报告：门槛 chip 可用键盘 focus / 点击固定，不只依赖颜色。
 3. `/operations/competitor-monitor` 启动或 resume；`/operations/runs/:runId` 查看 Step。
 4. 对候选提交 `跟进 / 继续观察 / 排除 / 证据不足`，刷新后审计可见；反馈不得绕过硬门槛。
 
