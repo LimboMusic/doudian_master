@@ -54,6 +54,8 @@
 
 
 
+
+
 - **2026-07-17T01:23:12+08:00** · `4e93128` · chore: 会话收尾 2026-07-16 17:23
 - **2026-07-17T01:23:13+08:00** · `e6af2d6` · chore: handoff (cursor hook)
 - **2026-07-18T15:28:49+08:00** · `996f0c6` · docs(competitor-monitor): lock share-link report and refresh ops contracts
@@ -64,6 +66,7 @@
 - **2026-07-24T22:13:02+08:00** · `bca977a` · chore: 会话收尾 2026-07-24 14:13
 - **2026-07-24T22:13:04+08:00** · `3e56131` · chore: handoff (cursor hook)
 - **2026-07-27T13:57:27+08:00** · `2743da1` · fix(competitor-monitor): 对齐商品卡榜契约并加固 live 采集
+- **2026-07-29T11:46:39+08:00** · `067af3b` · feat(competitor-monitor): 落地观察质量契约与发现漏斗
 
 <!-- harness:commit-log:end -->
 
@@ -74,6 +77,8 @@
 每次 **git commit** 后在下方追加一块 **可读改动会话**（默认：`git show` 的提交说明 + **--stat**）。需要 **完整 unified diff** 时：提交前设置环境变量 `HARNESS_COMMIT_PROTOCOL_PATCH=1`。禁用本节（仍保留单行「提交记录」）：`HARNESS_SKIP_COMMIT_PROTOCOL_DETAIL=1`。
 
 <!-- harness:commit-detail:start -->
+
+
 
 
 
@@ -576,6 +581,94 @@ Date:   Mon Jul 27 13:57:27 2026 +0800
  src/operations/runtime/runner.ts                   |   3 +-
  tests/competitor-monitor/tracer2-compass.test.ts   |  25 +++
  29 files changed, 708 insertions(+), 97 deletions(-)
+
+~~~
+
+---
+
+#### `067af3b` · 2026-07-29 11:46:39 +0800 · feat(competitor-monitor): 落地观察质量契约与发现漏斗
+
+_medium + stat_
+
+~~~text
+commit 067af3b65b3f257968565ead63a587058bc9f60c
+Author: Cursor Hook <hook@local>
+Date:   Wed Jul 29 11:46:39 2026 +0800
+
+    feat(competitor-monitor): 落地观察质量契约与发现漏斗
+    
+    拆分执行/数据质量/推荐资格三组状态，补齐门槛矩阵、资源预检与 nextRunPlan，并加固抖音/晓风 live 采集与运营页展示。
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ .../skills/competitor-monitor-operations/SKILL.md  |   6 +
+ .../references/commands.md                         |  12 +-
+ .agents/skills/long-term-goal/SKILL.md             | 100 +++++
+ .agents/skills/long-term-goal/agents/openai.yaml   |   4 +
+ .../skills/competitor-monitor-operations/SKILL.md  |   6 +
+ .../references/commands.md                         |  12 +-
+ GOAL.md                                            |  58 +++
+ HANDOFF.json                                       |   8 +-
+ .../Features/competitor-monitor/Decision Map.md    |  19 +-
+ .../competitor-monitor/OpenSpec/Change Log.md      |  13 +-
+ .../Live Blockers and Solutions 2026-07-24.md      |  85 +++-
+ .../Research/Process Review 2026-07-28.md          | 242 +++++++++++
+ obsidian-kb/Features/competitor-monitor/Run Log.md |  12 +-
+ .../.openspec.yaml                                 |   2 +
+ .../design.md                                      | 106 +++++
+ .../proposal.md                                    |  43 ++
+ .../specs/competitor-discovery-funnel/spec.md      |  36 ++
+ .../spec.md                                        |  33 ++
+ .../specs/competitor-run-recovery-plan/spec.md     |  33 ++
+ .../tasks.md                                       |  35 ++
+ package.json                                       |   2 +-
+ reports/competitor-monitor/latest-complete.html    |   4 +-
+ reports/competitor-monitor/latest.html             |   4 +-
+ scripts/_probe-product-share-shop-signals.mjs      | 196 +++++++++
+ scripts/_probe-shop-share-id.mjs                   | 349 +++++++++++++++
+ scripts/_probe-xiaofeng-cost-gap.mjs               |  40 ++
+ src/cli.ts                                         |  38 +-
+ src/features/competitor-monitor/README.md          |  58 ++-
+ .../adapters/douyin-app/deep-dive.ts               |   9 +-
+ .../adapters/douyin-app/foreground.ts              |  21 +
+ .../adapters/douyin-app/identity.ts                | 188 +++++++-
+ .../adapters/douyin-app/index.ts                   |  16 +-
+ .../adapters/douyin-app/product-detail.ts          | 181 +++++++-
+ .../adapters/douyin-app/screenshots.ts             |  54 ++-
+ .../adapters/douyin-app/search.ts                  | 474 ++++++++++++++++++---
+ .../adapters/douyin-app/share-collect.ts           |  69 ++-
+ .../adapters/douyin-app/variant-match.ts           | 108 ++++-
+ .../adapters/xiaofeng/capability.ts                |   3 +-
+ .../adapters/xiaofeng/collect.ts                   |  95 ++++-
+ src/features/competitor-monitor/config.ts          |  15 +
+ src/features/competitor-monitor/domain/index.ts    | 142 +++++-
+ src/features/competitor-monitor/fixtures.ts        |   2 +
+ .../competitor-monitor/observation-pack.ts         |  48 +++
+ src/features/competitor-monitor/report/index.ts    | 425 +++++++++++++++---
+ .../competitor-monitor/resource-preflight.ts       | 213 +++++++++
+ src/features/competitor-monitor/rules/aggregate.ts |  16 +-
+ src/features/competitor-monitor/rules/discovery.ts | 338 +++++++++++++++
+ src/features/competitor-monitor/rules/gates.ts     | 444 +++++++++++++++++++
+ src/features/competitor-monitor/rules/index.ts     |   3 +
+ src/features/competitor-monitor/rules/labels.ts    | 163 +++++++
+ src/features/competitor-monitor/rules/signals.ts   |  44 +-
+ src/features/competitor-monitor/workflow.ts        | 468 +++++++++++++++++---
+ src/mobile/parse-products.ts                       | 237 ++++++++---
+ src/operations/index.ts                            |  10 +
+ src/operations/runtime/runner.ts                   |  71 ++-
+ src/operations/types.ts                            |  58 +++
+ src/server/operations-routes.ts                    |   2 +
+ src/utils/edge-persistent.ts                       |  83 +++-
+ tests/competitor-monitor/quality-contract.test.ts  | 337 +++++++++++++++
+ .../competitor-monitor/rules-and-feedback.test.ts  |  34 ++
+ tests/competitor-monitor/tracer3-douyin.test.ts    |  50 +++
+ tests/competitor-monitor/tracer4-xiaofeng.test.ts  |  49 +++
+ tests/mcp/features/competitor-monitor.md           |  15 +-
+ web/src/api/operations-client.ts                   |  15 +
+ web/src/api/operations-types.ts                    |  66 +++
+ web/src/pages/operations/RunDetailPage.tsx         |  98 ++++-
+ web/src/pages/operations/TodayOpsPage.tsx          |   4 +-
+ 67 files changed, 5859 insertions(+), 365 deletions(-)
 
 ~~~
 
