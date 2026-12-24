@@ -1,0 +1,19 @@
+{
+  "daily-checklist-auto-link": {
+    "enabled": true,
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./hooks/auto-link-checklist.mjs",
+        "timeout": 5
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./hooks/auto-link-checklist.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-export type PageId = 'daily' | 'selection' | 'main-image' | 'pricing' | 'reports';
+export type PageId = 'checklist' | 'daily' | 'selection' | 'main-image' | 'pricing' | 'reports';
 
 export interface LiveEventPayload {
   scope: string;
@@ -453,4 +453,77 @@ export interface SelectionListResponse {
   competitorPools: CompetitorPoolFile[];
   mobileCandidates: MobileCandidatesFile[];
   snapshots: CompetitorSnapshotFile[];
+}
+
+// ===== 每日运营清单（Checklist）=====
+
+export type ChecklistOwner = 'human' | 'agent' | 'hybrid';
+
+export interface ChecklistLink {
+  label: string;
+  url?: string;
+  external?: boolean;
+  page?: PageId;
+  query?: Record<string, string>;
+}
+
+export interface DailyChecklistTask {
+  id: string;
+  title: string;
+  timeSlot: string;
+  owner: ChecklistOwner;
+  skill?: string;
+  agentPrompt?: string;
+  summary: string;
+  points: string[];
+  links?: ChecklistLink[];
+}
+
+export interface PeriodicChecklistTask {
+  id: string;
+  title: string;
+  cadence: string;
+  cadenceDays: number;
+  owner: ChecklistOwner;
+  skill?: string;
+  agentPrompt?: string;
+  summary: string;
+  points: string[];
+  links?: ChecklistLink[];
+}
+
+export interface DailyCheckRecord {
+  done: boolean;
+  doneAt?: string;
+  note?: string;
+  sessionId?: string;
+  sessionTitle?: string;
+}
+
+export interface CustomTodoItem {
+  id: string;
+  text: string;
+  done: boolean;
+  createdAt: string;
+}
+
+export interface ChecklistState {
+  version: number;
+  dailyTasks: DailyChecklistTask[];
+  periodicTasks: PeriodicChecklistTask[];
+  dailyChecks: Record<string, Record<string, DailyCheckRecord>>;
+  periodicLastDone: Record<string, { date: string; note?: string }>;
+  customTodos: Record<string, CustomTodoItem[]>;
+}
+
+export interface ChecklistAutoHints {
+  today: string;
+  yesterday: string;
+  daily: Record<string, { autoDone: boolean; badge: string }>;
+  periodic: Record<string, string>;
+}
+
+export interface ChecklistApiResponse {
+  state: ChecklistState;
+  hints: ChecklistAutoHints;
 }

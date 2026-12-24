@@ -8,6 +8,7 @@ import {
   FileText,
   Image as ImageIcon,
   Link2,
+  ListTodo,
   RefreshCw,
   Store,
   Wifi,
@@ -17,6 +18,7 @@ import { useLiveEvents } from './hooks/useLiveEvents';
 import { copyToClipboard, formatTime } from './lib/format';
 import { useRoute } from './lib/router';
 import type { PageId } from './types';
+import { ChecklistPage } from './pages/ChecklistPage';
 import { DailyReportPage } from './pages/DailyReportPage';
 import { SelectionPage } from './pages/SelectionPage';
 import { MainImagePage } from './pages/MainImagePage';
@@ -24,6 +26,7 @@ import { PricingPage } from './pages/PricingPage';
 import { ReportsHubPage } from './pages/ReportsHubPage';
 
 const NAV_ITEMS: { id: PageId; label: string; desc: string; icon: typeof BarChart3 }[] = [
+  { id: 'checklist', label: '每日运营清单', desc: '必做 · 周期 · 打卡', icon: ListTodo },
   { id: 'daily', label: '经营日报', desc: '趋势 · 曝光 · 订单', icon: BarChart3 },
   { id: 'selection', label: '选品中心', desc: '批次 · 竞店 · 快照', icon: Compass },
   { id: 'pricing', label: '新品定价试算台', desc: '券后 · 净利实时算', icon: Calculator },
@@ -238,6 +241,7 @@ export default function App() {
 
         {/* Scrollable page body */}
         <main className="flex-1 overflow-y-auto p-6">
+          {activePage === 'checklist' && <ChecklistPage refreshKey={refreshKey} />}
           {activePage === 'daily' && (
             <DailyReportPage refreshKey={refreshKey} onOpenMainImage={handleOpenMainImage} />
           )}

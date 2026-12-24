@@ -1,6 +1,8 @@
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -14,6 +16,7 @@ const REPORTS_DIR = path.join(DATA_DIR, 'reports');
 const ASSETS_DIR = path.join(DATA_DIR, 'assets');
 const COMP_SNAPS_DIR = path.join(DATA_DIR, 'competitor_snapshots');
 const OPS_DB_PATH = path.join(DATA_DIR, 'ops_data.db');
+const CHECKLIST_PATH = path.join(DATA_DIR, 'daily_checklist.json');
 const PRICING_DIR = path.join(REPORTS_DIR, 'pricing');
 const WEB_DIST_DIR = path.join(WORKBENCH_DIR, 'web', 'dist');
 
@@ -105,6 +108,22 @@ function setupWatchers() {
     }
   }
 
+  if (fs.existsSync(CHECKLIST_PATH)) {
+    try {
+      const w = fs.watch(CHECKLIST_PATH, () => {
+        emitDebounced(
+          'watch-checklist',
+          'data',
+          { scope: 'checklist', file: 'daily_checklist.json', ts: Date.now() },
+          200
+        );
+      });
+      w.on('error', () => {});
+    } catch (err) {
+      console.warn('[watch] 无法监听 daily_checklist.json:', err.message);
+    }
+  }
+
   // Heartbeat keep-alive every 25s
   setInterval(() => {
     for (const res of sseClients) {
@@ -123,6 +142,31 @@ function sendJson(res, status, data) {
     'Cache-Control': 'no-store',
   });
   res.end(JSON.stringify(data));
+}
+
+function readJsonBody(req, maxBytes = 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    req.on('data', (chunk) => {
+      total += chunk.length;
+      if (total > maxBytes) {
+        reject(new Error('Request body too large'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      try {
+        const raw = Buffer.concat(chunks).toString('utf8').trim();
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch (err) {
+        reject(new Error(`Invalid JSON: ${err.message}`));
+      }
+    });
+    req.on('error', reject);
+  });
 }
 
 function sendFile(res, filePath, cacheControl = 'no-store') {
@@ -1082,6 +1126,386 @@ function getDailyDetail(date) {
   };
 }
 
+function formatLocalDate(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+    d.getDate()
+  ).padStart(2, '0')}`;
+}
+
+function getOperationalDate(now = new Date()) {
+  // Per config/shop-rules.json: operational day cuts over at 04:00 local time
+  const shifted = new Date(now.getTime() - 4 * 60 * 60 * 1000);
+  return formatLocalDate(shifted);
+}
+
+function getDefaultChecklistState() {
+  return {
+    version: 2,
+    dailyTasks: [
+      {
+        id: 'orders-cs',
+        title: '拍单发货 & 飞鸽客服 / 售后处理',
+        timeSlot: '全天零散',
+        owner: 'human',
+        summary: '保障履约与体验分底线，防止未拍单超期与飞鸽不满意率飙升',
+        points: [
+          '妙手 ERP / 1688 及时拍单发货（防未拍单超期、防发错货）',
+          '飞鸽人工及时回复（盯紧平响与不满意率，避免 30 天口径失分）',
+          '处理退货 / 破损售后，同步向 1688 供应商追回采购款',
+        ],
+        links: [
+          { label: '妙手 ERP', url: 'https://erp.91miaoshou.com', external: true },
+          { label: '飞鸽数据', url: 'https://im.jinritemai.com/pc_seller_v2/main/data/shopData/index', external: true },
+          { label: '售后工作台', url: 'https://fxg.jinritemai.com/ffa/merchant-aftersale-workbench/aftersale/list', external: true },
+          { label: '评价管理', url: 'https://fxg.jinritemai.com/ffa/maftersale/comment', external: true },
+        ],
+      },
+      {
+        id: 'daily-report',
+        title: '昨日运营日报 + 体验分质检',
+        timeSlot: '13:00 后',
+        owner: 'agent',
+        skill: 'doudian-daily-report',
+        agentPrompt: '生成昨日抖店运营日报',
+        summary: '核查真实自然单 vs 动销单毛利、曝光 Top10 与近 7 天新品、评价/售后/飞鸽质检',
+        points: [
+          '区分真实自然单与动销补单，核对净毛利与优惠倒贴风险',
+          '查看商品曝光 Top10 与近 7 天新品破零/点击率表现',
+          '核查最新评价明细、售后退款原因、品退率与飞鸽不满意率',
+        ],
+        links: [
+          { label: '打开经营日报', page: 'daily' },
+          { label: '电商罗盘', url: 'https://compass.jinritemai.com', external: true },
+        ],
+      },
+      {
+        id: 'dongxiao-log',
+        title: '动销执行 + 动销台账签收追踪',
+        timeSlot: '下午 / 晚间',
+        owner: 'hybrid',
+        skill: 'doudian-dongxiao-log',
+        agentPrompt: '更新动销表并查一下动销单物流签收情况',
+        summary: '你负责联系动销下单，Agent 负责同步飞书/抖店单号到 Excel 并预警签收后 15 天截止期',
+        points: [
+          '结合罗盘成交搜索词与潜力品安排当日动销单',
+          '同步飞书 / 微信当日动销单至 data/抱抱玩具屋_动销记录表.xlsx',
+          '核查在途物流签收状态与签收后 15 天售后截止预警',
+        ],
+        links: [
+          { label: '抖店订单', url: 'https://fxg.jinritemai.com/ffa/morder/order/list', external: true },
+        ],
+      },
+      {
+        id: 'selection-launch',
+        title: '选品 → 改草稿 → 初次定价 → 上架绑 7 折券',
+        timeSlot: '每日必做',
+        owner: 'hybrid',
+        skill: 'doudian-product-selection / doudian-pricing',
+        agentPrompt: '按三渠道实战选品逻辑帮我找几个 35-60 元纯白牌新品',
+        summary: '持续补充高好评纯白牌接力款，上架后务必确认纯 7 折限时商品券绑定无遗漏',
+        points: [
+          '三渠道找品（蝉妈妈 + 罗盘 + 抖音 App）并做 1688 核源与老杨 ima 复核',
+          '草稿箱编辑（无品牌 / 3:4 裁剪 / 清理详情图 / 付款减库存）',
+          '初次定价（全口径净利 ≥15%～20%）→ 拍板上架 → 绑定纯 7 折券',
+        ],
+        links: [
+          { label: '选品中心', page: 'selection' },
+          { label: '新品定价台', page: 'pricing' },
+          { label: '晓风上货', url: 'https://xfdyorder.zzbtool.com', external: true },
+          { label: '草稿箱', url: 'https://fxg.jinritemai.com/ffa/g/list', external: true },
+        ],
+      },
+      {
+        id: 'compass-patrol',
+        title: '电商罗盘深度巡店 & 成交搜索词分析',
+        timeSlot: '每日必做',
+        owner: 'agent',
+        skill: 'doudian-compass-patrol',
+        agentPrompt: '跑一遍电商罗盘深度巡店，看下曝光前五漏斗和成交搜索词',
+        summary: '看 7/14 天曝光趋势、Top5 点击/转化漏斗、商品卡流失去向与本店成交搜索词',
+        points: [
+          '诊断全店流量池层级与曝光 Top5 对照同行水位',
+          '排查商品卡流失去向及竞店价位对标',
+          '提炼「商品 × 成交搜索词」清单指导当日动销',
+        ],
+        links: [
+          { label: '罗盘巡店报告', page: 'reports', query: { category: '罗盘巡店' } },
+          { label: '电商罗盘', url: 'https://compass.jinritemai.com', external: true },
+        ],
+      },
+      {
+        id: 'main-image-opt',
+        title: '潜力品主图优化（换首图留基线）',
+        timeSlot: '每日必做',
+        owner: 'hybrid',
+        skill: 'doudian-main-image',
+        agentPrompt: '帮我给曝光高但点击率偏低的潜力品做主图优化对比',
+        summary: '聚焦高曝光低点击率潜力品，多源对比同行生成忠于实物的优化首图并留基线复盘',
+        points: [
+          '采集真机瀑布流 / 蝉妈妈爆款 / 1688 实拍做 3:4 同屏对比',
+          '生成多版优化主图并存档改前曝光/点击率基线',
+        ],
+        links: [
+          { label: '主图优化看板', page: 'main-image' },
+        ],
+      },
+      {
+        id: 'dongxiao-cleanup',
+        title: '动销率体检 & 滞销品清理',
+        timeSlot: '每日必做',
+        owner: 'hybrid',
+        skill: 'doudian-dongxiao-cleanup',
+        agentPrompt: '做一次全店动销率体检，看看哪些滞销品该下架或删除',
+        summary: '清理 0 曝光 / 0 销量死链接与过季品，稳步拉升全店动销率至 30%～40%',
+        points: [
+          '拉取近 7 天曝光与近 30 天成交，按四级清单分级排查',
+          '严格守住 7 条白名单红线，逐条确认后安全下架/删除',
+        ],
+        links: [
+          { label: '滞销清理报告', page: 'reports', query: { category: '滞销清理' } },
+        ],
+      },
+      {
+        id: 'competitor-copyright',
+        title: '主力品真机同行核价 & 版权侵权排雷',
+        timeSlot: '每日必做',
+        owner: 'agent',
+        skill: 'mobile-competitor / doudian-copyright-audit',
+        agentPrompt: '跑一下手机同行巡检，顺便排查下草稿箱和在售商品的版权风险',
+        summary: '盯主力品同行卷价动态，并对在售与草稿箱做 IP/版权双维度排雷防违规',
+        points: [
+          'Android 真机搜索主力同款价格带与销量热度',
+          '全店在售/草稿箱视觉+标题双维度 IP 侵权排雷',
+        ],
+        links: [
+          { label: '竞店巡检报告', page: 'reports', query: { category: '竞店巡检' } },
+          { label: '版权排雷报告', page: 'reports', query: { category: '版权排雷' } },
+        ],
+      },
+      {
+        id: 'monitor-distill',
+        title: '操作录屏蒸馏 & 清理磁盘大文件',
+        timeSlot: '睡前 / 04:00 切日',
+        owner: 'agent',
+        skill: 'monitor-distill',
+        agentPrompt: '整理今天的操作记录并清理监控截图和视频',
+        summary: '将当日监控截图/录屏转为纯文本轨迹存档并释放磁盘（未开录屏可跳过）',
+        points: [
+          '按凌晨 04:00 切日生成 data/monitor/digests/YYYY-MM-DD_操作轨迹.md',
+          '蒸馏完成后自动清理大体积截图与 MP4 录屏文件',
+        ],
+        links: [],
+      },
+    ],
+    periodicTasks: [],
+    dailyChecks: {},
+    periodicLastDone: {},
+    customTodos: {},
+  };
+}
+
+function loadChecklistState() {
+  const defaults = getDefaultChecklistState();
+  const saved = readJsonSafe(CHECKLIST_PATH);
+  if (!saved || typeof saved !== 'object') {
+    try {
+      fs.mkdirSync(path.dirname(CHECKLIST_PATH), { recursive: true });
+      fs.writeFileSync(CHECKLIST_PATH, JSON.stringify(defaults, null, 2), 'utf8');
+    } catch (err) {
+      console.warn('[checklist] 初始化保存失败:', err.message);
+    }
+    return defaults;
+  }
+  const savedVersion = Number(saved.version || 1);
+  if (savedVersion < 2) {
+    const migrated = {
+      ...defaults,
+      dailyChecks: saved.dailyChecks && typeof saved.dailyChecks === 'object' ? saved.dailyChecks : {},
+      periodicLastDone:
+        saved.periodicLastDone && typeof saved.periodicLastDone === 'object' ? saved.periodicLastDone : {},
+      customTodos: saved.customTodos && typeof saved.customTodos === 'object' ? saved.customTodos : {},
+    };
+    try {
+      saveChecklistState(migrated);
+    } catch {}
+    return migrated;
+  }
+  return {
+    ...defaults,
+    ...saved,
+    dailyTasks: Array.isArray(saved.dailyTasks) && saved.dailyTasks.length > 0 ? saved.dailyTasks : defaults.dailyTasks,
+    periodicTasks: Array.isArray(saved.periodicTasks) ? saved.periodicTasks : [],
+    dailyChecks: saved.dailyChecks && typeof saved.dailyChecks === 'object' ? saved.dailyChecks : {},
+    periodicLastDone:
+      saved.periodicLastDone && typeof saved.periodicLastDone === 'object' ? saved.periodicLastDone : {},
+    customTodos: saved.customTodos && typeof saved.customTodos === 'object' ? saved.customTodos : {},
+  };
+}
+
+function saveChecklistState(nextState) {
+  fs.mkdirSync(path.dirname(CHECKLIST_PATH), { recursive: true });
+  fs.writeFileSync(CHECKLIST_PATH, JSON.stringify(nextState, null, 2), 'utf8');
+  broadcastEvent('data', { scope: 'checklist', file: 'daily_checklist.json', ts: Date.now() });
+}
+
+function computeChecklistAutoHints() {
+  const now = new Date();
+  const todayStr = getOperationalDate(now);
+  const opBase = new Date(`${todayStr}T12:00:00`);
+  const yesterdayStr = formatLocalDate(new Date(opBase.getTime() - 24 * 60 * 60 * 1000));
+
+  const dailySummary = listDailySummary();
+  const latestDailyDate = dailySummary.dates.length > 0 ? dailySummary.dates[dailySummary.dates.length - 1] : '';
+  const hasYesterdayReport = dailySummary.dates.includes(yesterdayStr);
+
+  const reportFiles = listReportFiles();
+  const latestByCategory = (cat) => {
+    const hit = reportFiles.find((r) => r.category === cat && r.date);
+    return hit ? hit.date : '';
+  };
+
+  const selectionData = listSelectionData();
+  const latestSelectionDate = selectionData.batches[0]?.date || '';
+
+  const mainImageBoards = listMainImageBoards();
+  const latestMainImageDate = mainImageBoards[0]?.date || '';
+
+  const dongxiaoXlsx = path.join(DATA_DIR, '抱抱玩具屋_动销记录表.xlsx');
+  let dongxiaoUpdatedDate = '';
+  try {
+    if (fs.existsSync(dongxiaoXlsx)) {
+      dongxiaoUpdatedDate = formatLocalDate(new Date(fs.statSync(dongxiaoXlsx).mtimeMs));
+    }
+  } catch {}
+
+  const digestsDir = path.join(DATA_DIR, 'monitor', 'digests');
+  let latestDigestDate = '';
+  try {
+    if (fs.existsSync(digestsDir)) {
+      const dates = fs
+        .readdirSync(digestsDir)
+        .map((n) => (n.match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || '')
+        .filter(Boolean)
+        .sort()
+        .reverse();
+      latestDigestDate = dates[0] || '';
+    }
+  } catch {}
+
+  const compDate = latestByCategory('竞店巡检');
+  const copyrightDate = latestByCategory('版权排雷');
+  const latestCompOrCopy = [compDate, copyrightDate].filter(Boolean).sort().reverse()[0] || '';
+  const compassDate = latestByCategory('罗盘巡店');
+  const mainImageDate = latestMainImageDate || latestByCategory('主图优化');
+  const cleanupDate = latestByCategory('滞销清理');
+
+  const buildDateHint = (label, lastDate) => ({
+    autoDone: lastDate === todayStr,
+    badge: lastDate
+      ? lastDate === todayStr
+        ? `今日(${todayStr})已执行`
+        : `${label}上次 ${lastDate}`
+      : `暂无${label}记录`,
+  });
+
+  return {
+    today: todayStr,
+    yesterday: yesterdayStr,
+    daily: {
+      'daily-report': {
+        autoDone: hasYesterdayReport,
+        badge: hasYesterdayReport
+          ? `昨日(${yesterdayStr})日报已生成`
+          : latestDailyDate
+            ? `昨日(${yesterdayStr})待生成 · 最新 ${latestDailyDate}`
+            : `昨日(${yesterdayStr})待生成`,
+      },
+      'dongxiao-log': {
+        autoDone: dongxiaoUpdatedDate === todayStr,
+        badge: dongxiaoUpdatedDate
+          ? dongxiaoUpdatedDate === todayStr
+            ? '动销表今日已更新'
+            : `动销表上次更新 ${dongxiaoUpdatedDate}`
+          : '动销表未检测到记录',
+      },
+      'selection-launch': buildDateHint('选品', latestSelectionDate),
+      'compass-patrol': buildDateHint('罗盘巡店', compassDate),
+      'main-image-opt': buildDateHint('主图优化', mainImageDate),
+      'dongxiao-cleanup': buildDateHint('滞销清理', cleanupDate),
+      'competitor-copyright': buildDateHint('核价/排雷', latestCompOrCopy),
+      'monitor-distill': {
+        autoDone: latestDigestDate === todayStr || latestDigestDate === yesterdayStr,
+        badge: latestDigestDate ? `最近轨迹存档 ${latestDigestDate}` : '暂无轨迹存档',
+      },
+    },
+    periodic: {},
+  };
+}
+
+function readAntigravityTranscript(sessionId) {
+  if (!/^[0-9a-f-]{20,64}$/i.test(sessionId)) {
+    return null;
+  }
+  const brainDir = path.join(os.homedir(), '.gemini', 'antigravity', 'brain', sessionId);
+  const fullPath = path.join(brainDir, '.system_generated', 'logs', 'transcript_full.jsonl');
+  const compactPath = path.join(brainDir, '.system_generated', 'logs', 'transcript.jsonl');
+  const targetPath = fs.existsSync(compactPath)
+    ? compactPath
+    : fs.existsSync(fullPath)
+      ? fullPath
+      : null;
+
+  if (!targetPath) {
+    return { sessionId, exists: false, messages: [], totalSteps: 0 };
+  }
+
+  const raw = readTextSafe(targetPath, 4 * 1024 * 1024);
+  if (!raw) {
+    return { sessionId, exists: false, messages: [], totalSteps: 0 };
+  }
+
+  const lines = raw.split(/\r?\n/).filter((l) => l.trim());
+  const messages = [];
+  for (const line of lines) {
+    let obj;
+    try {
+      obj = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (obj.type === 'USER_INPUT' && typeof obj.content === 'string') {
+      const m = obj.content.match(/<USER_REQUEST>\s*([\s\S]*?)\s*<\/USER_REQUEST>/i);
+      const text = (m ? m[1] : obj.content).trim();
+      if (text) {
+        messages.push({
+          role: 'user',
+          text,
+          createdAt: obj.created_at || '',
+          stepIndex: obj.step_index ?? messages.length,
+        });
+      }
+    } else if (obj.type === 'PLANNER_RESPONSE' && typeof obj.content === 'string') {
+      const text = obj.content.trim();
+      if (text) {
+        messages.push({
+          role: 'assistant',
+          text,
+          createdAt: obj.created_at || '',
+          model: obj.model || '',
+          stepIndex: obj.step_index ?? messages.length,
+        });
+      }
+    }
+  }
+
+  return {
+    sessionId,
+    exists: true,
+    totalSteps: lines.length,
+    messages,
+  };
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url || '/', `http://127.0.0.1:${PORT}`);
   let pathname = '/';
@@ -1121,6 +1545,169 @@ const server = http.createServer((req, res) => {
     res.write(`event: connected\ndata: ${JSON.stringify({ bootId: BOOT_ID, ts: Date.now() })}\n\n`);
     sseClients.add(res);
     req.on('close', () => sseClients.delete(res));
+    return;
+  }
+
+  // API: Daily checklist (GET / POST)
+  if (pathname === '/api/checklist' && req.method === 'GET') {
+    const state = loadChecklistState();
+    const hints = computeChecklistAutoHints();
+    return sendJson(res, 200, { state, hints });
+  }
+
+  if (pathname === '/api/checklist' && req.method === 'POST') {
+    readJsonBody(req)
+      .then((body) => {
+        const current = loadChecklistState();
+        const next = {
+          ...current,
+          ...(body && typeof body === 'object' ? body : {}),
+          version: current.version || 1,
+        };
+        saveChecklistState(next);
+        const hints = computeChecklistAutoHints();
+        return sendJson(res, 200, { ok: true, state: next, hints });
+      })
+      .catch((err) => {
+        return sendJson(res, 400, { error: err.message || '保存清单失败' });
+      });
+    return;
+  }
+
+  if (pathname === '/api/checklist/link-session' && req.method === 'POST') {
+    readJsonBody(req)
+      .then((body) => {
+        const taskId = String(body?.taskId || '').trim();
+        const sessionId = String(body?.sessionId || '').trim();
+        if (!taskId || !sessionId) {
+          return sendJson(res, 400, { error: 'taskId 和 sessionId 不能为空' });
+        }
+        const dateStr =
+          typeof body?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.date)
+            ? body.date
+            : getOperationalDate(new Date());
+        const now = new Date();
+        const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const current = loadChecklistState();
+        const prevRec = current.dailyChecks?.[dateStr]?.[taskId] || {};
+        const done = body?.done === undefined ? true : Boolean(body.done);
+        const nextRec = {
+          ...prevRec,
+          done,
+          doneAt: done ? prevRec.doneAt || nowTime : prevRec.doneAt,
+          sessionId,
+          sessionTitle:
+            typeof body?.sessionTitle === 'string' && body.sessionTitle.trim()
+              ? body.sessionTitle.trim()
+              : prevRec.sessionTitle,
+          note:
+            typeof body?.note === 'string' && body.note.trim() ? body.note.trim() : prevRec.note,
+        };
+        const next = {
+          ...current,
+          dailyChecks: {
+            ...current.dailyChecks,
+            [dateStr]: {
+              ...(current.dailyChecks[dateStr] || {}),
+              [taskId]: nextRec,
+            },
+          },
+        };
+        saveChecklistState(next);
+        const hints = computeChecklistAutoHints();
+        return sendJson(res, 200, { ok: true, date: dateStr, taskId, record: nextRec, state: next, hints });
+      })
+      .catch((err) => {
+        return sendJson(res, 400, { error: err.message || '关联会话失败' });
+      });
+    return;
+  }
+
+  // API: Read Antigravity conversation transcript for checklist drawer
+  if (pathname.startsWith('/api/checklist/session/') && req.method === 'GET') {
+    const sid = pathname.slice('/api/checklist/session/'.length).trim();
+    const result = readAntigravityTranscript(sid);
+    if (!result) {
+      return sendJson(res, 400, { error: '无效的 Session ID' });
+    }
+    return sendJson(res, 200, result);
+  }
+
+  // API: Dispatch a task or follow-up prompt directly to Antigravity
+  if (pathname === '/api/checklist/dispatch' && req.method === 'POST') {
+    readJsonBody(req)
+      .then(async (body) => {
+        const prompt = String(body?.prompt || '').trim();
+        const taskId = String(body?.taskId || '').trim();
+        const title = String(body?.title || '').trim();
+        if (!prompt) {
+          return sendJson(res, 400, { error: '指令内容不能为空' });
+        }
+
+        // 1) Prefer official ConversationService HTTP API if LS env is available
+        const lsAddr = process.env.ANTIGRAVITY_LS_ADDRESS;
+        const csrf = process.env.ANTIGRAVITY_CSRF_TOKEN;
+        const projectId = process.env.ANTIGRAVITY_PROJECT_ID || '54a64e0f-0aa1-4a5d-bd4f-02fc89ef21d9';
+        if (lsAddr && csrf) {
+          try {
+            const resp = await fetch(
+              `http://${lsAddr}/product.v1.ConversationService/CreateConversation`,
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Connect-Protocol-Version': '1',
+                  'x-antigravity-csrf-token': csrf,
+                },
+                body: JSON.stringify({
+                  projectId,
+                  title: title || undefined,
+                  prompt: [{ text: prompt }],
+                }),
+              }
+            );
+            if (resp.ok) {
+              const created = await resp.json();
+              const newId = created?.conversation?.id || '';
+              if (newId && taskId) {
+                const dateStr = getOperationalDate(new Date());
+                const current = loadChecklistState();
+                const prevRec = current.dailyChecks?.[dateStr]?.[taskId] || { done: false };
+                const next = {
+                  ...current,
+                  dailyChecks: {
+                    ...current.dailyChecks,
+                    [dateStr]: {
+                      ...(current.dailyChecks[dateStr] || {}),
+                      [taskId]: {
+                        ...prevRec,
+                        sessionId: newId,
+                        sessionTitle: title || prevRec.sessionTitle,
+                      },
+                    },
+                  },
+                };
+                saveChecklistState(next);
+              }
+              return sendJson(res, 200, { ok: true, mode: 'api', sessionId: newId });
+            }
+          } catch {}
+        }
+
+        // 2) Fallback: launch official antigravity://open?prompt=... URI via OS shell
+        const uri = `antigravity://open?prompt=${encodeURIComponent(prompt)}`;
+        if (process.platform === 'win32') {
+          execFile('cmd.exe', ['/c', 'start', '', uri], { windowsHide: true }, () => {});
+        } else if (process.platform === 'darwin') {
+          execFile('open', [uri], () => {});
+        } else {
+          execFile('xdg-open', [uri], () => {});
+        }
+        return sendJson(res, 200, { ok: true, mode: 'uri' });
+      })
+      .catch((err) => {
+        return sendJson(res, 400, { error: err.message || '派发失败' });
+      });
     return;
   }
 

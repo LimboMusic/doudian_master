@@ -1,0 +1,289 @@
+{
+  "version": 2,
+  "dailyTasks": [
+    {
+      "id": "orders-cs",
+      "title": "拍单发货 & 飞鸽客服 / 售后处理",
+      "timeSlot": "全天零散",
+      "owner": "human",
+      "summary": "保障履约与体验分底线，防止未拍单超期与飞鸽不满意率飙升",
+      "points": [
+        "妙手 ERP / 1688 及时拍单发货（防未拍单超期、防发错货）",
+        "飞鸽人工及时回复（盯紧平响与不满意率，避免 30 天口径失分）",
+        "处理退货 / 破损售后，同步向 1688 供应商追回采购款"
+      ],
+      "links": [
+        {
+          "label": "妙手 ERP",
+          "url": "https://erp.91miaoshou.com",
+          "external": true
+        },
+        {
+          "label": "飞鸽数据",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/data/shopData/index",
+          "external": true
+        },
+        {
+          "label": "售后工作台",
+          "url": "https://fxg.jinritemai.com/ffa/merchant-aftersale-workbench/aftersale/list",
+          "external": true
+        },
+        {
+          "label": "评价管理",
+          "url": "https://fxg.jinritemai.com/ffa/maftersale/comment",
+          "external": true
+        }
+      ]
+    },
+    {
+      "id": "daily-report",
+      "title": "昨日运营日报 + 体验分质检",
+      "timeSlot": "13:00 后",
+      "owner": "agent",
+      "skill": "doudian-daily-report",
+      "agentPrompt": "生成昨日抖店运营日报",
+      "summary": "核查真实自然单 vs 动销单毛利、曝光 Top10 与近 7 天新品、评价/售后/飞鸽质检",
+      "points": [
+        "区分真实自然单与动销补单，核对净毛利与优惠倒贴风险",
+        "查看商品曝光 Top10 与近 7 天新品破零/点击率表现",
+        "核查最新评价明细、售后退款原因、品退率与飞鸽不满意率"
+      ],
+      "links": [
+        {
+          "label": "打开经营日报",
+          "page": "daily"
+        },
+        {
+          "label": "电商罗盘",
+          "url": "https://compass.jinritemai.com",
+          "external": true
+        }
+      ]
+    },
+    {
+      "id": "dongxiao-log",
+      "title": "动销执行 + 动销台账签收追踪",
+      "timeSlot": "下午 / 晚间",
+      "owner": "hybrid",
+      "skill": "doudian-dongxiao-log",
+      "agentPrompt": "更新动销表并查一下动销单物流签收情况",
+      "summary": "你负责联系动销下单，Agent 负责同步飞书/抖店单号到 Excel 并预警签收后 15 天截止期",
+      "points": [
+        "结合罗盘成交搜索词与潜力品安排当日动销单",
+        "同步飞书 / 微信当日动销单至 data/抱抱玩具屋_动销记录表.xlsx",
+        "核查在途物流签收状态与签收后 15 天售后截止预警"
+      ],
+      "links": [
+        {
+          "label": "抖店订单",
+          "url": "https://fxg.jinritemai.com/ffa/morder/order/list",
+          "external": true
+        }
+      ]
+    },
+    {
+      "id": "selection-launch",
+      "title": "选品 → 改草稿 → 初次定价 → 上架绑 7 折券",
+      "timeSlot": "每日必做",
+      "owner": "hybrid",
+      "skill": "doudian-product-selection / doudian-pricing",
+      "agentPrompt": "按三渠道实战选品逻辑帮我找几个 35-60 元纯白牌新品",
+      "summary": "持续补充高好评纯白牌接力款，上架后务必确认纯 7 折限时商品券绑定无遗漏",
+      "points": [
+        "三渠道找品（蝉妈妈 + 罗盘 + 抖音 App）并做 1688 核源与老杨 ima 复核",
+        "草稿箱编辑（无品牌 / 3:4 裁剪 / 清理详情图 / 付款减库存）",
+        "初次定价（全口径净利 ≥15%～20%）→ 拍板上架 → 绑定纯 7 折券"
+      ],
+      "links": [
+        {
+          "label": "选品中心",
+          "page": "selection"
+        },
+        {
+          "label": "新品定价台",
+          "page": "pricing"
+        },
+        {
+          "label": "晓风上货",
+          "url": "https://xfdyorder.zzbtool.com",
+          "external": true
+        },
+        {
+          "label": "草稿箱",
+          "url": "https://fxg.jinritemai.com/ffa/g/list",
+          "external": true
+        }
+      ]
+    },
+    {
+      "id": "compass-patrol",
+      "title": "电商罗盘深度巡店 & 成交搜索词分析",
+      "timeSlot": "每日必做",
+      "owner": "agent",
+      "skill": "doudian-compass-patrol",
+      "agentPrompt": "跑一遍电商罗盘深度巡店，看下曝光前五漏斗和成交搜索词",
+      "summary": "看 7/14 天曝光趋势、Top5 点击/转化漏斗、商品卡流失去向与本店成交搜索词",
+      "points": [
+        "诊断全店流量池层级与曝光 Top5 对照同行水位",
+        "排查商品卡流失去向及竞店价位对标",
+        "提炼「商品 × 成交搜索词」清单指导当日动销"
+      ],
+      "links": [
+        {
+          "label": "罗盘巡店报告",
+          "page": "reports",
+          "query": {
+            "category": "罗盘巡店"
+          }
+        },
+        {
+          "label": "电商罗盘",
+          "url": "https://compass.jinritemai.com",
+          "external": true
+        }
+      ]
+    },
+    {
+      "id": "main-image-opt",
+      "title": "潜力品主图优化（换首图留基线）",
+      "timeSlot": "每日必做",
+      "owner": "hybrid",
+      "skill": "doudian-main-image",
+      "agentPrompt": "帮我给曝光高但点击率偏低的潜力品做主图优化对比",
+      "summary": "聚焦高曝光低点击率潜力品，多源对比同行生成忠于实物的优化首图并留基线复盘",
+      "points": [
+        "采集真机瀑布流 / 蝉妈妈爆款 / 1688 实拍做 3:4 同屏对比",
+        "生成多版优化主图并存档改前曝光/点击率基线"
+      ],
+      "links": [
+        {
+          "label": "主图优化看板",
+          "page": "main-image"
+        }
+      ]
+    },
+    {
+      "id": "dongxiao-cleanup",
+      "title": "动销率体检 & 滞销品清理",
+      "timeSlot": "每日必做",
+      "owner": "hybrid",
+      "skill": "doudian-dongxiao-cleanup",
+      "agentPrompt": "做一次全店动销率体检，看看哪些滞销品该下架或删除",
+      "summary": "清理 0 曝光 / 0 销量死链接与过季品，稳步拉升全店动销率至 30%～40%",
+      "points": [
+        "拉取近 7 天曝光与近 30 天成交，按四级清单分级排查",
+        "严格守住 7 条白名单红线，逐条确认后安全下架/删除"
+      ],
+      "links": [
+        {
+          "label": "滞销清理报告",
+          "page": "reports",
+          "query": {
+            "category": "滞销清理"
+          }
+        }
+      ]
+    },
+    {
+      "id": "competitor-copyright",
+      "title": "主力品真机同行核价 & 版权侵权排雷",
+      "timeSlot": "每日必做",
+      "owner": "agent",
+      "skill": "mobile-competitor / doudian-copyright-audit",
+      "agentPrompt": "跑一下手机同行巡检，顺便排查下草稿箱和在售商品的版权风险",
+      "summary": "盯主力品同行卷价动态，并对在售与草稿箱做 IP/版权双维度排雷防违规",
+      "points": [
+        "Android 真机搜索主力同款价格带与销量热度",
+        "全店在售/草稿箱视觉+标题双维度 IP 侵权排雷"
+      ],
+      "links": [
+        {
+          "label": "竞店巡检报告",
+          "page": "reports",
+          "query": {
+            "category": "竞店巡检"
+          }
+        },
+        {
+          "label": "版权排雷报告",
+          "page": "reports",
+          "query": {
+            "category": "版权排雷"
+          }
+        }
+      ]
+    },
+    {
+      "id": "monitor-distill",
+      "title": "操作录屏蒸馏 & 清理磁盘大文件",
+      "timeSlot": "睡前 / 04:00 切日",
+      "owner": "agent",
+      "skill": "monitor-distill",
+      "agentPrompt": "整理今天的操作记录并清理监控截图和视频",
+      "summary": "将当日监控截图/录屏转为纯文本轨迹存档并释放磁盘（未开录屏可跳过）",
+      "points": [
+        "按凌晨 04:00 切日生成 data/monitor/digests/YYYY-MM-DD_操作轨迹.md",
+        "蒸馏完成后自动清理大体积截图与 MP4 录屏文件"
+      ],
+      "links": []
+    }
+  ],
+  "periodicTasks": [],
+  "dailyChecks": {
+    "2026-12-24": {
+      "daily-report": {
+        "done": true,
+        "doneAt": "00:13",
+        "sessionId": "7419054c-8e9e-404e-b18d-8b1de36cf7dc",
+        "sessionTitle": "昨日运营日报 + 体验分质检"
+      },
+      "dongxiao-log": {
+        "done": true,
+        "doneAt": "00:13",
+        "sessionId": "03a6b313-7e03-4b29-8b83-dd29fa5d0626",
+        "sessionTitle": "动销台账登记与签收追踪"
+      },
+      "selection-launch": {
+        "done": true,
+        "doneAt": "00:13",
+        "sessionId": "03a6b313-7e03-4b29-8b83-dd29fa5d0626",
+        "sessionTitle": "选品 / 草稿编辑 / 初次定价"
+      },
+      "compass-patrol": {
+        "done": true,
+        "doneAt": "00:13",
+        "sessionId": "03a6b313-7e03-4b29-8b83-dd29fa5d0626",
+        "sessionTitle": "电商罗盘深度巡店"
+      },
+      "dongxiao-cleanup": {
+        "done": true,
+        "doneAt": "00:13",
+        "sessionId": "03a6b313-7e03-4b29-8b83-dd29fa5d0626",
+        "sessionTitle": "动销率体检与滞销清理"
+      },
+      "orders-cs": {
+        "done": true,
+        "doneAt": "00:14"
+      },
+      "main-image-opt": {
+        "done": true,
+        "sessionId": "03a6b313-7e03-4b29-8b83-dd29fa5d0626",
+        "sessionTitle": "潜力品主图优化",
+        "doneAt": "00:17"
+      },
+      "competitor-copyright": {
+        "done": true,
+        "sessionId": "03a6b313-7e03-4b29-8b83-dd29fa5d0626",
+        "sessionTitle": "真机同行核价与版权排雷",
+        "doneAt": "00:16"
+      },
+      "monitor-distill": {
+        "done": false,
+        "sessionId": "e3543de7-14d4-4d9d-8ff9-48f8ab6e08bc",
+        "sessionTitle": "操作录屏蒸馏 & 清理磁盘大文件"
+      }
+    }
+  },
+  "periodicLastDone": {},
+  "customTodos": {}
+}

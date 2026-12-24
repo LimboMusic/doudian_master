@@ -64,11 +64,16 @@ doudian_master/
     - **货源 / 竞品 / 后台链接**：1688 主源与备源（`https://detail.1688.com/offer/<offer_id>.html`）、竞店/竞品页、罗盘/妙手/售后/违规单/晓风后台页均须附完整可点击 URL（Markdown 使用标准 `[名称](url)`，JSON 使用独立 `url` / `source_url` / `backup_source_urls` / `competitor_url` 字段）。
 - **🔗 精确直达 URL 规范（Agent 汇报必附）**：
   - 工作台支持完整 URL 路由与精确深链（刷新保持状态、直开对应报告/商品）。以后 Agent 跑完日报、选品、定价、主图、罗盘巡店、滞销清理、版权排雷或同行巡检后，**必须在汇报中给出精确直达该份报告/商品的 `http://127.0.0.1:4180/...` URL**：
+    - 每日清单：`http://127.0.0.1:4180/checklist`（可选 `?date=<YYYY-MM-DD>`）
     - 经营日报：`http://127.0.0.1:4180/daily?date=<YYYY-MM-DD>`（例：`/daily?date=2026-12-23`）
     - 选品中心：`http://127.0.0.1:4180/selection?view=batches&batch=<批次目录或文件名>` 或 `/selection?view=competitors&tab=pools|candidates|snapshots`
     - 新品定价：`http://127.0.0.1:4180/pricing?file=<YYYY-MM-DD>_新品上架定价看板.json`（可选 `&product=<product_id>` 自动定位高亮）
     - 主图优化：`http://127.0.0.1:4180/main-image?product=<product_id>`（或 `?file=main_image_optimization_<YYYY-MM-DD>.json`）
     - 运营报告：`http://127.0.0.1:4180/reports?file=<相对reports路径或文件名>`（可选 `&category=<分类名>`）
+- **✅ 每日运营清单自动打卡 & Session ID 回写规范**：
+  - Agent 完成任意一项每日必做任务后，**必须自动将当前会话的 Conversation ID（环境变量 `$ANTIGRAVITY_CONVERSATION_ID`）回写到每日清单**，便于用户在 `http://127.0.0.1:4180/checklist` 一键跳回本次 Antigravity 会话：
+    - 优先调用：`POST http://127.0.0.1:4180/api/checklist/link-session`，JSON Body：`{"taskId": "<id>", "sessionId": "<ANTIGRAVITY_CONVERSATION_ID>", "sessionTitle": "<简短标题>", "done": true}`（若 4180 未启动，则直接更新 `data/daily_checklist.json` 对应日期的 `dailyChecks[YYYY-MM-DD][taskId]`）。
+    - `taskId` 对照：`daily-report`（运营日报）、`dongxiao-log`（动销台账）、`selection-launch`（选品/改草稿/定价/上架）、`compass-patrol`（罗盘深度巡店）、`main-image-opt`（主图优化）、`dongxiao-cleanup`（动销率体检与滞销清理）、`competitor-copyright`（真机同行核价与版权排雷）、`monitor-distill`（操作录屏蒸馏）。
 
 ## 可用 Skills
 

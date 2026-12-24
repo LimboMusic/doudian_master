@@ -7,6 +7,7 @@ export interface RouteState {
 }
 
 const VALID_PAGES: readonly PageId[] = [
+  'checklist',
   'daily',
   'selection',
   'pricing',
