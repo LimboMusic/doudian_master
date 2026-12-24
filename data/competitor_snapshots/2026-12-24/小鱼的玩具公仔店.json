@@ -1,0 +1,45 @@
+{
+  "shop_name": "小鱼的玩具公仔店",
+  "date": "2026-12-24",
+  "shop_meta": {
+    "id": "JD-02",
+    "score": "4.7",
+    "style": "亚系小众毛绒包挂 ¥35~55",
+    "url": "https://www.chanmama.com/promotionRank/s6LdDvzKHYmmt46qTM4sxR_ceL8xAPTd.html",
+    "status": "重点盯防",
+    "first_screen_ids": []
+  },
+  "products": [
+    {
+      "product_id": "3855219845448728853",
+      "title": "冷帽灰星星兔毛绒包挂",
+      "cmm_url": "https://www.chanmama.com/promotionRank/s6LdDvzKHYmmt46qTM4sxR_ceL8xAPTd.html",
+      "price": 45.9,
+      "sales_raw": "7天78.9单 / 已售421",
+      "card_ratio": 76.31,
+      "review_info": "25评/100%好评",
+      "ip_note": "纯白牌/先双买样"
+    },
+    {
+      "product_id": "spy_xiaoyu_sales_1",
+      "title": "软萌可爱格纹补丁纽扣眼坐姿小狐狸（橙红/薄荷绿）",
+      "cmm_url": "真机进店截图 spy_xiaoyu_sales.png",
+      "price": 49.9,
+      "sales_raw": "已售54+14件(满2件9折)",
+      "card_ratio": null,
+      "review_info": "店铺4.70分/100%好评",
+      "ip_note": "100%实拍/0IP"
+    },
+    {
+      "product_id": "spy_xiaoyu_new_1",
+      "title": "软萌焦糖色格纹补丁小兔子 / 黑白双子兔",
+      "cmm_url": "真机进店截图 spy_xiaoyu_new.png",
+      "price": 39.9,
+      "sales_raw": "刚上新已售6~7件",
+      "card_ratio": null,
+      "review_info": "店铺4.70分/100%好评",
+      "ip_note": "100%实拍/0IP"
+    }
+  ],
+  "reviews_delta": []
+}

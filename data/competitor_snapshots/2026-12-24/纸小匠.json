@@ -1,0 +1,55 @@
+{
+  "shop_name": "纸小匠",
+  "date": "2026-12-24",
+  "shop_meta": {
+    "id": "JD-01",
+    "score": "4.4",
+    "style": "治愈系桌伴/解压毛绒 ¥30~50",
+    "url": "https://www.chanmama.com/promotionRank/Z6gY5_RT6mZiK9c2kaNnswZX67fkL9wM.html",
+    "status": "重点盯防",
+    "first_screen_ids": []
+  },
+  "products": [
+    {
+      "product_id": "3855817254109315224",
+      "title": "可爱苹果解压毛绒玩具礼物治愈玩偶桌伴",
+      "cmm_url": "https://www.chanmama.com/promotionRank/Z6gY5_RT6mZiK9c2kaNnswZX67fkL9wM.html",
+      "price": 35.0,
+      "sales_raw": "真机已售3814 / 7天215.2单",
+      "card_ratio": 33.02,
+      "review_info": "231评(6.1%)/87%",
+      "ip_note": "纯白牌实拍/0IP"
+    },
+    {
+      "product_id": "spy_zhixiaojiang_new_1",
+      "title": "可爱大头菜毛绒玩偶（蔬果解压矩阵）",
+      "cmm_url": "真机进店截图 spy_zhixiaojiang_new.png",
+      "price": 40.0,
+      "sales_raw": "刚上新已售0",
+      "card_ratio": null,
+      "review_info": "店铺4.40分",
+      "ip_note": "纯白牌实拍/0IP"
+    },
+    {
+      "product_id": "spy_zhixiaojiang_new_2",
+      "title": "【礼盒装】透明圆盒丝带解压苹果毛绒",
+      "cmm_url": "真机进店截图 spy_zhixiaojiang_new.png",
+      "price": 38.25,
+      "sales_raw": "已售45件",
+      "card_ratio": null,
+      "review_info": "店铺4.40分",
+      "ip_note": "纯白牌(去圣诞贴纸)"
+    },
+    {
+      "product_id": "spy_zhixiaojiang_sales_1",
+      "title": "可爱毛绒土豆解压玩具",
+      "cmm_url": "真机进店截图 spy_zhixiaojiang_sales.png",
+      "price": 45.0,
+      "sales_raw": "已售35件",
+      "card_ratio": null,
+      "review_info": "店铺4.40分",
+      "ip_note": "纯白牌(避Jellycat脸)"
+    }
+  ],
+  "reviews_delta": []
+}

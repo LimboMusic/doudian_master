@@ -1,0 +1,6 @@
+interface:
+  display_name: "抖店 · 蝉妈妈实战选品"
+  short_description: "双榜找新品，核对商品卡、真机到手价和淘汰理由，输出图文看板"
+  default_prompt: "用 $doudian-product-selection 去蝉妈妈选几个适合本店的新品，按固定图文格式说明过程和淘汰理由。"
+policy:
+  allow_implicit_invocation: true

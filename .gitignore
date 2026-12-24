@@ -1,17 +1,33 @@
+# 依赖与缓存
 node_modules/
-dist/
+**/__pycache__/
+*.pyc
 .env
 session.json
-.data/
-harness/harness.local.env
+logs/
 *.log
-playwright-report/
-test-results/
-.playwright/
-web/dist/
-docs/hook-usage-report.md
-reports/competitor-monitor/**/
-!reports/competitor-monitor/.gitkeep
+
+# 操作系统临时文件（macOS / Windows）
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# 机器本地私有状态（浏览器登录态、原始录屏与关键帧，绝不同步）
+data/monitor/recordings/
+data/monitor/keyframes/
+data/browser_profile/
+data/browser_profiles/
+data/chrome_profile/
+data/reports/*_raw_collected.json
+
+# 静态大资产目录（通过 Google Drive + 本地软链接/目录联接跨机同步，不入 Git）
+# 注意：不加尾部斜杠，以同时忽略真实目录和 macOS 符号链接
+data/reports/pricing
+data/reports/competitor
+data/reports/competitor_shops
+data/review_compare
+data/assets
 
 # Obsidian KB — 瞬时状态不入库，配置与笔记入库
 obsidian-kb/.obsidian/workspace.json

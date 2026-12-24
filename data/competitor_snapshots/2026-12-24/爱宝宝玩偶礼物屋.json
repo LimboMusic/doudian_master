@@ -1,0 +1,25 @@
+{
+  "shop_name": "爱宝宝玩偶礼物屋",
+  "date": "2026-12-24",
+  "shop_meta": {
+    "id": "JD-11",
+    "score": "待前台核",
+    "style": "治愈大眼猫咪/红苹果床头礼赠 ¥33~45",
+    "url": "https://compass.jinritemai.com",
+    "status": "活跃观察",
+    "first_screen_ids": []
+  },
+  "products": [
+    {
+      "product_id": "3827838033156243919",
+      "title": "可爱趴趴大眼猫咪解压团子豆袋毛绒玩偶",
+      "cmm_url": "https://haohuo.jinritemai.com/ecommerce/trade/detail/index.html?id=3827838033156243919",
+      "price": 33.0,
+      "sales_raw": "近7天250~500件(转化10%~15%)",
+      "card_ratio": 100.0,
+      "review_info": "待真机核",
+      "ip_note": "纯白牌待核1688"
+    }
+  ],
+  "reviews_delta": []
+}

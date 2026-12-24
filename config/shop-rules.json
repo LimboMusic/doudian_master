@@ -1,0 +1,75 @@
+{
+  "shop_name": "抱抱玩具屋",
+  "daily_report_schedule": "13:00",
+  "operation_day_cutoff": "04:00",
+  "daily_report_note": "默认每天 13:00 自动生成昨日日报；如果当前时间已超过 13:00（例如 14:00 以后）且昨日日报尚未生成，则直接执行生成。操作记录与监控蒸馏按凌晨 04:00 切日：某日日报的操作记录覆盖该日 04:00 至次日 04:00（例如 12月3日 13:00 生成 12月2日日报时，操作记录截止到 12月3日 04:00）。日报必须单独列明「动销订单数」「真实订单数」「成交金额」「点击率(人数)」与「点击-成交转化率(人数)」。",
+  "unpurchased_order_guard": true,
+  "dongxiao_suppliers": [
+    "badyybb668"
+  ],
+  "dongxiao_keywords": [
+    "抖音福利品",
+    "福利品百货",
+    "小湿巾"
+  ],
+  "experience_score_drop_alert_threshold": 1.0,
+  "daily_quality_audit": {
+    "enabled": true,
+    "comment_url": "https://fxg.jinritemai.com/ffa/maftersale/comment",
+    "aftersale_url": "https://fxg.jinritemai.com/ffa/merchant-aftersale-workbench/aftersale/list",
+    "feige_data_url": "https://im.jinritemai.com/pc_seller_v2/main/data/shopData/index",
+    "note": "每日日报必须核查并精确到具体订单/商品列示：① 已售出商品的最新评价（评价等级统计、中差评与有内容评价的订单ID/商品ID/规格/内容/时间）；② 售后工作台近期退货/退款原因（订单号/售后单号/商品/规格/退款金额/申请原因/时间/状态）；③ 飞鸽客服不满意具体数值（体验分30天口径人工不满意率 + 飞鸽店铺数据每日/近7天不满意率、服务问题会话量与关联商品/意图）。"
+  },
+  "exposure_tracking": {
+    "enabled": true,
+    "top_n": 10,
+    "new_product_window_days": 7,
+    "trend_window_days": 7,
+    "new_product_time_basis": "created_at",
+    "compass_product_list_url": "https://compass.jinritemai.com/shop/commodity/product-list",
+    "doudian_goods_list_url": "https://fxg.jinritemai.com/ffa/g/list?sov_draft_status=0&sov_goodsType=0",
+    "note": "罗盘商品列表支持按「商品曝光人数」降序、展示较前1日环比，并自带「近7天上架」快捷Tab；若抖店存在批量重上架老品，需对照抖店商品管理按「创建时间降序」过滤近7天真正新上的商品。"
+  },
+  "watched_products": [
+    {
+      "product_id": "3852901909488861417",
+      "alias": "小羊玩偶（主力品）",
+      "title": "新款奶芙小羊抱枕睡觉长条毛绒玩具趴趴羊玩偶生日礼物送闺蜜公仔",
+      "role": "主力热销",
+      "status": "观察同行卷价/准备接力品",
+      "competitor_search_keyword": "奶芙小羊抱枕",
+      "cost_reference": 18.0,
+      "suppliers": [
+        {
+          "name": "哈叶毛绒玩具制造厂",
+          "typical_cost": "单件约¥18.00（含运费¥3.00）"
+        },
+        {
+          "name": "暖拼毛绒玩具",
+          "typical_cost": "65/70cm约¥11.50，95/100cm约¥18.50"
+        }
+      ]
+    },
+    {
+      "product_id": "3851721981133193619",
+      "alias": "睡衣派对小猪玩偶",
+      "title": "睡衣派对可爱小猪毛绒玩具玩偶公仔布娃娃网红生日礼物送女生",
+      "role": "质量预警",
+      "status": "待换货源或下架（实物眼睛为竖线较丑，影响体验分）",
+      "suppliers": []
+    },
+    {
+      "product_id": "3852331969752990147",
+      "alias": "蓝莓小挂件",
+      "title": "[蓝莓运]小红书拦霉运蓝莓毛绒公仔玩偶摆件包包挂件钥匙扣挂件",
+      "role": "低价观察",
+      "status": "预期偏差型退货高发（近7天4单退2单，需补尺寸对比说明或评估停售）",
+      "suppliers": [
+        {
+          "name": "义乌市桃兮饰品有限公司",
+          "typical_cost": "约¥2.80（单价¥1.10+运费¥1.70）"
+        }
+      ]
+    }
+  ]
+}

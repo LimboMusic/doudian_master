@@ -1,10 +1,21 @@
-# Hook / 脚本在 Windows 上若用 CRLF，可能导致 sh 解析异常；统一 LF
-.githooks/post-commit text eol=lf
-harness/hooks/*.mjs text eol=lf
-harness/lib/*.mjs text eol=lf
-harness/cli/*.mjs text eol=lf
-harness/git/*.mjs text eol=lf
-HANDOFF.json text eol=lf
-AGENT_*.md text eol=lf
-harness/harness.env text eol=lf
-harness/skills/*.md text eol=lf
+# 统一跨平台（Windows <-> macOS）换行符，避免切机时产生大量无意义 diff
+* text=auto eol=lf
+
+# Windows 脚本保持 CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制文件禁止换行符转换
+*.db binary
+*.sqlite binary
+*.xlsx binary
+*.xls binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.pdf binary
+*.mp4 binary
+*.zip binary

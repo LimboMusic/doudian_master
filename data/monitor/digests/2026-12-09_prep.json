@@ -1,0 +1,4076 @@
+{
+  "date": "2026-12-09",
+  "window": {
+    "cutoff": "04:00",
+    "start": "2026-12-09T04:00:00",
+    "end": "2026-12-10T04:00:00",
+    "calendar_dates": [
+      "2026-12-09",
+      "2026-12-10"
+    ]
+  },
+  "generated_at": "2026-12-09T23:54:11",
+  "target_digest_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\digests\\2026-12-09_操作轨迹.md",
+  "media_stats": {
+    "keyframe_files": 466,
+    "keyframe_mb": 207.21,
+    "recording_files": 24,
+    "recording_mb": 26.72,
+    "total_media_mb": 233.93
+  },
+  "domains": [
+    "air.1688.com",
+    "buyin.jinritemai.com",
+    "compass.jinritemai.com",
+    "detail.1688.com",
+    "fuwu.jinritemai.com",
+    "fxg.jinritemai.com",
+    "im.jinritemai.com",
+    "op.jinritemai.com",
+    "tools.zzbtool.com",
+    "v2-dd-od.chengji-inc.com",
+    "www.chanmama.com",
+    "xfdyorder.zzbtool.com"
+  ],
+  "total_sessions": 29,
+  "active_sessions": 17,
+  "total_non_heartbeat_events": 377,
+  "selected_frames_for_vision": [
+    {
+      "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_132356\\132357_0002_click.png",
+      "timestamp": "13:23:56",
+      "event_type": "click",
+      "page_title": "核心数据-抖音电商罗盘",
+      "url": "https://compass.jinritemai.com/shop?btm_ppre=a0.b0.c0.d0&btm_pre=..c0.d0",
+      "element_text": "我的商品卡 自定义数据 查看明细",
+      "input_value": ""
+    },
+    {
+      "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_161126\\161128_0002_route.png",
+      "timestamp": "16:11:28",
+      "event_type": "route",
+      "page_title": "至尊宝工具箱",
+      "url": "https://tools.zzbtool.com/index.html?t=1796803886989#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+      "element_text": "至尊宝工具箱",
+      "input_value": ""
+    },
+    {
+      "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_164843\\164903_0002_route.png",
+      "timestamp": "16:49:03",
+      "event_type": "route",
+      "page_title": "飞鸽客服系统",
+      "url": "https://im.jinritemai.com/pc_seller_v2/main/workspace?selfId=88435834759651",
+      "element_text": "飞鸽客服系统",
+      "input_value": ""
+    },
+    {
+      "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_173556\\173600_0002_route.png",
+      "timestamp": "17:36:00",
+      "event_type": "route",
+      "page_title": "首页",
+      "url": "https://fxg.jinritemai.com/ffa/mshop/homepage/index",
+      "element_text": "首页",
+      "input_value": ""
+    },
+    {
+      "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_231947\\231950_0003_route.png",
+      "timestamp": "23:19:50",
+      "event_type": "route",
+      "page_title": "",
+      "url": "https://op.jinritemai.com/open/component/universal",
+      "element_text": "",
+      "input_value": ""
+    },
+    {
+      "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_232452\\232457_0003_route.png",
+      "timestamp": "23:24:57",
+      "event_type": "route",
+      "page_title": "晓风搬家上货",
+      "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+      "element_text": "晓风搬家上货",
+      "input_value": ""
+    },
+    {
+      "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_232649\\232653_0003_route.png",
+      "timestamp": "23:26:53",
+      "event_type": "route",
+      "page_title": "新对话",
+      "url": "https://air.1688.com/kapp/channel-fe/distribution-agent-web/ai",
+      "element_text": "新对话",
+      "input_value": ""
+    },
+    {
+      "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_233032\\233037_0002_route.png",
+      "timestamp": "23:30:37",
+      "event_type": "route",
+      "page_title": "抖店",
+      "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/detail?refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+      "element_text": "抖店",
+      "input_value": ""
+    },
+    {
+      "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_233032\\233039_0004_route.png",
+      "timestamp": "23:30:39",
+      "event_type": "route",
+      "page_title": "抖店",
+      "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+      "element_text": "抖店",
+      "input_value": ""
+    },
+    {
+      "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_234208\\234208_0001.png",
+      "timestamp": "234208",
+      "event_type": "visual_frame",
+      "page_title": "",
+      "url": "",
+      "element_text": "",
+      "input_value": ""
+    },
+    {
+      "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_234343\\234343_0001.png",
+      "timestamp": "234343",
+      "event_type": "visual_frame",
+      "page_title": "",
+      "url": "",
+      "element_text": "",
+      "input_value": ""
+    },
+    {
+      "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_234611\\234611_0001.png",
+      "timestamp": "234611",
+      "event_type": "visual_frame",
+      "page_title": "",
+      "url": "",
+      "element_text": "",
+      "input_value": ""
+    }
+  ],
+  "sessions": [
+    {
+      "session_id": "20261209_132356",
+      "started_at": "2026-12-09T13:23:56",
+      "ended_at": "2026-12-09T13:24:12",
+      "matched_rule": "keyword:抖音电商",
+      "window_titles": [
+        "核心数据-抖音电商罗盘 和另外 1 个页面 - 个人 - Microsoft​ Edge",
+        "核心数据-抖音电商罗盘"
+      ],
+      "event_count": 1,
+      "raw_keyframe_count": 2,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_132356.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_132356\\132357_0002_click.png",
+          "timestamp": "13:23:56",
+          "event_type": "click",
+          "page_title": "核心数据-抖音电商罗盘",
+          "url": "https://compass.jinritemai.com/shop?btm_ppre=a0.b0.c0.d0&btm_pre=..c0.d0",
+          "element_text": "我的商品卡 自定义数据 查看明细",
+          "input_value": ""
+        }
+      ],
+      "events": [
+        {
+          "time": "2026-12-09 13:23:56",
+          "type": "click",
+          "url": "https://compass.jinritemai.com/shop?btm_ppre=a0.b0.c0.d0&btm_pre=..c0.d0",
+          "page_title": "核心数据-抖音电商罗盘",
+          "tag": "div",
+          "text": "我的商品卡 自定义数据 查看明细",
+          "input": ""
+        }
+      ]
+    },
+    {
+      "session_id": "20261209_161126",
+      "started_at": "2026-12-09T16:11:26",
+      "ended_at": "2026-12-09T16:16:36",
+      "matched_rule": "ext:fxg.jinritemai.com",
+      "window_titles": [
+        "首页",
+        "至尊宝工具箱",
+        "首页",
+        "核心数据-抖音电商罗盘 和另外 4 个页面 - 个人 - Microsoft​ Edge",
+        "抖店服务市场",
+        "首页_妙手订单",
+        "首页_妙手订单 和另外 4 个页面 - 个人 - Microsoft​ Edge",
+        "Weixin"
+      ],
+      "event_count": 54,
+      "raw_keyframe_count": 72,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_161126.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_161126\\161126_0001_route.png",
+          "timestamp": "16:11:26",
+          "event_type": "route",
+          "page_title": "首页",
+          "url": "https://fxg.jinritemai.com/ffa/mshop/homepage/index",
+          "element_text": "首页",
+          "input_value": ""
+        },
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_161126\\161128_0002_route.png",
+          "timestamp": "16:11:28",
+          "event_type": "route",
+          "page_title": "至尊宝工具箱",
+          "url": "https://tools.zzbtool.com/index.html?t=1796803886989#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "element_text": "至尊宝工具箱",
+          "input_value": ""
+        }
+      ],
+      "events": [
+        {
+          "time": "2026-12-09 16:11:26",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/mshop/homepage/index",
+          "page_title": "首页",
+          "tag": "page",
+          "text": "首页",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:11:28",
+          "type": "route",
+          "url": "https://tools.zzbtool.com/index.html?t=1796803886989#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "page_title": "至尊宝工具箱",
+          "tag": "page",
+          "text": "至尊宝工具箱",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:11:45",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/mshop/homepage/index",
+          "page_title": "首页",
+          "tag": "span",
+          "text": "服务市场",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:11:47",
+          "type": "route",
+          "url": "https://fuwu.jinritemai.com/?from=ddpc.home.topbar&btm_ppre=a0.b0.c0.d0&btm_pre=a2427.b76571.c4158.d20759_i4&btm_show_id=1a66be00-4022-47f8-9a32-fb9051332c94",
+          "page_title": "抖店服务市场",
+          "tag": "page",
+          "text": "抖店服务市场",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:13:01",
+          "type": "click",
+          "url": "https://fuwu.jinritemai.com/?from=ddpc.home.topbar&btm_ppre=a0.b0.c0.d0&btm_pre=a2427.b76571.c4158.d20759_i4&btm_show_id=1a66be00-4022-47f8-9a32-fb9051332c94",
+          "page_title": "抖店服务市场",
+          "tag": "div",
+          "text": "妙手一键下单_打单发货",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:13:04",
+          "type": "route",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/home",
+          "page_title": "首页_妙手订单",
+          "tag": "page",
+          "text": "首页_妙手订单",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:13:06",
+          "type": "route",
+          "url": "https://op.jinritemai.com/open/component/message?id=317",
+          "page_title": "",
+          "tag": "page",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:13:06",
+          "type": "route",
+          "url": "https://op.jinritemai.com/open/component/universal",
+          "page_title": "",
+          "tag": "page",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:13:06",
+          "type": "route",
+          "url": "https://air.1688.com/kapp/channel-fe/distribution-agent-web/ai",
+          "page_title": "新对话",
+          "tag": "page",
+          "text": "新对话",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:13:07",
+          "type": "route",
+          "url": "https://op.jinritemai.com/open/component/common?appId=7628166514425331728&cId=516",
+          "page_title": "",
+          "tag": "page",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:13:32",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/home",
+          "page_title": "首页_妙手订单",
+          "tag": "svg",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:13:33",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/home",
+          "page_title": "首页_妙手订单",
+          "tag": "a",
+          "text": "待采购 4",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:13:34",
+          "type": "route",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPurchase",
+          "page_title": "一键下单_妙手订单",
+          "tag": "page",
+          "text": "一键下单_妙手订单",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:13:34",
+          "type": "route",
+          "url": "https://air.1688.com/kapp/channel-fe/distribution-agent-web/ai",
+          "page_title": "新对话",
+          "tag": "page",
+          "text": "新对话",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:13:35",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPurchase",
+          "page_title": "一键下单_妙手订单",
+          "tag": "svg",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:13:40",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPurchase",
+          "page_title": "一键下单_妙手订单",
+          "tag": "span",
+          "text": "合并采购",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:13:50",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPurchase",
+          "page_title": "一键下单_妙手订单",
+          "tag": "button",
+          "text": "关闭",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:13:54",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPurchase",
+          "page_title": "一键下单_妙手订单",
+          "tag": "span",
+          "text": "源",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:13:56",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPurchase",
+          "page_title": "一键下单_妙手订单",
+          "tag": "div",
+          "text": "货源1",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:00",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPurchase",
+          "page_title": "一键下单_妙手订单",
+          "tag": "a",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:00",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPurchase",
+          "page_title": "一键下单_妙手订单",
+          "tag": "div",
+          "text": "本店商品规格 关联货源 自动匹配 批量关联 更多 运费地区 湖南/湘潭市/雨湖区 利润(利润率) 采购比例 批量 操作 睡衣派对- 约23CM 普通包装 待下单 实收：￥27.11 货源4 上家商品规格 --",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:00",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPurchase",
+          "page_title": "一键下单_妙手订单",
+          "tag": "div",
+          "text": "货源4 上家商品规格",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:01",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPurchase",
+          "page_title": "一键下单_妙手订单",
+          "tag": "span",
+          "text": "上家商品规格",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:03",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPurchase",
+          "page_title": "一键下单_妙手订单",
+          "tag": "div",
+          "text": "小湿巾",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:03",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPurchase",
+          "page_title": "一键下单_妙手订单",
+          "tag": "div",
+          "text": "本店商品规格 关联货源 自动匹配 批量关联 更多 运费地区 湖南/湘潭市/雨湖区 利润(利润率) 采购比例 批量 操作 睡衣派对- 约23CM 普通包装 待下单 实收：￥27.11 货源4 代发价 ￥2.6(含运费:2.2) 小湿巾 ￥24",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:04",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPurchase",
+          "page_title": "一键下单_妙手订单",
+          "tag": "button",
+          "text": "关联",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:08",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPurchase",
+          "page_title": "一键下单_妙手订单",
+          "tag": "button",
+          "text": "合并下单",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:19",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPurchase",
+          "page_title": "一键下单_妙手订单",
+          "tag": "div",
+          "text": "待付款4",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:20",
+          "type": "route",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPay",
+          "page_title": "一键下单_妙手订单",
+          "tag": "page",
+          "text": "一键下单_妙手订单",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:21",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPay",
+          "page_title": "一键下单_妙手订单",
+          "tag": "div",
+          "text": "金额",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:21",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPay",
+          "page_title": "一键下单_妙手订单",
+          "tag": "label",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:21",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPay",
+          "page_title": "一键下单_妙手订单",
+          "tag": "input",
+          "text": "false",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:21",
+          "type": "change",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPay",
+          "page_title": "一键下单_妙手订单",
+          "tag": "input",
+          "text": "",
+          "input": "false"
+        },
+        {
+          "time": "2026-12-09 16:14:21",
+          "type": "change",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPay",
+          "page_title": "一键下单_妙手订单",
+          "tag": "input",
+          "text": "",
+          "input": "false"
+        },
+        {
+          "time": "2026-12-09 16:14:21",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPay",
+          "page_title": "一键下单_妙手订单",
+          "tag": "button",
+          "text": "批量付款 (4)",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:23",
+          "type": "route",
+          "url": "https://air.1688.com/app/ctf-page/payment-cashier-pc-air/batch-cashier.html?cashierOrderNo=F1FA6B00C02ACA15E6C1136F687DB8F5&isAuthPayPower=1",
+          "page_title": "1688 收银台",
+          "tag": "page",
+          "text": "1688 收银台",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:25",
+          "type": "route",
+          "url": "https://xfdyorder.zzbtool.com/new_oneorder/index.html#/pluginPage",
+          "page_title": "晓风一键下单",
+          "tag": "page",
+          "text": "晓风一键下单",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:26",
+          "type": "click",
+          "url": "https://air.1688.com/app/ctf-page/payment-cashier-pc-air/batch-cashier.html?cashierOrderNo=F1FA6B00C02ACA15E6C1136F687DB8F5&isAuthPayPower=1",
+          "page_title": "1688 收银台",
+          "tag": "q-button",
+          "text": "立即付款",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:26",
+          "type": "click",
+          "url": "https://air.1688.com/app/ctf-page/payment-cashier-pc-air/batch-cashier.html?cashierOrderNo=F1FA6B00C02ACA15E6C1136F687DB8F5&isAuthPayPower=1",
+          "page_title": "1688 收银台",
+          "tag": "div",
+          "text": "使用AI支付，最多可 一次性支付500笔订单 ，支持跨境宝、先采后付、支付宝。立即使用 批量付款 ￥0.00 确认收货后付款￥9.90 支付结算币种： 人民币(CNY) 外币 先采后付确认收货后付款 支持多笔订单合并付款，每月8日付款 支付",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:55",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/merchant-aftersale-workbench/aftersale/list?after_sale_tab=approaching_deadline_audit&btm_ppre=a0.b0.c0.d0&btm_pre=..c0.d0",
+          "page_title": "售后管理",
+          "tag": "page",
+          "text": "售后管理",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:14:57",
+          "type": "route",
+          "url": "https://tools.zzbtool.com/index.html?t=1796804096263#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "page_title": "至尊宝工具箱",
+          "tag": "page",
+          "text": "至尊宝工具箱",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:15:02",
+          "type": "click",
+          "url": "https://air.1688.com/app/ctf-page/payment-cashier-pc-air/batch-cashier.html?cashierOrderNo=F1FA6B00C02ACA15E6C1136F687DB8F5&isAuthPayPower=1",
+          "page_title": "1688 收银台",
+          "tag": "q-dialog",
+          "text": "忘记支付密码？请联系支付宝热线 95188 协助找回。",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:15:03",
+          "type": "click",
+          "url": "https://air.1688.com/app/ctf-page/payment-cashier-pc-air/batch-cashier.html?cashierOrderNo=F1FA6B00C02ACA15E6C1136F687DB8F5&isAuthPayPower=1",
+          "page_title": "1688 收银台",
+          "tag": "q-button",
+          "text": "立即付款",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:15:10",
+          "type": "click",
+          "url": "https://air.1688.com/app/ctf-page/payment-cashier-pc-air/batch-cashier.html?cashierOrderNo=F1FA6B00C02ACA15E6C1136F687DB8F5&isAuthPayPower=1",
+          "page_title": "1688 收银台",
+          "tag": "q-dialog",
+          "text": "忘记支付密码？请联系支付宝热线 95188 协助找回。",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:15:23",
+          "type": "click",
+          "url": "https://air.1688.com/app/ctf-page/payment-cashier-pc-air/batch-cashier.html?cashierOrderNo=F1FA6B00C02ACA15E6C1136F687DB8F5&isAuthPayPower=1",
+          "page_title": "1688 收银台",
+          "tag": "q-button",
+          "text": "立即付款",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:15:44",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/merchant-aftersale-workbench/aftersale/list?after_sale_tab=approaching_deadline_audit&btm_ppre=a0.b0.c0.d0&btm_pre=..c0.d0",
+          "page_title": "售后管理",
+          "tag": "a",
+          "text": "同意退款",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:15:46",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/merchant-aftersale-workbench/aftersale/list?after_sale_tab=approaching_deadline_audit&btm_ppre=a0.b0.c0.d0&btm_pre=..c0.d0",
+          "page_title": "售后管理",
+          "tag": "div",
+          "text": "同意退款 请确认是否同意退款？确认后不可撤销，将在1-3个工作日内完成退款。 取消 确认",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:15:46",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/merchant-aftersale-workbench/aftersale/list?after_sale_tab=approaching_deadline_audit&btm_ppre=a0.b0.c0.d0&btm_pre=..c0.d0",
+          "page_title": "售后管理",
+          "tag": "button",
+          "text": "确认",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:15:52",
+          "type": "click",
+          "url": "https://air.1688.com/app/ctf-page/payment-cashier-pc-air/batch-cashier.html?cashierOrderNo=F1FA6B00C02ACA15E6C1136F687DB8F5&isAuthPayPower=1",
+          "page_title": "1688 收银台",
+          "tag": "q-dialog",
+          "text": "忘记支付密码？请联系支付宝热线 95188 协助找回。",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:15:53",
+          "type": "click",
+          "url": "https://air.1688.com/app/ctf-page/payment-cashier-pc-air/batch-cashier.html?cashierOrderNo=F1FA6B00C02ACA15E6C1136F687DB8F5&isAuthPayPower=1",
+          "page_title": "1688 收银台",
+          "tag": "q-button",
+          "text": "立即付款",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:16:14",
+          "type": "click",
+          "url": "https://air.1688.com/app/ctf-page/payment-cashier-pc-air/batch-cashier.html?cashierOrderNo=F1FA6B00C02ACA15E6C1136F687DB8F5&isAuthPayPower=1",
+          "page_title": "1688 收银台",
+          "tag": "q-dialog",
+          "text": "忘记支付密码？请联系支付宝热线 95188 协助找回。",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:16:17",
+          "type": "route",
+          "url": "https://air.1688.com/app/ctf-page/payment-cashier-pc-air/batch-cashier.html?cashierOrderNo=F1FA6B00C02ACA15E6C1136F687DB8F5&isAuthPayPower=1",
+          "page_title": "1688 收银台",
+          "tag": "page",
+          "text": "1688 收银台",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:16:17",
+          "type": "route",
+          "url": "https://xfdyorder.zzbtool.com/new_oneorder/index.html#/pluginPage",
+          "page_title": "晓风一键下单",
+          "tag": "page",
+          "text": "晓风一键下单",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:16:19",
+          "type": "click",
+          "url": "https://air.1688.com/app/ctf-page/payment-cashier-pc-air/batch-cashier.html?cashierOrderNo=F1FA6B00C02ACA15E6C1136F687DB8F5&isAuthPayPower=1",
+          "page_title": "1688 收银台",
+          "tag": "q-button",
+          "text": "立即付款",
+          "input": ""
+        }
+      ]
+    },
+    {
+      "session_id": "20261209_162419",
+      "started_at": "2026-12-09T16:24:19",
+      "ended_at": "2026-12-09T16:24:49",
+      "matched_rule": "ext:xfdyorder.zzbtool.com",
+      "window_titles": [
+        "一键下单_妙手订单 和另外 5 个页面 - 个人 - Microsoft​ Edge",
+        "核身结果页",
+        "一键下单_妙手订单 和另外 5 个页面 - 个人 - Microsoft​ Edge",
+        "1688 收银台",
+        "一键下单_妙手订单 和另外 5 个页面 - 个人 - Microsoft​ Edge",
+        "晓风一键下单",
+        "一键下单_妙手订单 和另外 5 个页面 - 个人 - Microsoft​ Edge"
+      ],
+      "event_count": 5,
+      "raw_keyframe_count": 7,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_162419.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_162419\\162425_0002_route.png",
+          "timestamp": "16:24:25",
+          "event_type": "route",
+          "page_title": "核身结果页",
+          "url": "https://air.1688.com/app/ctf-page/payment-cashier-pc-air/verify-alipay-pwd-result.html?cashier_order_no=F1FA6B00C02ACA15E6C1136F687DB8F5&pay_channel=shegou&token_id=F9FACA98956FC451F13243EBD863C541&_input_charset=GBK&iframe_delete=true&is_success=T&partner=2088006300088887&target_service=check.password&token=68EED37208BBA654DE371F3F76C5FACEF7794611168CB86192A390D232D0CC993D5F3C3D0F22B7FC897BB6B0F9586CB4841813CF2B07CB3ED83CF3C52688910BB80C753517F6A220219EE6427604D55785C8103AC7D84DB2BE1254119582ED28DEE67569EF151EF0F183B68CB77303CB53BC312D13E50FCCAFFABBCA121BEBE42A2FFAB7B9E1C86CE68B570BF2AD5AC3A1905788634D5FBCDD240AD15D33EE97&userid=2088032770084816&sign=rfzos_mt_qkal%2B5e_h_v_bo_i_u8p_sx0_f_nc_m_nljx_g_p_zhn_su_n_t_s_phd2n_tz_d5_tg%3D%3D&sign_type=DSA",
+          "element_text": "核身结果页",
+          "input_value": ""
+        }
+      ],
+      "events": [
+        {
+          "time": "2026-12-09 16:24:25",
+          "type": "route",
+          "url": "https://air.1688.com/app/ctf-page/payment-cashier-pc-air/verify-alipay-pwd-result.html?cashier_order_no=F1FA6B00C02ACA15E6C1136F687DB8F5&pay_channel=shegou&token_id=F9FACA98956FC451F13243EBD863C541&_input_charset=GBK&iframe_delete=true&is_success=T&partner=2088006300088887&target_service=check.password&token=68EED37208BBA654DE371F3F76C5FACEF7794611168CB86192A390D232D0CC993D5F3C3D0F22B7FC897BB6B0F9586CB4841813CF2B07CB3ED83CF3C52688910BB80C753517F6A220219EE6427604D55785C8103AC7D84DB2BE1254119582ED28DEE67569EF151EF0F183B68CB77303CB53BC312D13E50FCCAFFABBCA121BEBE42A2FFAB7B9E1C86CE68B570BF2AD5AC3A1905788634D5FBCDD240AD15D33EE97&userid=2088032770084816&sign=rfzos_mt_qkal%2B5e_h_v_bo_i_u8p_sx0_f_nc_m_nljx_g_p_zhn_su_n_t_s_phd2n_tz_d5_tg%3D%3D&sign_type=DSA",
+          "page_title": "核身结果页",
+          "tag": "page",
+          "text": "核身结果页",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:24:28",
+          "type": "route",
+          "url": "https://air.1688.com/app/ctf-page/payment-cashier-pc-air/batch-pay-result.html?cashierOrderNo=F1FA6B00C02ACA15E6C1136F687DB8F5&channel=shegou",
+          "page_title": "1688 收银台",
+          "tag": "page",
+          "text": "1688 收银台",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:24:28",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPay",
+          "page_title": "一键下单_妙手订单",
+          "tag": "span",
+          "text": "利润亏损",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:24:30",
+          "type": "route",
+          "url": "https://xfdyorder.zzbtool.com/new_oneorder/index.html#/pluginPage",
+          "page_title": "晓风一键下单",
+          "tag": "page",
+          "text": "晓风一键下单",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:24:30",
+          "type": "click",
+          "url": "https://v2-dd-od.chengji-inc.com/order/stock_up/distribution_order?purchaseOrderTab=waitPay",
+          "page_title": "一键下单_妙手订单",
+          "tag": "span",
+          "text": "采购后地址修改",
+          "input": ""
+        }
+      ]
+    },
+    {
+      "session_id": "20261209_164843",
+      "started_at": "2026-12-09T16:48:43",
+      "ended_at": "2026-12-09T16:50:13",
+      "matched_rule": "ext:fxg.jinritemai.com",
+      "window_titles": [
+        "im.jinritemai.com/pc_seller/?selfId=88435834759651 和另外 6 个页面 - 个人 - Microsoft​ Edge",
+        "飞鸽客服系统",
+        "飞鸽客服系统 和另外 6 个页面 - 个人 - Microsoft​ Edge",
+        "飞鸽客服系统",
+        "飞鸽客服系统 和另外 6 个页面 - 个人 - Microsoft​ Edge",
+        "飞鸽客服系统",
+        "飞鸽客服系统 和另外 6 个页面 - 个人 - Microsoft​ Edge",
+        "飞鸽客服系统"
+      ],
+      "event_count": 20,
+      "raw_keyframe_count": 32,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_164843.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_164843\\164903_0002_route.png",
+          "timestamp": "16:49:03",
+          "event_type": "route",
+          "page_title": "飞鸽客服系统",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/workspace?selfId=88435834759651",
+          "element_text": "飞鸽客服系统",
+          "input_value": ""
+        }
+      ],
+      "events": [
+        {
+          "time": "2026-12-09 16:49:03",
+          "type": "route",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/workspace?selfId=88435834759651",
+          "page_title": "飞鸽客服系统",
+          "tag": "page",
+          "text": "飞鸽客服系统",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:06",
+          "type": "click",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/workspace?selfId=88435834759651",
+          "page_title": "飞鸽客服系统",
+          "tag": "img",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:07",
+          "type": "route",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "page",
+          "text": "飞鸽客服系统",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:13",
+          "type": "click",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "button",
+          "text": "下一步",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:17",
+          "type": "click",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "button",
+          "text": "完成",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:18",
+          "type": "click",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "span",
+          "text": "关闭智能客服",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:20",
+          "type": "click",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "button",
+          "text": "仍要停用",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:22",
+          "type": "click",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "label",
+          "text": "回复质量差（不准确/慢/不如人工）",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:22",
+          "type": "click",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:22",
+          "type": "change",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:22",
+          "type": "change",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:23",
+          "type": "click",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "button",
+          "text": "仅回复基础问题",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:24",
+          "type": "click",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "span",
+          "text": "关闭智能客服",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:25",
+          "type": "click",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "button",
+          "text": "仍要停用",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:27",
+          "type": "click",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "label",
+          "text": "回复质量差（不准确/慢/不如人工）",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:27",
+          "type": "click",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:27",
+          "type": "change",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:27",
+          "type": "change",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:28",
+          "type": "click",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/subApp/intelligent-customer",
+          "page_title": "飞鸽客服系统",
+          "tag": "button",
+          "text": "仍要停用",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 16:49:29",
+          "type": "route",
+          "url": "https://im.jinritemai.com/pc_seller_v2/main/intelligent/openGuide",
+          "page_title": "飞鸽客服系统",
+          "tag": "page",
+          "text": "飞鸽客服系统",
+          "input": ""
+        }
+      ]
+    },
+    {
+      "session_id": "20261209_170443",
+      "started_at": "2026-12-09T17:04:43",
+      "ended_at": "2026-12-09T17:06:01",
+      "matched_rule": "ext:fxg.jinritemai.com",
+      "window_titles": [
+        "首页",
+        "商家体验分",
+        "至尊宝工具箱"
+      ],
+      "event_count": 3,
+      "raw_keyframe_count": 3,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_170443.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_170443\\170447_0002_route.png",
+          "timestamp": "17:04:47",
+          "event_type": "route",
+          "page_title": "商家体验分",
+          "url": "https://fxg.jinritemai.com/ffa/eco/experience-score?source=fxg-home&btm_ppre=a0.b0.c0.d0&btm_pre=..c0.d0&source_id=doudian_homepage",
+          "element_text": "商家体验分",
+          "input_value": ""
+        }
+      ],
+      "events": [
+        {
+          "time": "2026-12-09 17:04:45",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/mshop/homepage/index",
+          "page_title": "首页",
+          "tag": "div",
+          "text": "81",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 17:04:47",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/eco/experience-score?source=fxg-home&btm_ppre=a0.b0.c0.d0&btm_pre=..c0.d0&source_id=doudian_homepage",
+          "page_title": "商家体验分",
+          "tag": "page",
+          "text": "商家体验分",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 17:04:49",
+          "type": "route",
+          "url": "https://tools.zzbtool.com/index.html?t=1796807088335#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "page_title": "至尊宝工具箱",
+          "tag": "page",
+          "text": "至尊宝工具箱",
+          "input": ""
+        }
+      ]
+    },
+    {
+      "session_id": "20261209_173556",
+      "started_at": "2026-12-09T17:35:56",
+      "ended_at": "2026-12-09T17:36:23",
+      "matched_rule": "ext:fxg.jinritemai.com",
+      "window_titles": [
+        "首页",
+        "至尊宝工具箱"
+      ],
+      "event_count": 3,
+      "raw_keyframe_count": 3,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_173556.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_173556\\173600_0002_route.png",
+          "timestamp": "17:36:00",
+          "event_type": "route",
+          "page_title": "首页",
+          "url": "https://fxg.jinritemai.com/ffa/mshop/homepage/index",
+          "element_text": "首页",
+          "input_value": ""
+        }
+      ],
+      "events": [
+        {
+          "time": "2026-12-09 17:35:57",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/mshop/homepage/index",
+          "page_title": "首页",
+          "tag": "div",
+          "text": "AI助手 常用 商品管理 订单管理 售后工作台 账户中心 单品直降 优惠券 流量 订单发货 售后 商品 店铺 用户 资金 应用 展开导航 活动： 优惠券 新人礼金 单品直降 惊喜优惠 多件优惠 赠品 达人专属券 其他： 商品编辑 订单备注 ",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 17:36:00",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/mshop/homepage/index",
+          "page_title": "首页",
+          "tag": "page",
+          "text": "首页",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 17:36:02",
+          "type": "route",
+          "url": "https://tools.zzbtool.com/index.html?t=1796808961377#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "page_title": "至尊宝工具箱",
+          "tag": "page",
+          "text": "至尊宝工具箱",
+          "input": ""
+        }
+      ]
+    },
+    {
+      "session_id": "20261209_231947",
+      "started_at": "2026-12-09T23:19:47",
+      "ended_at": "2026-12-09T23:22:08",
+      "matched_rule": "ext:xfdyorder.zzbtool.com",
+      "window_titles": [
+        "晓风搬家上货",
+        "晓风搬家上货 和另外 5 个页面 - 个人 - Microsoft​ Edge",
+        "晓风搬家上货",
+        "抖店",
+        "至尊宝工具箱",
+        "抖店 和另外 6 个页面 - 个人 - Microsoft​ Edge",
+        "轻松熊自嘲熊鼻孔鸡DIY手作chicawa毛绒玩偶书包挂件_抖音商品数据查询与分析 - 蝉妈妈数据 和另外 6 个页面 - 个人 - Microsoft​ Edge",
+        "轻松熊自嘲熊鼻孔鸡DIY手作chicawa毛绒玩偶书包挂件_抖音商品数据查询与分析 - 蝉妈妈数据"
+      ],
+      "event_count": 95,
+      "raw_keyframe_count": 99,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_231947.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_231947\\231949_0002_route.png",
+          "timestamp": "23:19:49",
+          "event_type": "route",
+          "page_title": "晓风搬家上货",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "element_text": "晓风搬家上货",
+          "input_value": ""
+        },
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_231947\\231950_0003_route.png",
+          "timestamp": "23:19:50",
+          "event_type": "route",
+          "page_title": "",
+          "url": "https://op.jinritemai.com/open/component/universal",
+          "element_text": "",
+          "input_value": ""
+        },
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_231947\\231955_0007_route.png",
+          "timestamp": "23:19:55",
+          "event_type": "route",
+          "page_title": "抖店",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "element_text": "抖店",
+          "input_value": ""
+        }
+      ],
+      "events": [
+        {
+          "time": "2026-12-09 23:19:47",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "td",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:19:49",
+          "type": "route",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "page",
+          "text": "晓风搬家上货",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:19:50",
+          "type": "route",
+          "url": "https://op.jinritemai.com/open/component/universal",
+          "page_title": "",
+          "tag": "page",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:19:50",
+          "type": "route",
+          "url": "https://air.1688.com/kapp/channel-fe/distribution-agent-web/ai",
+          "page_title": "新对话",
+          "tag": "page",
+          "text": "新对话",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:19:51",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "div",
+          "text": "关闭",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:19:52",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "button",
+          "text": "快速编辑",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:19:53",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "button",
+          "text": "去抖店编辑",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:19:55",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "page",
+          "text": "抖店",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:19:58",
+          "type": "route",
+          "url": "https://tools.zzbtool.com/index.html?t=1796829596620#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "page_title": "至尊宝工具箱",
+          "tag": "page",
+          "text": "至尊宝工具箱",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:01",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/hIXfXZzGOVW1adlAR8wXzKh5tEpvf52y.html",
+          "page_title": "轻松熊自嘲熊鼻孔鸡DIY手作chicawa毛绒玩偶书包挂件_抖音商品数据查询与分析 - 蝉妈妈数据",
+          "tag": "div",
+          "text": "复制",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:02",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "span",
+          "text": "56/60 AI 推荐",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:03",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入15-60个字符（8-30个汉字）",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:05",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入15-60个字符（8-30个汉字）",
+          "input": "轻松熊自嘲熊鼻孔鸡DIY手作chicawa毛绒玩偶书包挂件"
+        },
+        {
+          "time": "2026-12-09 23:20:05",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入15-60个字符（8-30个汉字）",
+          "input": "轻松熊自嘲熊鼻孔鸡DIY手作chicawa毛绒玩偶书包挂件"
+        },
+        {
+          "time": "2026-12-09 23:20:05",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "img",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:06",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "导购短标题 0/24",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:07",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "svg",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:10",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "其他玩具",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:11",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "span",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:11",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "*类目属性",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:12",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "* 生产企业名称 货号 卡通角色 请选择 版本类型 请选择 适用场景 请选择，最多选5项 生产企业统一社会信用代码 填写内容不得包含非法字符/空格，请重新输入正确编号 尺寸 型号 CCC证书编号 产品标准编号 生产企业地址 请根据商品本体、",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:13",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "国外企业请输入\"000\"",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:13",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "国外企业请输入\"000\"",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:16",
+          "type": "click",
+          "url": "https://detail.1688.com/offer/1048948456440.html?fromkv=cbuPcPlugin:imageSearchDrawerCard&sk=consign&spm=a2639h.29135442.offerlist.i5&source=action%23offerItem%3Borigin%23www.chanmama.com&amug_biz=oneself&amug_fl_src=awakeId_982",
+          "page_title": "卡通自嘲熊毛绒挂件噜噜熊粉猪熊娃娃钥匙扣公仔玩具礼物玩具批发 - 阿里巴巴",
+          "tag": "div",
+          "text": "义乌市瀚绒玩具有限公司 2年",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:18",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "*类目属性 必填项进度 100% 准确填写重点属性信息，预计 转化率+0.2% 重要属性 6/13 品牌 无品牌 可选无品牌。未找到需要的品牌？去申请 产品名称 请输入 * 材质 PP棉 * 玩具类型 其他玩具 * 适用年龄 14周岁以上 ",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:18",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "义乌市瀚绒玩具有限公司"
+        },
+        {
+          "time": "2026-12-09 23:20:18",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "义乌市瀚绒玩具有限公司"
+        },
+        {
+          "time": "2026-12-09 23:20:18",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "*类目属性",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:21",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "编辑 删除",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:22",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "button",
+          "text": "从1:1主图智能裁剪",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:25",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "button",
+          "text": "一键采纳",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:26",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "价格库存 *发货模式 现货 预售 现货预售混合 部分发货模式不可选择 查看原因 *现货发货时间 当日发 次日发 48小时 存储模板 预览 商品规格 发布规格图，优化商品展示效果，预计 转化率+1.5%查看标准化规格文档 颜色 添加规格图 批",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:26",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "2",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:26",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": "2"
+        },
+        {
+          "time": "2026-12-09 23:20:26",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": "2"
+        },
+        {
+          "time": "2026-12-09 23:20:32",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/hIXfXZzGOVW1adlAR8wXzKh5tEpvf52y.html",
+          "page_title": "轻松熊自嘲熊鼻孔鸡DIY手作chicawa毛绒玩偶书包挂件_抖音商品数据查询与分析 - 蝉妈妈数据",
+          "tag": "div",
+          "text": "收藏",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:33",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/hIXfXZzGOVW1adlAR8wXzKh5tEpvf52y.html",
+          "page_title": "轻松熊自嘲熊鼻孔鸡DIY手作chicawa毛绒玩偶书包挂件_抖音商品数据查询与分析 - 蝉妈妈数据",
+          "tag": "div",
+          "text": "确认 取消",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:34",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/hIXfXZzGOVW1adlAR8wXzKh5tEpvf52y.html",
+          "page_title": "轻松熊自嘲熊鼻孔鸡DIY手作chicawa毛绒玩偶书包挂件_抖音商品数据查询与分析 - 蝉妈妈数据",
+          "tag": "button",
+          "text": "确认",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:37",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858657743430877344",
+          "page_title": "抖店",
+          "tag": "button",
+          "text": "发布商品",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:42",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/",
+          "page_title": "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据",
+          "tag": "div",
+          "text": "价格 商品服务 有佣金 （ 佣金比例 ） 40元以上商品 新上架商品 蝉选高佣 更多 按达人找 按品牌找",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:42",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/",
+          "page_title": "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据",
+          "tag": "label",
+          "text": "40元以上商品",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:42",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/",
+          "page_title": "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据",
+          "tag": "input",
+          "text": "on",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:42",
+          "type": "change",
+          "url": "https://www.chanmama.com/promotionRank/",
+          "page_title": "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据",
+          "tag": "input",
+          "text": "",
+          "input": "on"
+        },
+        {
+          "time": "2026-12-09 23:20:42",
+          "type": "change",
+          "url": "https://www.chanmama.com/promotionRank/",
+          "page_title": "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据",
+          "tag": "input",
+          "text": "",
+          "input": "on"
+        },
+        {
+          "time": "2026-12-09 23:20:44",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/",
+          "page_title": "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据",
+          "tag": "label",
+          "text": "新上架商品",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:44",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/",
+          "page_title": "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据",
+          "tag": "input",
+          "text": "on",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:44",
+          "type": "change",
+          "url": "https://www.chanmama.com/promotionRank/",
+          "page_title": "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据",
+          "tag": "input",
+          "text": "",
+          "input": "on"
+        },
+        {
+          "time": "2026-12-09 23:20:44",
+          "type": "change",
+          "url": "https://www.chanmama.com/promotionRank/",
+          "page_title": "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据",
+          "tag": "input",
+          "text": "",
+          "input": "on"
+        },
+        {
+          "time": "2026-12-09 23:20:48",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/",
+          "page_title": "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据",
+          "tag": "label",
+          "text": "新上架商品",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:48",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/",
+          "page_title": "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据",
+          "tag": "input",
+          "text": "on",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:48",
+          "type": "change",
+          "url": "https://www.chanmama.com/promotionRank/",
+          "page_title": "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据",
+          "tag": "input",
+          "text": "",
+          "input": "on"
+        },
+        {
+          "time": "2026-12-09 23:20:48",
+          "type": "change",
+          "url": "https://www.chanmama.com/promotionRank/",
+          "page_title": "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据",
+          "tag": "input",
+          "text": "",
+          "input": "on"
+        },
+        {
+          "time": "2026-12-09 23:20:52",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/",
+          "page_title": "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据",
+          "tag": "li",
+          "text": "4",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:20:58",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/",
+          "page_title": "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据",
+          "tag": "button",
+          "text": "1688找货源",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:02",
+          "type": "click",
+          "url": "https://air.1688.com/kapp/innovateHub/extension-offer-search/imageSearch/offer-viewer-market-fenxiao",
+          "page_title": "",
+          "tag": "span",
+          "text": "框选主体",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:04",
+          "type": "click",
+          "url": "https://air.1688.com/kapp/innovateHub/extension-offer-search/imageSearch/offer-viewer-market-fenxiao",
+          "page_title": "",
+          "tag": "div",
+          "text": "Use the up and down arrow keys to move the west drag handle to change the crop selection area",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:04",
+          "type": "click",
+          "url": "https://air.1688.com/kapp/innovateHub/extension-offer-search/imageSearch/offer-viewer-market-fenxiao",
+          "page_title": "",
+          "tag": "button",
+          "text": "确 定",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:14",
+          "type": "click",
+          "url": "https://air.1688.com/kapp/innovateHub/extension-offer-search/imageSearch/offer-viewer-market-fenxiao",
+          "page_title": "",
+          "tag": "img",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:15",
+          "type": "route",
+          "url": "https://detail.1688.com/offer/1047102525237.html?fromkv=cbuPcPlugin:imageSearchDrawerCard&sk=consign&spm=a2639h.29135442.offerlist.i0&source=action%23offerItem%3Borigin%23www.chanmama.com&amug_biz=oneself&amug_fl_src=awakeId_982",
+          "page_title": "森林跑跑小羊狐狸小熊可爱猫咪毛绒玩具公仔哈士奇玩偶布娃娃 - 阿里巴巴",
+          "tag": "page",
+          "text": "森林跑跑小羊狐狸小熊可爱猫咪毛绒玩具公仔哈士奇玩偶布娃娃 - 阿里巴巴",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:15",
+          "type": "route",
+          "url": "https://air.1688.com/kapp/1688-pc-materials/flow-assets/flow-connect.html?&_dynamicDebug_=",
+          "page_title": "",
+          "tag": "page",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:16",
+          "type": "route",
+          "url": "https://xfdyorder.zzbtool.com/new_oneorder/index.html#/pluginPage",
+          "page_title": "晓风一键下单",
+          "tag": "page",
+          "text": "晓风一键下单",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:17",
+          "type": "route",
+          "url": "https://air.1688.com/kapp/innovateHub/extension-dynamic-modal/trend-panel?amug_biz=oneself&amug_fl_src=awakeId_984&offerId=1047102525237",
+          "page_title": "",
+          "tag": "page",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:17",
+          "type": "route",
+          "url": "https://tools.zzbtool.com/tip/zzb/index.html?t=1796829676575/#/tb1688DetailAreaNew?plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "page_title": "至尊宝悬浮框",
+          "tag": "page",
+          "text": "至尊宝悬浮框",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:17",
+          "type": "route",
+          "url": "https://air.1688.com/app/upkg-solution/od-panel/sku-panel.html?offerId=1047102525237&actionType=dxOrder&sk=consign&messageId=consign-sku-fullscreen-drawer&fromkv=cbuPcPlugin%3AimageSearchDrawerCard#hidden",
+          "page_title": "",
+          "tag": "page",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:19",
+          "type": "click",
+          "url": "https://detail.1688.com/offer/1047102525237.html?fromkv=cbuPcPlugin:imageSearchDrawerCard&sk=consign&spm=a2639h.29135442.offerlist.i0&source=action%23offerItem%3Borigin%23www.chanmama.com&amug_biz=oneself&amug_fl_src=awakeId_982",
+          "page_title": "森林跑跑小羊狐狸小熊可爱猫咪毛绒玩具公仔哈士奇玩偶布娃娃 - 阿里巴巴",
+          "tag": "button",
+          "text": "穿衣款狐狸",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:19",
+          "type": "click",
+          "url": "https://detail.1688.com/offer/1047102525237.html?fromkv=cbuPcPlugin:imageSearchDrawerCard&sk=consign&spm=a2639h.29135442.offerlist.i0&source=action%23offerItem%3Borigin%23www.chanmama.com&amug_biz=oneself&amug_fl_src=awakeId_982",
+          "page_title": "森林跑跑小羊狐狸小熊可爱猫咪毛绒玩具公仔哈士奇玩偶布娃娃 - 阿里巴巴",
+          "tag": "button",
+          "text": "穿衣款狼",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:20",
+          "type": "click",
+          "url": "https://detail.1688.com/offer/1047102525237.html?fromkv=cbuPcPlugin:imageSearchDrawerCard&sk=consign&spm=a2639h.29135442.offerlist.i0&source=action%23offerItem%3Borigin%23www.chanmama.com&amug_biz=oneself&amug_fl_src=awakeId_982",
+          "page_title": "森林跑跑小羊狐狸小熊可爱猫咪毛绒玩具公仔哈士奇玩偶布娃娃 - 阿里巴巴",
+          "tag": "button",
+          "text": "裸款猫咪",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:21",
+          "type": "click",
+          "url": "https://detail.1688.com/offer/1047102525237.html?fromkv=cbuPcPlugin:imageSearchDrawerCard&sk=consign&spm=a2639h.29135442.offerlist.i0&source=action%23offerItem%3Borigin%23www.chanmama.com&amug_biz=oneself&amug_fl_src=awakeId_982",
+          "page_title": "森林跑跑小羊狐狸小熊可爱猫咪毛绒玩具公仔哈士奇玩偶布娃娃 - 阿里巴巴",
+          "tag": "button",
+          "text": "裸款狼",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:21",
+          "type": "click",
+          "url": "https://detail.1688.com/offer/1047102525237.html?fromkv=cbuPcPlugin:imageSearchDrawerCard&sk=consign&spm=a2639h.29135442.offerlist.i0&source=action%23offerItem%3Borigin%23www.chanmama.com&amug_biz=oneself&amug_fl_src=awakeId_982",
+          "page_title": "森林跑跑小羊狐狸小熊可爱猫咪毛绒玩具公仔哈士奇玩偶布娃娃 - 阿里巴巴",
+          "tag": "div",
+          "text": "穿衣款哈士奇 穿衣款狐狸 穿衣款狼 裸款狼 裸款哈士奇 裸款猫咪",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:22",
+          "type": "click",
+          "url": "https://detail.1688.com/offer/1047102525237.html?fromkv=cbuPcPlugin:imageSearchDrawerCard&sk=consign&spm=a2639h.29135442.offerlist.i0&source=action%23offerItem%3Borigin%23www.chanmama.com&amug_biz=oneself&amug_fl_src=awakeId_982",
+          "page_title": "森林跑跑小羊狐狸小熊可爱猫咪毛绒玩具公仔哈士奇玩偶布娃娃 - 阿里巴巴",
+          "tag": "button",
+          "text": "穿衣款狼",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:23",
+          "type": "click",
+          "url": "https://detail.1688.com/offer/1047102525237.html?fromkv=cbuPcPlugin:imageSearchDrawerCard&sk=consign&spm=a2639h.29135442.offerlist.i0&source=action%23offerItem%3Borigin%23www.chanmama.com&amug_biz=oneself&amug_fl_src=awakeId_982",
+          "page_title": "森林跑跑小羊狐狸小熊可爱猫咪毛绒玩具公仔哈士奇玩偶布娃娃 - 阿里巴巴",
+          "tag": "button",
+          "text": "穿衣款狐狸",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:23",
+          "type": "click",
+          "url": "https://detail.1688.com/offer/1047102525237.html?fromkv=cbuPcPlugin:imageSearchDrawerCard&sk=consign&spm=a2639h.29135442.offerlist.i0&source=action%23offerItem%3Borigin%23www.chanmama.com&amug_biz=oneself&amug_fl_src=awakeId_982",
+          "page_title": "森林跑跑小羊狐狸小熊可爱猫咪毛绒玩具公仔哈士奇玩偶布娃娃 - 阿里巴巴",
+          "tag": "button",
+          "text": "穿衣款哈士奇",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:23",
+          "type": "click",
+          "url": "https://detail.1688.com/offer/1047102525237.html?fromkv=cbuPcPlugin:imageSearchDrawerCard&sk=consign&spm=a2639h.29135442.offerlist.i0&source=action%23offerItem%3Borigin%23www.chanmama.com&amug_biz=oneself&amug_fl_src=awakeId_982",
+          "page_title": "森林跑跑小羊狐狸小熊可爱猫咪毛绒玩具公仔哈士奇玩偶布娃娃 - 阿里巴巴",
+          "tag": "button",
+          "text": "裸款哈士奇",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:28",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "button",
+          "text": "close",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:28",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "span",
+          "text": "链接铺货",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:29",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=home",
+          "page_title": "晓风搬家上货",
+          "tag": "textarea",
+          "text": "请输入商品详情链接，支持批量上传以下格式，多个链接请换行 1、商品链接，新标题 例如：https://detail.1688.com/offer/651234566292.html，2024新上市衬衫男 2、商品链接$$新标题 例如：htt",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:29",
+          "type": "route",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=home",
+          "page_title": "晓风搬家上货",
+          "tag": "page",
+          "text": "晓风搬家上货",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:30",
+          "type": "change",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=home",
+          "page_title": "晓风搬家上货",
+          "tag": "textarea",
+          "text": "请输入商品详情链接，支持批量上传以下格式，多个链接请换行 1、商品链接，新标题 例如：https://detail.1688.com/offer/651234566292.html，2024新上市衬衫男 2、商品链接$$新标题 例如：htt",
+          "input": "https://detail.1688.com/offer/1047102525237.html?fromkv=cbuPcPlugin:imageSearchDrawerCard&sk=consign&spm=a2639h.29135442"
+        },
+        {
+          "time": "2026-12-09 23:21:30",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=home",
+          "page_title": "晓风搬家上货",
+          "tag": "div",
+          "text": "已签署 商品铺货承诺书 ，请遵守平台相关规范，使用者请获取授权后再进行商品铺货。 请确认并同意用户 服务协议 、 隐私政策",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:30",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=home",
+          "page_title": "晓风搬家上货",
+          "tag": "button",
+          "text": "开始铺货预览",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:42",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=home",
+          "page_title": "晓风搬家上货",
+          "tag": "button",
+          "text": "打开铺货预览列表",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:42",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=newpreview",
+          "page_title": "晓风搬家上货",
+          "tag": "button",
+          "text": "单店铺货 （1）",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:43",
+          "type": "route",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=newpreview",
+          "page_title": "晓风搬家上货",
+          "tag": "page",
+          "text": "晓风搬家上货",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:43",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=newpreview",
+          "page_title": "晓风搬家上货",
+          "tag": "button",
+          "text": "打开上货记录，查看记录",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:44",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "div",
+          "text": "关闭",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:44",
+          "type": "route",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "page",
+          "text": "晓风搬家上货",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:47",
+          "type": "route",
+          "url": "https://op.jinritemai.com/open/component/universal",
+          "page_title": "",
+          "tag": "page",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:47",
+          "type": "route",
+          "url": "https://air.1688.com/kapp/channel-fe/distribution-agent-web/ai",
+          "page_title": "新对话",
+          "tag": "page",
+          "text": "新对话",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:48",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "button",
+          "text": "close",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:48",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "div",
+          "text": "关闭",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:50",
+          "type": "route",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "page",
+          "text": "晓风搬家上货",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:50",
+          "type": "route",
+          "url": "https://op.jinritemai.com/open/component/universal",
+          "page_title": "",
+          "tag": "page",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:50",
+          "type": "route",
+          "url": "https://air.1688.com/kapp/channel-fe/distribution-agent-web/ai",
+          "page_title": "新对话",
+          "tag": "page",
+          "text": "新对话",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:51",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "button",
+          "text": "继续铺货",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:21:52",
+          "type": "route",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=newpreview",
+          "page_title": "晓风搬家上货",
+          "tag": "page",
+          "text": "晓风搬家上货",
+          "input": ""
+        }
+      ]
+    },
+    {
+      "session_id": "20261209_232452",
+      "started_at": "2026-12-09T23:24:52",
+      "ended_at": "2026-12-09T23:25:14",
+      "matched_rule": "ext:xfdyorder.zzbtool.com",
+      "window_titles": [
+        "晓风搬家上货"
+      ],
+      "event_count": 3,
+      "raw_keyframe_count": 3,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_232452.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_232452\\232457_0003_route.png",
+          "timestamp": "23:24:57",
+          "event_type": "route",
+          "page_title": "晓风搬家上货",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "element_text": "晓风搬家上货",
+          "input_value": ""
+        }
+      ],
+      "events": [
+        {
+          "time": "2026-12-09 23:24:53",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=newpreview",
+          "page_title": "晓风搬家上货",
+          "tag": "button",
+          "text": "单店铺货 （1）",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:24:55",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=newpreview",
+          "page_title": "晓风搬家上货",
+          "tag": "button",
+          "text": "打开上货记录，查看记录",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:24:57",
+          "type": "route",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "page",
+          "text": "晓风搬家上货",
+          "input": ""
+        }
+      ]
+    },
+    {
+      "session_id": "20261209_232649",
+      "started_at": "2026-12-09T23:26:49",
+      "ended_at": "2026-12-09T23:30:27",
+      "matched_rule": "ext:xfdyorder.zzbtool.com",
+      "window_titles": [
+        "晓风搬家上货",
+        "新对话",
+        "晓风搬家上货",
+        "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据 和另外 5 个页面 - 个人 - Microsoft​ Edge",
+        "抖店",
+        "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据 和另外 5 个页面 - 个人 - Microsoft​ Edge",
+        "至尊宝工具箱",
+        "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据 和另外 5 个页面 - 个人 - Microsoft​ Edge"
+      ],
+      "event_count": 107,
+      "raw_keyframe_count": 111,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_232649.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_232649\\232652_0002_route.png",
+          "timestamp": "23:26:52",
+          "event_type": "route",
+          "page_title": "晓风搬家上货",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "element_text": "晓风搬家上货",
+          "input_value": ""
+        },
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_232649\\232653_0003_route.png",
+          "timestamp": "23:26:53",
+          "event_type": "route",
+          "page_title": "新对话",
+          "url": "https://air.1688.com/kapp/channel-fe/distribution-agent-web/ai",
+          "element_text": "新对话",
+          "input_value": ""
+        },
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_232649\\232703_0008_route.png",
+          "timestamp": "23:27:03",
+          "event_type": "route",
+          "page_title": "抖店",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "element_text": "抖店",
+          "input_value": ""
+        }
+      ],
+      "events": [
+        {
+          "time": "2026-12-09 23:26:50",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "div",
+          "text": "关闭",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:26:52",
+          "type": "route",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "page",
+          "text": "晓风搬家上货",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:26:53",
+          "type": "route",
+          "url": "https://air.1688.com/kapp/channel-fe/distribution-agent-web/ai",
+          "page_title": "新对话",
+          "tag": "page",
+          "text": "新对话",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:26:53",
+          "type": "route",
+          "url": "https://op.jinritemai.com/open/component/universal",
+          "page_title": "",
+          "tag": "page",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:26:55",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "div",
+          "text": "关闭",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:26:59",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "button",
+          "text": "快速编辑",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:00",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "button",
+          "text": "去抖店编辑",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:03",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "page",
+          "text": "抖店",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:04",
+          "type": "click",
+          "url": "https://air.1688.com/kapp/innovateHub/extension-offer-search/imageSearch/offer-viewer-market-fenxiao",
+          "page_title": "",
+          "tag": "i",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:04",
+          "type": "route",
+          "url": "https://tools.zzbtool.com/index.html?t=1796830023654#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "page_title": "至尊宝工具箱",
+          "tag": "page",
+          "text": "至尊宝工具箱",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:06",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/",
+          "page_title": "蝉妈妈抖商选品库_抖音短视频电商选品带货平台 - 蝉妈妈数据",
+          "tag": "a",
+          "text": "正版跑跑小羊小熊兔子毛绒玩偶可爱公仔生日礼物女生圣诞礼物娃娃",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:06",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店 | 分享优价好物 多元电商服务",
+          "tag": "page",
+          "text": "抖店 | 分享优价好物 多元电商服务",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:07",
+          "type": "route",
+          "url": "https://www.chanmama.com/promotionRank/TSX6AU97fatiNcrjohEWgBPnZwDhDlai.html",
+          "page_title": "蝉妈妈官网 - 短视频内容运营与直播电商数据分析平台",
+          "tag": "page",
+          "text": "蝉妈妈官网 - 短视频内容运营与直播电商数据分析平台",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:07",
+          "type": "route",
+          "url": "https://tools.zzbtool.com/index.html?t=1796830026729#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "page_title": "至尊宝工具箱",
+          "tag": "page",
+          "text": "至尊宝工具箱",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:11",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/TSX6AU97fatiNcrjohEWgBPnZwDhDlai.html",
+          "page_title": "正版跑跑小羊小熊兔子毛绒玩偶可爱公仔生日礼物女生圣诞礼物娃娃_抖音商品数据查询与分析 - 蝉妈妈数据",
+          "tag": "div",
+          "text": "复制",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:12",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店 | 分享优价好物 多元电商服务",
+          "tag": "page",
+          "text": "抖店 | 分享优价好物 多元电商服务",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:13",
+          "type": "route",
+          "url": "https://tools.zzbtool.com/index.html?t=1796830032942#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "page_title": "至尊宝工具箱",
+          "tag": "page",
+          "text": "至尊宝工具箱",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:16",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店登录-抖店后台-抖音电商后台",
+          "tag": "input",
+          "text": "手机号码",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:17",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店登录-抖店后台-抖音电商后台",
+          "tag": "input",
+          "text": "手机号码",
+          "input": "13586282015"
+        },
+        {
+          "time": "2026-12-09 23:27:17",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店登录-抖店后台-抖音电商后台",
+          "tag": "input",
+          "text": "手机号码",
+          "input": "13586282015"
+        },
+        {
+          "time": "2026-12-09 23:27:18",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店登录-抖店后台-抖音电商后台",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:18",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店登录-抖店后台-抖音电商后台",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:18",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店登录-抖店后台-抖音电商后台",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:18",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店登录-抖店后台-抖音电商后台",
+          "tag": "div",
+          "text": "发送验证码",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:19",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店登录-抖店后台-抖音电商后台",
+          "tag": "body",
+          "text": "优质流量 自主经营 多种下单渠道选择 精准流量更多单量 手机登录 邮箱登录 发送验证码 登录 收不到验证码 手机号停用或忘记 手机号首次登录即自动注册 其他登录方式 最近登录 登录即代表同意 用户协议 和 隐私条款 入驻指南商家入驻资质资费",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:25",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店登录-抖店后台-抖音电商后台",
+          "tag": "input",
+          "text": "验证码",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:34",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店登录-抖店后台-抖音电商后台",
+          "tag": "div",
+          "text": "优质流量 自主经营 多种下单渠道选择 精准流量更多单量 手机登录 邮箱登录 51S 登录 收不到验证码 手机号停用或忘记 手机号首次登录即自动注册 其他登录方式 最近登录 登录即代表同意 用户协议 和 隐私条款",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:38",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店登录-抖店后台-抖音电商后台",
+          "tag": "input",
+          "text": "手机号码",
+          "input": "15355359275"
+        },
+        {
+          "time": "2026-12-09 23:27:38",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店登录-抖店后台-抖音电商后台",
+          "tag": "input",
+          "text": "手机号码",
+          "input": "15355359275"
+        },
+        {
+          "time": "2026-12-09 23:27:38",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店登录-抖店后台-抖音电商后台",
+          "tag": "input",
+          "text": "验证码",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:40",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店登录-抖店后台-抖音电商后台",
+          "tag": "img",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:27:42",
+          "type": "route",
+          "url": "https://tools.zzbtool.com/index.html?t=1796830062240#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "page_title": "至尊宝工具箱",
+          "tag": "page",
+          "text": "至尊宝工具箱",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:04",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/login/common?code=87b7f7c2d489decbQ2YRBEzv0h0pKiMEaflN_hj&fxg_login_time_start=1796830031828&state=douyin&scopes=mobile%2Cuser_info",
+          "page_title": "抖店登录-抖店后台-抖音电商后台",
+          "tag": "page",
+          "text": "抖店登录-抖店后台-抖音电商后台",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:05",
+          "type": "route",
+          "url": "https://tools.zzbtool.com/index.html?t=1796830085060#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "page_title": "至尊宝工具箱",
+          "tag": "page",
+          "text": "至尊宝工具箱",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:07",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/login/common",
+          "page_title": "抖店登录-抖店后台-抖音电商后台",
+          "tag": "page",
+          "text": "抖店登录-抖店后台-抖音电商后台",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:10",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/mshop/homepage/index",
+          "page_title": "首页",
+          "tag": "page",
+          "text": "首页",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:11",
+          "type": "route",
+          "url": "https://tools.zzbtool.com/index.html?t=1796830091270#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "page_title": "至尊宝工具箱",
+          "tag": "page",
+          "text": "至尊宝工具箱",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:12",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "page",
+          "text": "抖店",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:13",
+          "type": "route",
+          "url": "https://tools.zzbtool.com/index.html?t=1796830092760#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "page_title": "至尊宝工具箱",
+          "tag": "page",
+          "text": "至尊宝工具箱",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:15",
+          "type": "route",
+          "url": "https://buyin.jinritemai.com/login/transfer?login_source=buyin&from_source=doudian_pc_web&mode=1&share_mode=pre",
+          "page_title": "登录中间页",
+          "tag": "page",
+          "text": "登录中间页",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:15",
+          "type": "route",
+          "url": "https://compass.jinritemai.com/login/transfer?login_source=compass&from_source=doudian_pc_web&mode=1&share_mode=pre",
+          "page_title": "登录中间页",
+          "tag": "page",
+          "text": "登录中间页",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:26",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入15-60个字符（8-30个汉字）",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:29",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入15-60个字符（8-30个汉字）",
+          "input": "森林跑跑小羊狐狸小熊可爱猫咪玩具公仔哈士奇玩偶布娃娃生日礼物"
+        },
+        {
+          "time": "2026-12-09 23:28:29",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入15-60个字符（8-30个汉字）",
+          "input": "森林跑跑小羊狐狸小熊可爱猫咪玩具公仔哈士奇玩偶布娃娃生日礼物"
+        },
+        {
+          "time": "2026-12-09 23:28:30",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "img",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:30",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "导购短标题 0/24",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:30",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "svg",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:34",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "其他玩具",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:34",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "span",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:34",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "*类目属性",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:43",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "* 生产企业名称 货号 卡通角色 请选择 版本类型 请选择 适用场景 请选择，最多选5项 生产企业统一社会信用代码 填写内容不得包含非法字符/空格，请重新输入正确编号 尺寸 型号 CCC证书编号 产品标准编号 生产企业地址 请根据商品本体、",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:45",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "国外企业请输入\"000\"",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:45",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "国外企业请输入\"000\"",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:47",
+          "type": "click",
+          "url": "https://detail.1688.com/offer/1047102525237.html?fromkv=cbuPcPlugin:imageSearchDrawerCard&sk=consign&spm=a2639h.29135442.offerlist.i0&source=action%23offerItem%3Borigin%23www.chanmama.com&amug_biz=oneself&amug_fl_src=awakeId_982",
+          "page_title": "森林跑跑小羊狐狸小熊可爱猫咪毛绒玩具公仔哈士奇玩偶布娃娃 - 阿里巴巴",
+          "tag": "div",
+          "text": "河北雄安滚湖商贸有限公司 1年 四星供应商 经营模式 生产厂家 所在地区 河北 容城县 回头率 64% 证照信息 商家口碑 优秀 商品品质 优秀 物流体验 普通 售前服务 优秀 售后服务 优秀",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:49",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "*类目属性 必填项进度 100% 准确填写重点属性信息，预计 转化率+0.2% 重要属性 7/13 品牌 无品牌 可选无品牌。未找到需要的品牌？去申请 产品名称 请输入 * 材质 PP棉 * 玩具类型 其他玩具 * 适用年龄 14周岁以上 ",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:49",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "河北雄安滚湖商贸有限公司"
+        },
+        {
+          "time": "2026-12-09 23:28:49",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "河北雄安滚湖商贸有限公司"
+        },
+        {
+          "time": "2026-12-09 23:28:49",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "*类目属性",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:52",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "button",
+          "text": "从1:1主图智能裁剪",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:28:59",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "button",
+          "text": "一键采纳",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:00",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:00",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "label",
+          "text": "付款减库存",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:00",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "2",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:00",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": "2"
+        },
+        {
+          "time": "2026-12-09 23:29:00",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": "2"
+        },
+        {
+          "time": "2026-12-09 23:29:05",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "button",
+          "text": "发布商品",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:11",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3858658903072048143",
+          "page_title": "抖店",
+          "tag": "span",
+          "text": "返回商家后台",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:11",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/mshop/homepage/index?btm_ppre=a0.b0.c0.d0&btm_pre=a2427.b90384.c49158.d0&btm_show_id=9d8f7f43-e864-4613-b37e-b8972dbc3e0c",
+          "page_title": "首页",
+          "tag": "page",
+          "text": "首页",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:12",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/mshop/homepage/index?btm_ppre=a0.b0.c0.d0&btm_pre=a2427.b90384.c49158.d0&btm_show_id=9d8f7f43-e864-4613-b37e-b8972dbc3e0c",
+          "page_title": "首页",
+          "tag": "div",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:31",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/mshop/homepage/index?btm_ppre=a0.b0.c0.d0&btm_pre=a2427.b90384.c49158.d0&btm_show_id=9d8f7f43-e864-4613-b37e-b8972dbc3e0c",
+          "page_title": "首页",
+          "tag": "div",
+          "text": "单品直降",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:32",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/mshop/homepage/index?btm_ppre=a0.b0.c0.d0&btm_pre=a2427.b90384.c49158.d0&btm_show_id=9d8f7f43-e864-4613-b37e-b8972dbc3e0c",
+          "page_title": "首页",
+          "tag": "a",
+          "text": "优惠券",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:32",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/home?btm_ppre=a2427.b90384.c49158.d0&btm_pre=a2427.b76571.c902327.d871297&btm_show_id=efaf1052-a53a-488e-980a-c28edc3cc86c",
+          "page_title": "优惠券",
+          "tag": "page",
+          "text": "优惠券",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:39",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/home?btm_ppre=a2427.b90384.c49158.d0&btm_pre=a2427.b76571.c902327.d871297&btm_show_id=efaf1052-a53a-488e-980a-c28edc3cc86c",
+          "page_title": "优惠券",
+          "tag": "div",
+          "text": "优惠券活动管理",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:39",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/home?btm_ppre=a2427.b90384.c49158.d0&btm_pre=a2427.b76571.c902327.d871297&btm_show_id=efaf1052-a53a-488e-980a-c28edc3cc86c&tab=manage&list_tab=coupon&data_tab=coupon",
+          "page_title": "优惠券",
+          "tag": "page",
+          "text": "优惠券",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:43",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/home?btm_ppre=a2427.b90384.c49158.d0&btm_pre=a2427.b76571.c902327.d871297&btm_show_id=efaf1052-a53a-488e-980a-c28edc3cc86c&tab=manage&list_tab=coupon&data_tab=coupon",
+          "page_title": "优惠券",
+          "tag": "span",
+          "text": "编辑",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:45",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "抖店",
+          "tag": "page",
+          "text": "抖店",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:47",
+          "type": "route",
+          "url": "https://tools.zzbtool.com/index.html?t=1796830185819#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "page_title": "至尊宝工具箱",
+          "tag": "page",
+          "text": "至尊宝工具箱",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:50",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "button",
+          "text": "添加商品",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:53",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:53",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:53",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:54",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "label",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:54",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:54",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:55",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:55",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:55",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:55",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:55",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:55",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:56",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:56",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:56",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:56",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:56",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:56",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:29:58",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "button",
+          "text": "选择",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:00",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "button",
+          "text": "close",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:02",
+          "type": "route",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "page",
+          "text": "晓风搬家上货",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:03",
+          "type": "route",
+          "url": "https://op.jinritemai.com/open/component/universal",
+          "page_title": "",
+          "tag": "page",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:03",
+          "type": "route",
+          "url": "https://air.1688.com/kapp/channel-fe/distribution-agent-web/ai",
+          "page_title": "新对话",
+          "tag": "page",
+          "text": "新对话",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:04",
+          "type": "click",
+          "url": "https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/aliMovingLink?activeKey=moveList",
+          "page_title": "晓风搬家上货",
+          "tag": "div",
+          "text": "关闭",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:06",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "button",
+          "text": "提交",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:06",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/detail?btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b3111.c0.d0&btm_show_id=1f82ae8a-5b40-4741-ac7b-a8236cf9bb8c&id=7711398302830772520&type=1&pageStatus=3",
+          "page_title": "优惠券",
+          "tag": "div",
+          "text": "提交 取消",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:07",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/home?tab=manage",
+          "page_title": "优惠券",
+          "tag": "page",
+          "text": "优惠券",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:09",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/coupon/home?tab=manage",
+          "page_title": "优惠券",
+          "tag": "div",
+          "text": "单品直降",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:11",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales?btm_ppre=a2427.b8035.c0.d0&btm_pre=a2427.b76571.c902327.d871297&btm_show_id=add804cc-af4e-4dd2-8a5c-02ff4856fc65",
+          "page_title": "单品直降",
+          "tag": "page",
+          "text": "单品直降",
+          "input": ""
+        }
+      ]
+    },
+    {
+      "session_id": "20261209_233032",
+      "started_at": "2026-12-09T23:30:32",
+      "ended_at": "2026-12-09T23:36:39",
+      "matched_rule": "ext:tools.zzbtool.com",
+      "window_titles": [
+        "单品直降",
+        "抖店",
+        "至尊宝工具箱",
+        "抖店",
+        "抖店 和另外 7 个页面 - 个人 - Microsoft​ Edge",
+        "抖店",
+        "抖店 和另外 7 个页面 - 个人 - Microsoft​ Edge",
+        "抖店"
+      ],
+      "event_count": 86,
+      "raw_keyframe_count": 88,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_233032.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_233032\\233037_0002_route.png",
+          "timestamp": "23:30:37",
+          "event_type": "route",
+          "page_title": "抖店",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/detail?refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "element_text": "抖店",
+          "input_value": ""
+        },
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_233032\\233038_0003_route.png",
+          "timestamp": "23:30:38",
+          "event_type": "route",
+          "page_title": "至尊宝工具箱",
+          "url": "https://tools.zzbtool.com/index.html?t=1796830237804#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "element_text": "至尊宝工具箱",
+          "input_value": ""
+        },
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_233032\\233039_0004_route.png",
+          "timestamp": "23:30:39",
+          "event_type": "route",
+          "page_title": "抖店",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "element_text": "抖店",
+          "input_value": ""
+        }
+      ],
+      "events": [
+        {
+          "time": "2026-12-09 23:30:34",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales?btm_ppre=a2427.b8035.c0.d0&btm_pre=a2427.b76571.c902327.d871297&btm_show_id=add804cc-af4e-4dd2-8a5c-02ff4856fc65",
+          "page_title": "单品直降",
+          "tag": "span",
+          "text": "编辑",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:37",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/detail?refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "page",
+          "text": "抖店",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:38",
+          "type": "route",
+          "url": "https://tools.zzbtool.com/index.html?t=1796830237804#/toutiao/couponPageXf?type=1&isHideRunning=1&plugId=aicbobepjgmjcgncdailbejhfcmfagep",
+          "page_title": "至尊宝工具箱",
+          "tag": "page",
+          "text": "至尊宝工具箱",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:39",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "page",
+          "text": "抖店",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:46",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "button",
+          "text": "添加商品",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:49",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:49",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:49",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:49",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:49",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:49",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:50",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:50",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:50",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:50",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:50",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:50",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:51",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:51",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:51",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:52",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:52",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:52",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:52",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "button",
+          "text": "确定",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:55",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "a",
+          "text": "3",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:30:57",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:01",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "4"
+        },
+        {
+          "time": "2026-12-09 23:31:01",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "4"
+        },
+        {
+          "time": "2026-12-09 23:31:01",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "td",
+          "text": "预估普惠到手价- 预估最低到手价-",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:03",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:04",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "5"
+        },
+        {
+          "time": "2026-12-09 23:31:04",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "5"
+        },
+        {
+          "time": "2026-12-09 23:31:04",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "td",
+          "text": "预估普惠到手价- 预估最低到手价-",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:07",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "tr",
+          "text": "轻松熊自嘲熊鼻孔鸡DIY手作chicawa毛绒玩偶书包挂件 ID：3858657743430877344 原价：¥22.56-¥23.68 元 降后价：¥17.56-¥18.68 预估普惠到手价¥17.56-¥18.68 预估最低到手价¥1",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:10",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "tr",
+          "text": "轻松熊自嘲熊鼻孔鸡DIY手作chicawa毛绒玩偶书包挂件 ID：3858657743430877344 原价：¥22.56-¥23.68 元 降后价：¥13.56-¥14.68 预估普惠到手价¥13.56-¥14.68 预估最低到手价¥1",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:14",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "9"
+        },
+        {
+          "time": "2026-12-09 23:31:14",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "9"
+        },
+        {
+          "time": "2026-12-09 23:31:15",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "td",
+          "text": "元 降后价：¥29.4-¥40.6",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:15",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "tr",
+          "text": "轻松熊自嘲熊鼻孔鸡DIY手作chicawa毛绒玩偶书包挂件 ID：3858657743430877344 原价：¥22.56-¥23.68 元 降后价：¥13.56-¥14.68 预估普惠到手价¥13.56-¥14.68 预估最低到手价¥1",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:17",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "8"
+        },
+        {
+          "time": "2026-12-09 23:31:17",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "8"
+        },
+        {
+          "time": "2026-12-09 23:31:17",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "td",
+          "text": "预估普惠到手价¥13.56-¥14.68 预估最低到手价¥12.21-¥13.22",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:17",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "span",
+          "text": "1",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:18",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "6",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:18",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "td",
+          "text": "预估普惠到手价¥14.56-¥15.68 预估最低到手价¥13.11-¥14.12",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:19",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "span",
+          "text": "1",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:19",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "6",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:19",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "td",
+          "text": "预估普惠到手价- 预估最低到手价-",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:20",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "span",
+          "text": "1",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:21",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "6",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:21",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "td",
+          "text": "预估普惠到手价- 预估最低到手价-",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:21",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "span",
+          "text": "1",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:23",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "6",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:23",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "td",
+          "text": "预估普惠到手价- 预估最低到手价-",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:23",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "span",
+          "text": "1",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:24",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "6",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:24",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "td",
+          "text": "预估普惠到手价- 预估最低到手价-",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:25",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "span",
+          "text": "1",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:26",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "6",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:26",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "td",
+          "text": "预估普惠到手价- 预估最低到手价-",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:27",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:47",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "tr",
+          "text": "小草猪公仔可爱粉猪抱枕女生生日礼物玩偶玩具布娃娃生日礼物... ID：3858657131389648906 原价：¥30.4-¥44.4 元 降后价：¥21.4-¥35.4 预估普惠到手价¥21.4-¥35.4 预估最低到手价¥19.26",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:48",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "7"
+        },
+        {
+          "time": "2026-12-09 23:31:48",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "7"
+        },
+        {
+          "time": "2026-12-09 23:31:48",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "div",
+          "text": "预估最低到手价¥19.26-¥31.86",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:50",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:52",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "6"
+        },
+        {
+          "time": "2026-12-09 23:31:52",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "6"
+        },
+        {
+          "time": "2026-12-09 23:31:52",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "td",
+          "text": "元 降后价：¥45.6-¥72.2",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:53",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "tr",
+          "text": "可伸缩站立坐姿鹿麋鹿公仔玩偶摆件圣诞节装饰品布艺生日礼物... ID：3858657715698139243 原价：¥51.6-¥78.2 元 降后价：¥45.6-¥72.2 预估普惠到手价¥36.48-¥57.76 预估最低到手价¥36.",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:53",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:55",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "td",
+          "text": "元 降后价：-",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:31:57",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "5"
+        },
+        {
+          "time": "2026-12-09 23:31:57",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "5"
+        },
+        {
+          "time": "2026-12-09 23:31:57",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "td",
+          "text": "预估普惠到手价- 预估最低到手价-",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:32:00",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:32:00",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "6"
+        },
+        {
+          "time": "2026-12-09 23:32:00",
+          "type": "change",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "input",
+          "text": "请输入",
+          "input": "6"
+        },
+        {
+          "time": "2026-12-09 23:32:00",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "td",
+          "text": "元 降后价：¥29.52-¥48",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:32:05",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "button",
+          "text": "提交",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:32:12",
+          "type": "click",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales/edit?btm_ppre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_pre=a2427.b82049.c0.d0&btm_show_id=4cf45bfc-f5a1-4af5-a024-b2e31bfe97c4&refer=edit&id=7716101201762353451&operate_use_mode=0&from_page=&limit_stock_type=1&btm_ppre=a2427.b76571.c902327.d871297&btm_pre=a2427.b0290.c26445.operation_edit_7716101201762353451&btm_show_id=eff5865e-a96e-4708-8d5c-70ff1f83a3b6",
+          "page_title": "抖店",
+          "tag": "button",
+          "text": "仍要创建",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:32:13",
+          "type": "route",
+          "url": "https://fxg.jinritemai.com/ffa/marketing/tools/limitsales?btm_ppre=a2427.b82049.c0.d0&btm_pre=a2427.b21328.c0.d0&btm_show_id=c110f926-e8df-42bb-9511-b5c4d2d20baa",
+          "page_title": "单品直降",
+          "tag": "page",
+          "text": "单品直降",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:32:16",
+          "type": "click",
+          "url": "https://detail.1688.com/offer/1047102525237.html?fromkv=cbuPcPlugin:imageSearchDrawerCard&sk=consign&spm=a2639h.29135442.offerlist.i0&source=action%23offerItem%3Borigin%23www.chanmama.com&amug_biz=oneself&amug_fl_src=awakeId_982",
+          "page_title": "森林跑跑小羊狐狸小熊可爱猫咪毛绒玩具公仔哈士奇玩偶布娃娃 - 阿里巴巴",
+          "tag": "span",
+          "text": "收藏(22)",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:32:17",
+          "type": "click",
+          "url": "https://detail.1688.com/offer/1047102525237.html?fromkv=cbuPcPlugin:imageSearchDrawerCard&sk=consign&spm=a2639h.29135442.offerlist.i0&source=action%23offerItem%3Borigin%23www.chanmama.com&amug_biz=oneself&amug_fl_src=awakeId_982",
+          "page_title": "森林跑跑小羊狐狸小熊可爱猫咪毛绒玩具公仔哈士奇玩偶布娃娃 - 阿里巴巴",
+          "tag": "body",
+          "text": "收藏关注 足迹 采购车 订单 消息 简体中文 首页 1688官方采购助手 官方插件，更安全、更稳定、更好用 商品 类目 毛绒公仔、玩偶、娃娃 上架时间 2026-04-25 月成交 400+ 月代销 10+ 年成交件数 1000+ 年成交笔",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:32:21",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/TSX6AU97fatiNcrjohEWgBPnZwDhDlai.html",
+          "page_title": "正版跑跑小羊小熊兔子毛绒玩偶可爱公仔生日礼物女生圣诞礼物娃娃_抖音商品数据查询与分析 - 蝉妈妈数据",
+          "tag": "button",
+          "text": "",
+          "input": ""
+        },
+        {
+          "time": "2026-12-09 23:32:22",
+          "type": "click",
+          "url": "https://www.chanmama.com/promotionRank/TSX6AU97fatiNcrjohEWgBPnZwDhDlai.html",
+          "page_title": "正版跑跑小羊小熊兔子毛绒玩偶可爱公仔生日礼物女生圣诞礼物娃娃_抖音商品数据查询与分析 - 蝉妈妈数据",
+          "tag": "button",
+          "text": "确认",
+          "input": ""
+        }
+      ]
+    },
+    {
+      "session_id": "20261209_233703",
+      "started_at": "2026-12-09T23:37:03",
+      "ended_at": "2026-12-09T23:38:39",
+      "matched_rule": "keyword:抖店",
+      "window_titles": [
+        "抖店盈利实战：从1到10 降本增利核心课 - 精品课程 和另外 3 个页面 - 个人 - Microsoft​ Edge"
+      ],
+      "event_count": 0,
+      "raw_keyframe_count": 2,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_233703.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_233703\\233703_0001.png",
+          "timestamp": "233703",
+          "event_type": "visual_frame",
+          "page_title": "",
+          "url": "",
+          "element_text": "",
+          "input_value": ""
+        }
+      ],
+      "events": []
+    },
+    {
+      "session_id": "20261209_234208",
+      "started_at": "2026-12-09T23:42:08",
+      "ended_at": "2026-12-09T23:42:47",
+      "matched_rule": "keyword:抖店",
+      "window_titles": [
+        "抖店盈利实战：从1到10 降本增利核心课 - 精品课程 和另外 3 个页面 - 个人 - Microsoft​ Edge",
+        "抖店盈利实战：从1到10 降本增利核心课 - 精品课程 和另外 4 个页面 - 个人 - Microsoft​ Edge"
+      ],
+      "event_count": 0,
+      "raw_keyframe_count": 3,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_234208.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_234208\\234208_0001.png",
+          "timestamp": "234208",
+          "event_type": "visual_frame",
+          "page_title": "",
+          "url": "",
+          "element_text": "",
+          "input_value": ""
+        }
+      ],
+      "events": []
+    },
+    {
+      "session_id": "20261209_234317",
+      "started_at": "2026-12-09T23:43:17",
+      "ended_at": "2026-12-09T23:43:41",
+      "matched_rule": "keyword:抖店",
+      "window_titles": [
+        "抖店精细化运营实战营 - 实战派 和另外 2 个页面 - 个人 - Microsoft​ Edge",
+        "抖店盈利实战：从1到10 降本增利核心课 - 精品课程 和另外 2 个页面 - 个人 - Microsoft​ Edge"
+      ],
+      "event_count": 0,
+      "raw_keyframe_count": 3,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_234317.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_234317\\234317_0001.png",
+          "timestamp": "234317",
+          "event_type": "visual_frame",
+          "page_title": "",
+          "url": "",
+          "element_text": "",
+          "input_value": ""
+        }
+      ],
+      "events": []
+    },
+    {
+      "session_id": "20261209_234343",
+      "started_at": "2026-12-09T23:43:43",
+      "ended_at": "2026-12-09T23:45:23",
+      "matched_rule": "keyword:抖店",
+      "window_titles": [
+        "抖店盈利实战：从1到10 降本增利核心课 - 精品课程 和另外 2 个页面 - 个人 - Microsoft​ Edge"
+      ],
+      "event_count": 0,
+      "raw_keyframe_count": 5,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_234343.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_234343\\234343_0001.png",
+          "timestamp": "234343",
+          "event_type": "visual_frame",
+          "page_title": "",
+          "url": "",
+          "element_text": "",
+          "input_value": ""
+        }
+      ],
+      "events": []
+    },
+    {
+      "session_id": "20261209_234539",
+      "started_at": "2026-12-09T23:45:39",
+      "ended_at": "2026-12-09T23:46:05",
+      "matched_rule": "keyword:抖店",
+      "window_titles": [
+        "抖店盈利实战：从1到10 降本增利核心课 - 精品课程 和另外 2 个页面 - 个人 - Microsoft​ Edge"
+      ],
+      "event_count": 0,
+      "raw_keyframe_count": 4,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_234539.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_234539\\234539_0001.png",
+          "timestamp": "234539",
+          "event_type": "visual_frame",
+          "page_title": "",
+          "url": "",
+          "element_text": "",
+          "input_value": ""
+        }
+      ],
+      "events": []
+    },
+    {
+      "session_id": "20261209_234611",
+      "started_at": "2026-12-09T23:46:11",
+      "ended_at": "2026-12-09T23:50:51",
+      "matched_rule": "keyword:抖店",
+      "window_titles": [
+        "抱抱玩具屋 · 抖店运营与妙手利润日报 (2026-12-08) 和另外 3 个页面 - 个人 - Microsoft​ Edge",
+        "抖店盈利实战：从1到10 降本增利核心课 - 精品课程 和另外 3 个页面 - 个人 - Microsoft​ Edge",
+        "抱抱玩具屋 · 抖店运营与妙手利润日报 (2026-12-08) 和另外 3 个页面 - 个人 - Microsoft​ Edge",
+        "抖店盈利实战：从1到10 降本增利核心课 - 精品课程 和另外 3 个页面 - 个人 - Microsoft​ Edge",
+        "抱抱玩具屋 · 抖店运营与妙手利润日报 (2026-12-08) 和另外 3 个页面 - 个人 - Microsoft​ Edge",
+        "抖店盈利实战：从1到10 降本增利核心课 - 精品课程 和另外 3 个页面 - 个人 - Microsoft​ Edge"
+      ],
+      "event_count": 0,
+      "raw_keyframe_count": 17,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_234611.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_234611\\234611_0001.png",
+          "timestamp": "234611",
+          "event_type": "visual_frame",
+          "page_title": "",
+          "url": "",
+          "element_text": "",
+          "input_value": ""
+        }
+      ],
+      "events": []
+    },
+    {
+      "session_id": "20261209_235201",
+      "started_at": "2026-12-09T23:52:01",
+      "ended_at": "2026-12-09T23:53:12",
+      "matched_rule": "keyword:抖店",
+      "window_titles": [
+        "抖店盈利实战：从1到10 降本增利核心课 - 精品课程 和另外 3 个页面 - 个人 - Microsoft​ Edge"
+      ],
+      "event_count": 0,
+      "raw_keyframe_count": 4,
+      "video_path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\recordings\\2026-12-09\\20261209_235201.mp4",
+      "selected_frames": [
+        {
+          "path": "D:\\Desktop\\FMajor\\抖店\\doudian_master\\data\\monitor\\keyframes\\2026-12-09\\20261209_235201\\235201_0001.png",
+          "timestamp": "235201",
+          "event_type": "visual_frame",
+          "page_title": "",
+          "url": "",
+          "element_text": "",
+          "input_value": ""
+        }
+      ],
+      "events": []
+    }
+  ]
+}

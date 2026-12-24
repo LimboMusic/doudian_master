@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>抱抱玩具屋 · 3:4 主图优化与同行同屏对比看板（2026-12-21）</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #ef4444;
+    --amber: #f59e0b;
+    --green: #10b981;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif; background: #f1f5f9; color: var(--text); line-height: 1.55; }
+  header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; padding: 26px 32px; }
+  header h1 { font-size: 24px; margin-bottom: 6px; }
+  header p { color: #cbd5e1; font-size: 14px; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 24px; }
+  .tabs { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+  .tab-btn { padding: 12px 20px; border: 2px solid #cbd5e1; background: #fff; border-radius: 10px; cursor: pointer; font-size: 15px; font-weight: 700; color: #334155; transition: all .15s; }
+  .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .toggle-box { margin-left: auto; display: flex; align-items: center; gap: 10px; background: #fff; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; font-weight: 600; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .alert { padding: 16px 20px; border-radius: 12px; margin-bottom: 20px; font-size: 14px; border-left: 5px solid; }
+  .alert-danger { background: #fef2f2; border-color: #dc2626; color: #7f1d1d; }
+  .alert-warn { background: #fffbeb; border-color: #d97706; color: #78350f; }
+  .alert h3 { margin-bottom: 6px; font-size: 16px; }
+  .metrics-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .metric { background: #fff; padding: 16px; border-radius: 12px; border: 1px solid var(--border); }
+  .metric .label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .metric .val { font-size: 22px; font-weight: 800; }
+  .metric .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .val.red { color: #dc2626; }
+  .val.amber { color: #d97706; }
+  .val.green { color: #059669; }
+  .trend-box { background: #fff; padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 22px; }
+  .trend-bars { display: flex; align-items: flex-end; gap: 14px; height: 120px; margin-top: 14px; padding-top: 16px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+  .bar { width: 100%; max-width: 56px; border-radius: 6px 6px 0 0; background: #3b82f6; position: relative; transition: height .2s; }
+  .bar.drop { background: #ef4444; }
+  .bar.flat { background: #f59e0b; }
+  .bar-val { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .bar-lbl { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .section-title { font-size: 18px; font-weight: 800; margin: 22px 0 12px; display: flex; align-items: center; gap: 8px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  @media (max-width: 1100px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .grid-4 { grid-template-columns: 1fr; } }
+  .card { background: #fff; border-radius: 14px; overflow: hidden; border: 2px solid var(--border); box-shadow: 0 2px 8px rgba(15,23,42,.05); display: flex; flex-direction: column; }
+  .card.ours { border-color: #ef4444; box-shadow: 0 6px 18px rgba(239,68,68,.14); }
+  .card.old { border-color: #94a3b8; }
+  .img-wrap { position: relative; width: 100%; aspect-ratio: 3 / 4; background: #e2e8f0; overflow: hidden; }
+  .img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .badge { position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; color: #fff; background: rgba(15,23,42,.85); }
+  .badge.red { background: #dc2626; }
+  .badge.green { background: #059669; }
+  /* Simulated Douyin Mall bottom-left price overlay */
+  .dy-overlay { display: none; position: absolute; left: 8px; bottom: 8px; background: rgba(239,68,68,.92); color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 800; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  body.show-dy .dy-overlay { display: block; }
+  .card-body { padding: 12px 14px; flex: 1; }
+  .card-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .card-sub { font-size: 12px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); font-size: 13px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: #f8fafc; font-weight: 700; color: #334155; }
+  code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 12px; word-break: break-all; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px 0 36px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>抱抱玩具屋 · 多源数据驱动 3:4 主图优化与同行同屏对比看板</h1>
+  <p>生成日期：2026-12-21 ｜ 数据截止：电商罗盘 2026-12-20 完整日 + Android 真机抖音商城 L2 实时瀑布流 ｜ 只读审图看板（未修改任何线上商品）</p>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('p2', this)">🐕 标的 2：伯尔尼小狗公仔（3858482128727704002 · 0点击主攻）</button>
+    <button class="tab-btn" onclick="switchTab('p1', this)">🐑 标的 1：2027羊年小羊挂件（3859216905273475121 · 滞涨拐点）</button>
+    <label class="toggle-box">
+      <input type="checkbox" id="dyToggle" onchange="document.body.classList.toggle('show-dy', this.checked)" />
+      模拟抖音商城左下角价格标安全区
+    </label>
+  </div>
+
+  <!-- TAB 1: Bernese Dog -->
+  <div id="p2" class="panel active">
+    <div class="alert alert-danger">
+      <h3>🚨 最高级别排雷发现（货不对板 + JOOKI 捉趣商标侵权双高危）</h3>
+      <p><strong>1. 根本不是双肩包！</strong> 标题写满「狗狗包 / 公仔包 / 收纳双肩包」，但 1688 原货源（<code>1089262038592</code>）背面实拍与规格表铁证显示：实物是 <strong>25cm 坐姿纯毛绒小狗公仔（背面无背带、无拉链、无收纳口）</strong>！买家搜双肩包看到公仔直接 0 点击，若强行画成书包必炸 100% 品退！</p>
+      <p style="margin-top:6px;"><strong>2. 商标侵权风险！</strong> 旧首图带有 <code>JOOKI 捉趣</code> 商标 Logo（1:1 裁切甚至被切成 <code>OOKI</code>），而官旗「捉趣玩具旗舰店」就在抖音同词热销 6000+！以下 3 版新图已 <strong>100% 去除第三方 Logo、100% 忠于 25cm 纯毛绒实物</strong>；若决定保留测试，<strong>必须同步修改标题去掉「双肩包/狗狗包」词</strong>！</p>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric"><div class="label">近7天曝光 / 点击（12/13-12/19）</div><div class="val red">52 / 0</div><div class="sub">CTR 0.00% · 0 成交</div></div>
+      <div class="metric"><div class="label">昨日最新（2026-12-20）</div><div class="val red">1 曝光（↓95%）</div><div class="sub">0 点击 · 流量已被算法回收</div></div>
+      <div class="metric"><div class="label">原价 / 活动状态</div><div class="val">¥36.20</div><div class="sub">参加活动中（只改图不动价）</div></div>
+      <div class="metric"><div class="label">1688 货源核验（ERP）</div><div class="val amber">1089262038592</div><div class="sub">容城县铭趣毛绒玩具店 · 25cm坐高无礼盒</div></div>
+    </div>
+
+    <div class="trend-box">
+      <strong>日级曝光趋势（12-15 → 12-20）</strong>
+      <div class="trend-bars">
+        <div class="bar-col"><div class="bar-val">3</div><div class="bar" style="height:15%"></div><div class="bar-lbl">12-15</div></div>
+        <div class="bar-col"><div class="bar-val">14</div><div class="bar" style="height:70%"></div><div class="bar-lbl">12-18</div></div>
+        <div class="bar-col"><div class="bar-val">20</div><div class="bar flat" style="height:100%"></div><div class="bar-lbl">12-19 (0点)</div></div>
+        <div class="bar-col"><div class="bar-val">1</div><div class="bar drop" style="height:8%"></div><div class="bar-lbl">12-20 (↓95%)</div></div>
+      </div>
+    </div>
+
+    <div class="section-title">📱 3:4 抖音商城同屏对比：上排 L2 实时竞品 + 旧图 ｜ 下排我方 3 版全新 100% 忠于实物主图</div>
+    <div class="grid-4">
+      <div class="card">
+        <div class="img-wrap"><img src="../assets/main_images/3858482128727704002/competitors/comp2_zhuoqu_xmas_29.9_6000plus.jpg" /><span class="badge">L2 官旗爆款</span><span class="dy-overlay">¥29.9</span></div>
+        <div class="card-body"><div class="card-title">捉趣玩具旗舰店 · ¥29.9</div><div class="card-sub">已售 6000+ ｜ 圣诞红底强氛围 + 顶部卖点条</div></div>
+      </div>
+      <div class="card">
+        <div class="img-wrap"><img src="../assets/main_images/3858482128727704002/competitors/comp7_greenparty_39.9_10wplus.jpg" /><span class="badge">L2 大盘爆款</span><span class="dy-overlay">¥39.9</span></div>
+        <div class="card-body"><div class="card-title">绿光派对官旗 · ¥39.9</div><div class="card-sub">已售 10万+ ｜ 阳光户外场景 + 双狗互动 + 圆角卖点标</div></div>
+      </div>
+      <div class="card">
+        <div class="img-wrap"><img src="../assets/main_images/3858482128727704002/competitors/comp6_girl_hug_38.61.jpg" /><span class="badge">L2 高价种草</span><span class="dy-overlay">¥38.61</span></div>
+        <div class="card-body"><div class="card-title">呆萌伯尔尼小狗 · ¥38.61</div><div class="card-sub">真人女生怀抱实拍 ｜ 去公版化 + 真实大小手感锚点</div></div>
+      </div>
+      <div class="card old">
+        <div class="img-wrap"><img src="../assets/main_images/3858482128727704002/我方现用旧图_3比4.jpg" /><span class="badge red">我方现用旧图</span><span class="dy-overlay">¥25.3</span></div>
+        <div class="card-body"><div class="card-title">现用 3:4 首图（CTR 0.00%）</div><div class="card-sub">带 JOOKI 商标风险 + 灰底撞图 ¥24.2 竞店 + 错配双肩包词</div></div>
+      </div>
+
+      <div class="card ours">
+        <div class="img-wrap"><img src="../assets/main_images/3858482128727704002/方案C_原生手捧实拍种草图_3比4.jpg" /><span class="badge green">⭐ 强推首图 · 方案 C</span><span class="dy-overlay">¥25.3</span></div>
+        <div class="card-body"><div class="card-title">方案 C：原生手捧实拍种草</div><div class="card-sub">零广告感小红书风 ｜ 双手实拍建立 25cm 真实尺寸锚点 · 0 Logo</div></div>
+      </div>
+      <div class="card ours">
+        <div class="img-wrap"><img src="../assets/main_images/3858482128727704002/方案A_暖光奶油卧室氛围图_3比4.jpg" /><span class="badge red">⭐ 强推图2 · 方案 A</span><span class="dy-overlay">¥25.3</span></div>
+        <div class="card-body"><div class="card-title">方案 A：暖光奶油卧室氛围</div><div class="card-sub">午后暖光奶油风 ｜ 清晰透出 25cm 坐高与亲肤卷毛 · 左下角留白</div></div>
+      </div>
+      <div class="card ours">
+        <div class="img-wrap"><img src="../assets/main_images/3858482128727704002/方案B_极简棚拍质感尺寸图_3比4.jpg" /><span class="badge red">图3 防品退 · 方案 B</span><span class="dy-overlay">¥25.3</span></div>
+        <div class="card-body"><div class="card-title">方案 B：极简棚拍 + 25cm 标尺</div><div class="card-sub">浅暖棚拍 + 右侧实测 25cm 标尺 ｜ 杜绝预期偏差型品退</div></div>
+      </div>
+      <div class="card">
+        <div class="img-wrap"><img src="../assets/main_images/3858482128727704002/competitors/comp1_hebeiyunxuan_24.2.jpg" /><span class="badge">L2 公版对照</span><span class="dy-overlay">¥24.2</span></div>
+        <div class="card-body"><div class="card-title">河北云选同公版 · ¥24.2</div><div class="card-sub">与我方旧图 100% 相同灰底公版 ｜ 低价内卷惨淡</div></div>
+      </div>
+    </div>
+
+    <div class="section-title">🔗 竞品来源精确溯源表</div>
+    <table>
+      <thead><tr><th>编号</th><th>渠道</th><th>店铺 / 标题</th><th>来源 URL / 入口</th><th>价格与销量口径</th></tr></thead>
+      <tbody>
+        <tr><td>C1</td><td>L2 真机抖音商城</td><td>捉趣玩具旗舰店 · 圣诞节限定伯尔尼</td><td><code>snssdk1128://ec_search?keyword=伯尔尼小狗公仔</code></td><td>¥29.9 / 已售 6000+ 件</td></tr>
+        <tr><td>C2</td><td>L2 真机抖音商城</td><td>绿光派对官旗 · 欢乐小狗毛绒公仔</td><td><code>snssdk1128://ec_search?keyword=伯尔尼小狗公仔</code></td><td>¥39.9 / 已售 10万+ 件</td></tr>
+        <tr><td>C3</td><td>L2 真机抖音商城</td><td>捉趣玩具旗舰店 · 伯尔尼狗狗毛绒</td><td><code>snssdk1128://ec_search?keyword=伯尔尼小狗公仔</code></td><td>¥49.9 / 已售 1000+ 件</td></tr>
+        <tr><td>C4</td><td>L2 真机抖音商城</td><td>呆萌伯尔尼小狗毛绒（女生怀抱实拍）</td><td><code>snssdk1128://ec_search?keyword=伯尔尼小狗公仔</code></td><td>¥38.61（公开展示，无销量标）</td></tr>
+        <tr><td>C5</td><td>L2 真机抖音商城</td><td>河北云选… · 伯尔尼狗狗毛绒玩具</td><td><code>snssdk1128://ec_search?keyword=伯尔尼小狗公仔</code></td><td>¥24.2（同灰底公版图）</td></tr>
+        <tr><td>L4</td><td>1688 原货源</td><td>容城县铭趣毛绒玩具店（ERP 1089262038592）</td><td><code>https://detail.1688.com/offer/1089262038592.html</code></td><td>25cm 坐姿纯公仔，无背带/无礼盒</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TAB 2: Sheep Pendant -->
+  <div id="p1" class="panel">
+    <div class="alert alert-warn">
+      <h3>⚠️ 老杨 ima 风控核查结论：已过上升期，进入「滞涨回落 + 点击归零」换图窗口！</h3>
+      <p>最新 <code>2026-12-20</code> 罗盘数据显示：本品近 3 日曝光为 <strong>12-18: 85 → 12-19: 85（持平）→ 12-20: 81（↓4.71% 回落）</strong>，且 <code>12-20</code> 单日 <strong>81 曝光 0 点击（↓100%）</strong>，近 7 天 CTR 已从 <code>2.27%</code> 跌至 <code>1.87%</code>！</p>
+      <p style="margin-top:6px;">核查抖店后台确认：<strong>12-19 21:19 您拍板保存的「方案 B 多色全家福」目前仍在草稿箱未发布上线</strong>（线上仍跑顶部留白 30%、无金扣旧图）。建议立即核对草稿箱并发布上线（不动原价与活动），同步把被截断的短标题 <code>羊年吉祥物2027软萌钥</code> 补全为 <code>2027羊年软萌小羊挂件</code>，观察 1～2 天后启动动销放大！</p>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric"><div class="label">最新近7天曝光 / 点击（12/14-12/20）</div><div class="val amber">589 / 11</div><div class="sub">CTR 从 2.27% 降至 1.87%</div></div>
+      <div class="metric"><div class="label">昨日最新（2026-12-20）</div><div class="val red">81 曝光 / 0 点击</div><div class="sub">曝光 ↓4.71% · 点击 ↓100%</div></div>
+      <div class="metric"><div class="label">近30天真实成交</div><div class="val green">6 单（净付 ¥257.93）</div><div class="sub">全店除奶芙小羊外唯一接力爆款</div></div>
+      <div class="metric"><div class="label">草稿箱状态</div><div class="val amber">方案 B 已存草稿未发</div><div class="sub">线上仍在跑旧图 · 随时可审核发布</div></div>
+    </div>
+
+    <div class="trend-box">
+      <strong>完整日级曝光趋势（12-13 上架 → 12-20 最新）</strong>
+      <div class="trend-bars">
+        <div class="bar-col"><div class="bar-val">73</div><div class="bar" style="height:69%"></div><div class="bar-lbl">12-13</div></div>
+        <div class="bar-col"><div class="bar-val">105</div><div class="bar" style="height:100%"></div><div class="bar-lbl">12-14</div></div>
+        <div class="bar-col"><div class="bar-val">97</div><div class="bar" style="height:92%"></div><div class="bar-lbl">12-15</div></div>
+        <div class="bar-col"><div class="bar-val">59</div><div class="bar" style="height:56%"></div><div class="bar-lbl">12-16</div></div>
+        <div class="bar-col"><div class="bar-val">75</div><div class="bar" style="height:71%"></div><div class="bar-lbl">12-17</div></div>
+        <div class="bar-col"><div class="bar-val">85</div><div class="bar" style="height:81%"></div><div class="bar-lbl">12-18</div></div>
+        <div class="bar-col"><div class="bar-val">85</div><div class="bar flat" style="height:81%"></div><div class="bar-lbl">12-19 (平)</div></div>
+        <div class="bar-col"><div class="bar-val">81</div><div class="bar drop" style="height:77%"></div><div class="bar-lbl">12-20 (0点)</div></div>
+      </div>
+    </div>
+
+    <div class="section-title">📱 3:4 同行与 3 版已就绪候选主图对比（直接复核拍板发布）</div>
+    <div class="grid-4">
+      <div class="card ours">
+        <div class="img-wrap"><img src="../assets/main_images/3859216905273475121/方案B_多色全家福极简功能图_3比4.jpg" /><span class="badge green">⭐ 已存草稿 · 方案 B</span><span class="dy-overlay">¥21.8</span></div>
+        <div class="card-body"><div class="card-title">方案 B：多色全家福极简功能</div><div class="card-sub">4 大主色+围巾款+金扣全展示（12-19 已存草稿待发布）</div></div>
+      </div>
+      <div class="card ours">
+        <div class="img-wrap"><img src="../assets/main_images/3859216905273475121/方案C_原生通勤包包实拍图_3比4.jpg" /><span class="badge red">⭐ 强推图2 · 方案 C</span><span class="dy-overlay">¥21.8</span></div>
+        <div class="card-body"><div class="card-title">方案 C：红粉双羊挂帆布包实拍</div><div class="card-sub">直接对标 L2 同款 Top1 场景，强化挂件属性与高颜值种草</div></div>
+      </div>
+      <div class="card ours">
+        <div class="img-wrap"><img src="../assets/main_images/3859216905273475121/方案A_2027羊年国风喜庆首图_3比4.jpg" /><span class="badge red">备选 · 方案 A</span><span class="dy-overlay">¥21.8</span></div>
+        <div class="card-body"><div class="card-title">方案 A：2027 羊年国风喜庆</div><div class="card-sub">强化 2027 羊年吉祥物与金色挂扣，0 虚假礼盒</div></div>
+      </div>
+      <div class="card">
+        <div class="img-wrap"><img src="../assets/main_images/3859216905273475121/同行主图对比看板.jpg" style="object-fit:contain;background:#18181b;" /><span class="badge">完整 L2 对比看板</span></div>
+        <div class="card-body"><div class="card-title">L2 抖音商城全量对比看板</div><div class="card-sub">含天天甄选 ¥9.8 / 蓄光官旗 6000+ / 小樱桃 ¥9.8 与旧图对照</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>抱抱玩具屋 · doudian-main-image 多源主图优化闭环 ｜ 严守红线：100% 忠于实物 · 原生 3:4 · 只改图不动价 · 3~7 天罗盘复盘</footer>
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

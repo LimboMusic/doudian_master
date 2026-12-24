@@ -1,0 +1,55 @@
+# Agent 项目入口
+
+本仓库是 **Agent-first 抖店无货源运营工作台**，统一沉淀店铺规则、运营日报、操作录屏监控、Obsidian 经营日志与高频自动化 Skill。
+
+## 长期记忆：电商经营日志（Obsidian）
+
+- [obsidian-kb/Journal/](obsidian-kb/Journal/README.md) 持续记录用户做电商的完整历程（当日经历、真实困惑、商品/货源踩坑、解决思路与阶段性决策）。
+- **每次与用户讨论店铺运营、日报、选品、货源、体验分、竞品或项目方向时**：
+  1. 必要时先查阅 `obsidian-kb/Journal/` 了解近期背景与历史决策；
+  2. 在对话产生新的困惑、案例、解决点或决策时，主动追加/更新到当日的 `obsidian-kb/Journal/YYYY-MM-DD.md`（遵循 [obsidian-kb/AGENTS.md](obsidian-kb/AGENTS.md) 的 `updated_at` 格式，模板见 `obsidian-kb/_Templates/Journal-Entry.md`），并同步更新 `obsidian-kb/Journal/README.md` 索引。
+
+## 目录结构
+
+```text
+doudian_master/
+├── config/
+│   ├── shop-rules.json          # 店铺经营规则（日报时机、未拍单预警、动销供应商、体验分阈值）
+│   └── monitor-config.json      # 本地监控后端配置（监听域名、录屏与存储路径）
+├── data/
+│   ├── ops_data.db              # SQLite 账本与录屏会话索引
+│   ├── reports/                 # 每日日报（.md / .html / _订单明细.csv / daily_summary.csv）
+│   └── monitor/                 # 监控采集数据（digests/ 纯文本操作轨迹、events/ keyframes/ recordings/ sessions/）
+├── docs/
+│   └── learning_materials/      # 多个不同网站的运营学习资料（如 实战派.md、老杨.md 等）
+├── tools/
+│   ├── daily-report/            # 日报 HTML 看板生成、SQLite 持久化脚本
+│   ├── monitor/                 # 本地录屏与 DOM 事件采集后端 + 浏览器插件
+│   └── mobile/                  # Android 真机 Appium 自动化工具（独立 TypeScript 模块）
+├── obsidian-kb/                 # Obsidian 经营知识库（Journal/ 为核心）
+└── .agents/skills/              # 工作区 Skills
+```
+
+## 可用 Skills
+
+- **每日运营日报与利润分析**：[.agents/skills/doudian-daily-report/SKILL.md](.agents/skills/doudian-daily-report/SKILL.md)（生成日报前必读 `config/shop-rules.json`；默认每天 **13:00** 执行，若当前已过 13:00 且昨日日报尚未生成则直接补跑）
+- **抖音电商罗盘日常巡店与动销决策**：[.agents/skills/doudian-compass-patrol/SKILL.md](.agents/skills/doudian-compass-patrol/SKILL.md)（融合实战派罗盘 SOP 与本店实测口径：全店近 7/14 天曝光趋势与流量池层级、曝光 Top 5 点击率/转化率对照同行水位及 5%/10% 诊断、单品渠道溯源区分搜索精准流与达人泛流量、商品卡流失去向竞店对标、本店 7/30 天成交搜索词 × 行业词精准动销指令）
+- **手机端同行同款巡检**：[.agents/skills/mobile-competitor/SKILL.md](.agents/skills/mobile-competitor/SKILL.md)（按 `config/shop-rules.json` 主力品巡检同款价格带与销量，输出到 `data/reports/competitor/`）
+- **每日操作路径蒸馏与媒体清理**：[.agents/skills/monitor-distill/SKILL.md](.agents/skills/monitor-distill/SKILL.md)（将每日截图/录屏+DOM事件转述为 `data/monitor/digests/YYYY-MM-DD_操作轨迹.md` 并清理大文件；后续 Agent 查阅历史操作优先读 `digests/`）
+- **抖店草稿箱编辑**：[.agents/skills/doudian-draft-edit/SKILL.md](.agents/skills/doudian-draft-edit/SKILL.md)
+- **晓风搬家上货**：[.agents/skills/xiaofeng-uploader/SKILL.md](.agents/skills/xiaofeng-uploader/SKILL.md)
+- **抖店版权与 IP 侵权排雷**：[.agents/skills/doudian-copyright-audit/SKILL.md](.agents/skills/doudian-copyright-audit/SKILL.md)（知识产权违规单复核与 1688 溯源、全店在售/草稿箱版权排雷、0 销量高危品白名单批量下架删除，雷区词库见 `references/ip-blacklist.md`）
+- **三渠道实战选品（蝉妈妈前10页 × 电商罗盘 × 抖音App）**：[doudian-product-selection](.agents/skills/doudian-product-selection/SKILL.md)（支持蝉妈妈双榜最多翻至前 10 页 + 网页版抖店电商罗盘 + 手机抖音 App 三渠道找品，人群风格校验、跨店复核、真机核价、含邮成本倒推、老杨 ima 两轮复核，输出每款含 10+ 维度理由卡片的五段报告与 HTML 看板）
+- **动销率体检与滞销清理**：[doudian-dongxiao-cleanup](.agents/skills/doudian-dongxiao-cleanup/SKILL.md)（基于老杨课程原文 SOP + 本店体验分风控，拉取罗盘 7 天曝光/点击/转化与 30 天订单，按 3 层滞销标准与 7 条白名单红线输出四级清理报告，经用户确认后安全下架/删除死链接，拉升动销率至 30%～40%）
+- **每日动销台账与物流签收追踪**：[doudian-dongxiao-log](.agents/skills/doudian-dongxiao-log/SKILL.md)（每日同步飞书/微信动销联系人、抖店订单号、物流状态与签收时间，幂等写入 `data/抱抱玩具屋_动销记录表.xlsx`，沿用第 8 课三色状态规范并自动计算签收后 15 天截止预警，配合 `/schedule` 每日定时巡检）
+- **新品上架初次定价全流程**：[.agents/skills/doudian-pricing/SKILL.md](.agents/skills/doudian-pricing/SKILL.md)（v2.1 实战闭环：3 层极简决策模型 + 全口径预估净利率≥15%~20%健康线 + 纯 7 折限时商品券避直降锁价 + 单链接引流/利润 SKU 阶梯 + 1688 采购代发版图搜换源；端到端生成 Excel 核算表与交互式 HTML 看板，确认后批量改草稿箱原价并只存草稿）
+- **多源数据驱动主图优化**：[.agents/skills/doudian-main-image/SKILL.md](.agents/skills/doudian-main-image/SKILL.md)（整合抖店/罗盘基线、真机抖音商城瀑布流、蝉妈妈商品卡爆款、1688 货源核验与公开电商图库五大来源，输出带精确网址的竞品溯源表、3:4 同屏对比看板与忠于实物的多版优化主图，沉淀改前基线以便 3~7 天复盘）
+
+## 常用操作约定
+
+- **蝉妈妈自动登录（用户已授权）**：后续在浏览器访问蝉妈妈（`www.chanmama.com`）遇到登录页且账号密码已由浏览器自动填充时，**无需再次询问确认**，可直接勾选「我已阅读并同意蝉妈妈用户协议与隐私政策」左侧复选框并点击「登录」按钮；若点击后出现滑块、图形验证码或短信验证，则暂停交由用户手动完成。
+- **并行与重复性 Subagent 任务优先使用各家快速模型（用户明确偏好）**：遇到长时间、多页翻扫、多方案并行找品或批量重复性任务（如蝉妈妈多页深查、竞店每日 L1/L2 盯梢、批量草稿箱编辑、多品核价/铺货等）时，优先通过 `invoke_subagent` 并行派发，并按当前宿主各家可用模型选用**快速高性价比档**：
+  - 通用 / `browser` Subagent：默认 `flash`（极简任务用 `flash_lite`）；
+  - Gemini 系列：`flash` / `flash_lite` 或 `Gemini Helium (Medium/Low)`；
+  - Claude 系列：`Haiku`（轻量极速）或 `Sonnet`（常规执行）；
+  - GPT / OpenAI 系列：当前可用的快速轻量档（如 `mini` / `nano` / 快速版如 `Luna` 等）。

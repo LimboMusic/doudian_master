@@ -1,0 +1,25 @@
+{
+  "shop_name": "圆仔毛绒乐园",
+  "date": "2026-12-24",
+  "shop_meta": {
+    "id": "JD-09",
+    "score": "待前台核",
+    "style": "治愈陪伴/送女生毛绒 ¥34~90(占75%+)",
+    "url": "https://compass.jinritemai.com",
+    "status": "重点盯防",
+    "first_screen_ids": []
+  },
+  "products": [
+    {
+      "product_id": "3830589784384995551",
+      "title": "哄睡抱抱海豹可爱毛绒玩具床伴抱枕",
+      "cmm_url": "https://haohuo.jinritemai.com/ecommerce/trade/detail/index.html?id=3830589784384995551",
+      "price": 48.0,
+      "sales_raw": "近7天250~500件(转化7.5%~10%)",
+      "card_ratio": 90.0,
+      "review_info": "待真机核",
+      "ip_note": "待图审排雷"
+    }
+  ],
+  "reviews_delta": []
+}

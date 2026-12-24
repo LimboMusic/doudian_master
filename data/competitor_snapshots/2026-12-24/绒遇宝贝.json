@@ -1,0 +1,25 @@
+{
+  "shop_name": "绒遇宝贝",
+  "date": "2026-12-24",
+  "shop_meta": {
+    "id": "JD-10",
+    "score": "待前台核",
+    "style": "冬季帽子围巾小猫/少女抱枕 ¥34~60",
+    "url": "https://compass.jinritemai.com",
+    "status": "活跃观察",
+    "first_screen_ids": []
+  },
+  "products": [
+    {
+      "product_id": "3856941285705384813",
+      "title": "新款冬季帽子小猫咪围巾耳朵毛绒玩偶公仔",
+      "cmm_url": "https://haohuo.jinritemai.com/ecommerce/trade/detail/index.html?id=3856941285705384813",
+      "price": 59.0,
+      "sales_raw": "近7天100~250件(曝光10w~25w)",
+      "card_ratio": 100.0,
+      "review_info": "待真机核",
+      "ip_note": "待图审排雷"
+    }
+  ],
+  "reviews_delta": []
+}

@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "抖店操作记录器 (doudian_monitor)",
+  "version": "1.0.0",
+  "description": "自动记录抖店、电商罗盘、巨量千川与妙手上的页面操作元素与状态，配合本地后端同步录屏截帧。",
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:18765/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "抖店操作记录器",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.jinritemai.com/*",
+        "*://*.chengji-inc.com/*",
+        "*://*.chanmama.com/*",
+        "*://*.kaogujia.com/*",
+        "*://*.feigua.cn/*",
+        "*://*.1688.com/*",
+        "*://1688.com/*",
+        "*://*.zzbtool.com/*",
+        "*://zzbtool.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}

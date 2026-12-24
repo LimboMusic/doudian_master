@@ -1,0 +1,69 @@
+{
+  "project_name": "doudian_monitor",
+  "poll_interval_sec": 2.0,
+  "idle_stop_sec": 15.0,
+  "watch_browsers": [
+    "msedge",
+    "chrome",
+    "firefox",
+    "brave",
+    "safari",
+    "arc"
+  ],
+  "watch_domains": [
+    "fxg.jinritemai.com",
+    "compass.jinritemai.com",
+    "qianchuan.jinritemai.com",
+    "buyin.jinritemai.com",
+    "im.jinritemai.com",
+    "school.jinritemai.com",
+    "chengji-inc.com",
+    "chanmama.com",
+    "kaogujia.com",
+    "feigua.cn",
+    "1688.com",
+    "zzbtool.com"
+  ],
+  "watch_title_keywords": [
+    "抖店",
+    "抖音电商",
+    "电商罗盘",
+    "巨量千川",
+    "精选联盟",
+    "飞鸽",
+    "妙手",
+    "蝉妈妈",
+    "考古加",
+    "飞瓜",
+    "1688",
+    "阿里巴巴",
+    "晓风"
+  ],
+  "server": {
+    "host": "127.0.0.1",
+    "port": 18765,
+    "capture_on_dom_event": true,
+    "min_event_capture_interval_sec": 0.6
+  },
+  "recording": {
+    "fps": 1.0,
+    "record_video": true,
+    "record_audio": false,
+    "draw_cursor": true,
+    "save_keyframes": true,
+    "keyframe_diff_threshold": 0.025,
+    "max_keyframe_width": 1600,
+    "video_crf": 32
+  },
+  "storage": {
+    "base_dir": "data/monitor",
+    "db_path": "data/ops_data.db",
+    "reports_dir": "data/reports",
+    "retention_days": 14
+  },
+  "report": {
+    "default_schedule_hour": 14,
+    "default_schedule_minute": 30,
+    "currency": "CNY"
+  }
+}
