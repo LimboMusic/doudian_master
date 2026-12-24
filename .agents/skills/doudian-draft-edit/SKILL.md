@@ -1,6 +1,6 @@
 ---
 name: doudian-draft-edit
-description: 编辑抖店（fxg.jinritemai.com）草稿箱商品的完整流程——修改标题/短标题、设置无品牌、主图3:4智能裁剪、清理商品详情图（只保留前N张）、采纳满件折扣、保存草稿。全程优先用 javascript_tool 操作 DOM，只在关键节点截图。入口：从晓风搬家上货（xfdyorder.zzbtool.com）上货记录列表 → 点「快速编辑」→ 点「去抖店编辑」进入编辑页。当用户说「编辑草稿」「改抖店草稿箱商品」「加前缀」「清理详情图」「满2件9折」「保存草稿」「从晓风进入」「快速编辑去抖店」等，或者提供了抖店编辑URL（fxg.jinritemai.com/ffa/g/create?product_id=...），就使用本 skill。
+description: 编辑抖店（fxg.jinritemai.com）草稿箱商品的完整流程——修改标题/短标题、设置无品牌、主图3:4智能裁剪、清理商品详情图（只保留前N张）、勾选付款减库存、保存草稿（严禁再设置满2件9折等满件折扣）。全程优先用 javascript_tool 操作 DOM，只在关键节点截图。入口：从晓风搬家上货（xfdyorder.zzbtool.com）上货记录列表 → 点「快速编辑」→ 点「去抖店编辑」进入编辑页。当用户说「编辑草稿」「改抖店草稿箱商品」「加前缀」「清理详情图」「保存草稿」「从晓风进入」「快速编辑去抖店」等，或者提供了抖店编辑URL（fxg.jinritemai.com/ffa/g/create?product_id=...），就使用本 skill。
 metadata:
   author: doudian-master
   domain: 抖店/草稿箱自动化
@@ -312,25 +312,11 @@ return { imgInitial: initial, imgFinal: count, saved };
 
 ---
 
-## 9. 满件折扣 & 订单库存计数（必选「付款减库存」）
+## 9. 订单库存计数（必选「付款减库存」）& 满件折扣红线（严禁设置满 2 件 9 折）
 
 > 🚦 **订单库存计数约定（用户明确要求）**：每条草稿保存前，必须检查页面中的「订单库存计数 / 库存计数」单选框，**一律勾选「付款减库存」**（而非「下单减库存」），防止恶意拍下不付款锁死库存。
-
-> 折扣在编辑页中段，和标题/品牌/主图同一次加载，实测可与无品牌、主图裁剪合并到同一 JS 调用（见下方大批量模板）。
-
-```js
-const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-let node;
-while ((node = walker.nextNode())) {
-  if (node.textContent.trim() === '一键采纳') {
-    node.parentElement.scrollIntoView({ block: 'center' });
-    await new Promise(r => setTimeout(r, 400));
-    node.parentElement.click();
-    break;
-  }
-}
-await new Promise(r => setTimeout(r, 500));
-```
+>
+> 🚫 **满件折扣红线（2026-12-24 用户明确指令，永久生效）**：**后续严禁再点击「一键采纳」或设置「满 2 件 9 折」等任何满件折扣**，避免与纯 7 折商品券或平台立减叠加侵蚀利润。草稿页默认跳过满件折扣模块；若发现已勾选/已开启满 2 件 9 折，须主动取消/关闭。
 
 ---
 
@@ -338,7 +324,7 @@ await new Promise(r => setTimeout(r, 500));
 
 每件商品在编辑页上的操作可压缩为**两次 JS 调用**，大幅减少 token 往返：
 
-**第一次调用（标题+短标题+无品牌+主图+折扣）：**
+**第一次调用（标题+短标题+无品牌+主图，严禁采纳满件折扣）：**
 
 ```js
 function platformLen(str) {
@@ -367,8 +353,7 @@ for (const a of document.querySelectorAll('a')) { if (a.textContent.trim()==='�
 await new Promise(r=>setTimeout(r,600));
 const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); let n;
 while((n=w.nextNode())) { if(n.textContent.trim()==='从1:1主图智能裁剪'){n.parentElement.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,400));n.parentElement.click();await new Promise(r=>setTimeout(r,800));break;} }
-const w2=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); let n2;
-while((n2=w2.nextNode())) { if(n2.textContent.trim()==='一键采纳'){n2.parentElement.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,400));n2.parentElement.click();break;} }
+// 严禁点击「一键采纳」满2件9折
 await new Promise(r=>setTimeout(r,500));
 return { newTitle, titleLen: platformLen(newTitle), shortTitle, shortLen: platformLen(shortTitle) };
 ```
@@ -415,7 +400,7 @@ return { imgInitial:init, imgFinal:cnt, saved: document.body.innerText.includes(
 - 主图3:4：已从1:1智能裁剪 ✓
 - 详情图：最终保留 X 张（原 N 张）
 - 前3张品牌背景：[干净 / 第X张有水印已删除]
-- 满件折扣：满2件9折，折扣价 ¥XX~¥XX ✓
+- 满件折扣：未设置（按红线禁用满2件9折） ✓
 ```
 
 ---
