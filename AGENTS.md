@@ -36,7 +36,7 @@ doudian_master/
 │   └── monitor-config.json      # 本地监控后端配置（监听域名、录屏与存储路径）
 ├── data/
 │   ├── ops_data.db              # SQLite 账本与录屏会话索引
-│   ├── reports/                 # 每日日报（.md / .html / _订单明细.csv / daily_summary.csv）
+│   ├── reports/                 # 每日日报与看板数据（.md / .json / .csv / 可选离线 .html）
 │   └── monitor/                 # 监控采集数据（digests/ 纯文本操作轨迹、events/ keyframes/ recordings/ sessions/）
 ├── docs/
 │   └── learning_materials/      # 多个不同网站的运营学习资料（如 实战派.md、老杨.md 等）
@@ -44,9 +44,31 @@ doudian_master/
 │   ├── daily-report/            # 日报 HTML 看板生成、SQLite 持久化脚本
 │   ├── monitor/                 # 本地录屏与 DOM 事件采集后端 + 浏览器插件
 │   └── mobile/                  # Android 真机 Appium 自动化工具（独立 TypeScript 模块）
+├── workbench/                   # 本地 React 实时运营工作台（端口 4180，npm run workbench 启动，SSE 监听 data/ 自动刷新）
 ├── obsidian-kb/                 # Obsidian 经营知识库（Journal/ 为核心）
 └── .agents/skills/              # 工作区 Skills
 ```
+
+## 本地实时工作台与 JSON-first 看板输出规范
+
+- **本地 React 实时运营工作台（`workbench/`）**：
+  - 监听地址：`http://127.0.0.1:4180`（在工作区根目录执行 `npm run workbench` 启动）。
+  - 通过 SSE 实时监听 `data/`（含 `data/reports/`）文件变动并自动刷新界面，支持经营日报、主图优化 3:4 对比网格、新品上架交互式调价试算等模块。
+- **JSON-first 看板输出规范**：
+  - 运营 Skill（如主图优化、新品定价、每日日报）**优先输出标准化的轻量 JSON**（以及必要的 `.csv` / `.md`），由 React 工作台直接实时渲染与交互试算；
+  - **不再每次手写数百行整页静态 `.html`**，仅在用户明确需要单文件离线分享或存档时才额外导出 `.html`（日报的 `generate_html_report.py` 保留作离线存档/兼容选项）。
+- **📌 多加图 + 多加链接（全 Skill 通用硬规范）**：
+  - **尽量加图**：凡涉及商品、SKU、竞品、主图、违规凭证或巡检结果，JSON 与 Markdown 报告中必须尽量附带商品首图、方案图或真机/后台截图（统一存放在 `data/assets/` 对应子目录，如 `data/assets/main_images/<product_id>/`、`data/assets/competitor/`、`data/assets/audit/`；JSON 中统一用 `/api/file?path=assets/...`（相对 `data/` 目录）或外链 URL 引用，Markdown 中用相对路径或工作台 `/api/file?path=...` 引用，供 React 工作台直接渲染与灯箱放大）。
+  - **尽量加链接**：严禁只写商品名、孤立 ID 或平台名，必须附完整可点击 `https://...` URL：
+    - **抖店商品直达链接**：至少附抖店编辑页 `https://fxg.jinritemai.com/ffa/g/create?product_id=<id>`，按场景补充罗盘单品 `https://compass.jinritemai.com/shop/product-detail?product_id=<id>`、C端商品页 `https://haohuo.jinritemai.com/ecommerce/trade/detail/index.html?id=<id>`、蝉妈妈 `https://www.chanmama.com/promotionDetail/<id>`；
+    - **货源 / 竞品 / 后台链接**：1688 主源与备源（`https://detail.1688.com/offer/<offer_id>.html`）、竞店/竞品页、罗盘/妙手/售后/违规单/晓风后台页均须附完整可点击 URL（Markdown 使用标准 `[名称](url)`，JSON 使用独立 `url` / `source_url` / `backup_source_urls` / `competitor_url` 字段）。
+- **🔗 精确直达 URL 规范（Agent 汇报必附）**：
+  - 工作台支持完整 URL 路由与精确深链（刷新保持状态、直开对应报告/商品）。以后 Agent 跑完日报、选品、定价、主图、罗盘巡店、滞销清理、版权排雷或同行巡检后，**必须在汇报中给出精确直达该份报告/商品的 `http://127.0.0.1:4180/...` URL**：
+    - 经营日报：`http://127.0.0.1:4180/daily?date=<YYYY-MM-DD>`（例：`/daily?date=2026-12-23`）
+    - 选品中心：`http://127.0.0.1:4180/selection?view=batches&batch=<批次目录或文件名>` 或 `/selection?view=competitors&tab=pools|candidates|snapshots`
+    - 新品定价：`http://127.0.0.1:4180/pricing?file=<YYYY-MM-DD>_新品上架定价看板.json`（可选 `&product=<product_id>` 自动定位高亮）
+    - 主图优化：`http://127.0.0.1:4180/main-image?product=<product_id>`（或 `?file=main_image_optimization_<YYYY-MM-DD>.json`）
+    - 运营报告：`http://127.0.0.1:4180/reports?file=<相对reports路径或文件名>`（可选 `&category=<分类名>`）
 
 ## 可用 Skills
 
@@ -60,8 +82,8 @@ doudian_master/
 - **三渠道实战选品（蝉妈妈前10页 × 电商罗盘 × 抖音App）**：[doudian-product-selection](.agents/skills/doudian-product-selection/SKILL.md)（支持蝉妈妈双榜最多翻至前 10 页 + 网页版抖店电商罗盘 + 手机抖音 App 三渠道找品，人群风格校验、跨店复核、真机核价、含邮成本倒推、老杨 ima 两轮复核，输出每款含 10+ 维度理由卡片的五段报告与 HTML 看板）
 - **动销率体检与滞销清理**：[doudian-dongxiao-cleanup](.agents/skills/doudian-dongxiao-cleanup/SKILL.md)（基于老杨课程原文 SOP + 本店体验分风控，拉取罗盘 7 天曝光/点击/转化与 30 天订单，按 3 层滞销标准与 7 条白名单红线输出四级清理报告，经用户确认后安全下架/删除死链接，拉升动销率至 30%～40%）
 - **每日动销台账与物流签收追踪**：[doudian-dongxiao-log](.agents/skills/doudian-dongxiao-log/SKILL.md)（每日同步飞书/微信动销联系人、抖店订单号、物流状态与签收时间，幂等写入 `data/抱抱玩具屋_动销记录表.xlsx`，沿用第 8 课三色状态规范并自动计算签收后 15 天截止预警，配合 `/schedule` 每日定时巡检）
-- **新品上架初次定价全流程**：[.agents/skills/doudian-pricing/SKILL.md](.agents/skills/doudian-pricing/SKILL.md)（v2.1 实战闭环：3 层极简决策模型 + 全口径预估净利率≥15%~20%健康线 + 纯 7 折限时商品券避直降锁价 + 单链接引流/利润 SKU 阶梯 + 1688 采购代发版图搜换源；端到端生成 Excel 核算表与交互式 HTML 看板，确认后批量改草稿箱原价并只存草稿）
-- **多源数据驱动主图优化**：[.agents/skills/doudian-main-image/SKILL.md](.agents/skills/doudian-main-image/SKILL.md)（整合抖店/罗盘基线、真机抖音商城瀑布流、蝉妈妈商品卡爆款、1688 货源核验与公开电商图库五大来源，输出带精确网址的竞品溯源表、3:4 同屏对比看板与忠于实物的多版优化主图，沉淀改前基线以便 3~7 天复盘）
+- **新品上架初次定价全流程**：[.agents/skills/doudian-pricing/SKILL.md](.agents/skills/doudian-pricing/SKILL.md)（v2.1 实战闭环：3 层极简决策模型 + 全口径预估净利率≥15%~20%健康线 + 纯 7 折限时商品券避直降锁价 + 单链接引流/利润 SKU 阶梯 + 1688 采购代发版图搜换源；端到端写入 Excel 核算表并输出标准 JSON 看板供 React 工作台实时调价试算，确认后批量改草稿箱原价并只存草稿）
+- **多源数据驱动主图优化**：[.agents/skills/doudian-main-image/SKILL.md](.agents/skills/doudian-main-image/SKILL.md)（整合抖店/罗盘基线、真机抖音商城瀑布流、蝉妈妈商品卡爆款、1688 货源核验与公开电商图库五大来源，输出带精确网址的竞品溯源表、标准 JSON 看板供 React 工作台实时渲染 3:4 同屏对比，以及忠于实物的多版优化主图，沉淀改前基线以便 3~7 天复盘）
 
 ## 常用操作约定
 

@@ -76,13 +76,19 @@ description: 抖音电商罗盘（compass.jinritemai.com）日常巡店、漏斗
    - **节日词节奏**：节日词提前 **3 周** 加在标题靠后位置，节日次日立刻替换为下一节日词（圣诞 → 春节/新年 → 情人节 → 三八女神节）。
 
 ### Step 5：输出结构化巡店报告 & 沉淀经营日志
-1. 在回复中按**五段式结构**清晰输出（若用户要求留档，同步写入 `data/reports/compass_patrol_YYYY-MM-DD.md`）：
+1. 在回复中按**五段式结构**清晰输出（若用户要求留档，同步写入 `data/reports/compass_patrol_YYYY-MM-DD.md`，必要时附标准 JSON 供工作台渲染；汇报必附精确直达 URL：`http://127.0.0.1:4180/reports?file=compass_patrol_<YYYY-MM-DD>.md`）：
    - **一、全店核心大盘与逐日曝光趋势**（含 7/14 天表与拐点）
    - **二、曝光 Top 5 漏斗诊断、单品趋势与流量分布**（含同行水位 vs 5%/10% 判定）
    - **三、商品卡流量流失去向与竞店相似商品拆解**
    - **四、本店成交搜索词 × 行业机会词表**
    - **五、今日/本周可执行动销与优化指令**（明确到 `商品 → 优先级别 → 推荐成交搜索词 → 补单/补坑产/换图动作 → 避坑提醒`）
-2. 将关键结论、异常拐点与行动项同步追加至当日 `obsidian-kb/Journal/YYYY-MM-DD.md` 并更新 `obsidian-kb/Journal/README.md`。
+2. **📌 报告图文与直达链接硬规范（必守）**：
+   - **尽量加图**：曝光 Top 5、流失去向竞品与推荐动销商品尽量附带商品主图/本地缓存主图或关键罗盘截图（统一存入 `data/assets/main_images/<product_id>/` 或 `data/assets/compass/<YYYY-MM-DD>/`，Markdown 引用相对路径/工作台 `/api/file?path=assets/...`，JSON 使用 `image_url` 字段）。
+   - **尽量加链接**：严禁只写商品名或孤立 ID，必须附完整可点击 URL：
+     - 本店曝光 Top 5 与推荐动销商品：同时附 **罗盘单品详情**（`https://compass.jinritemai.com/shop/product-detail?product_id=<id>`）与 **抖店编辑**（`https://fxg.jinritemai.com/ffa/g/create?product_id=<id>`），按需补充 C端商品页（`https://haohuo.jinritemai.com/ecommerce/trade/detail/index.html?id=<id>`）；
+     - 流失去向竞品：附竞店商品页 / C端商品页或蝉妈妈链接（如已提取）；
+     - 报告头部或引用区块保留罗盘四大后台入口（`/shop`、`/shop/merchandise-traffic`、`/shop/traffic-analysis`、`/shop/search/drainage-terms`）直达链接。
+3. 将关键结论、异常拐点与行动项同步追加至当日 `obsidian-kb/Journal/YYYY-MM-DD.md` 并更新 `obsidian-kb/Journal/README.md`。
 
 ---
 

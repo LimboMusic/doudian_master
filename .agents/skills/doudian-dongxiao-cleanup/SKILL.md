@@ -62,8 +62,8 @@ description: 抖店无货源（抱抱玩具屋）动销率体检与滞销商品�
 2. **节奏控制：小批量日常淘汰，严禁一次性大面积删店**
    - 遵循「每天小批量、按数据自然淘汰，淘汰量与上新量大致对等」原则，不一次性清空大比例在售链接，避免店铺权重剧烈波动。
 3. **强制二次确认红线（绝不越权）**
-   - **Step 1（只读采集）**：读取 `config/shop-rules.json`、抖店在售列表与电商罗盘近 7 天商品流量分析（曝光、点击率、转化率、上架天数）+ 近 30 天成交订单明细（剔除已知动销单）。
-   - **Step 2（分级出表）**：生成清理体检报告 `data/reports/dongxiao_cleanup_YYYY-MM-DD.md`，按四组清晰列出每个商品的 `product_id`、标题、上架天数、近 7 天曝光/点击率、近 30 天真实单量、判定理由：
+   - **Step 1（只读采集）**：读取 `config/shop-rules.json`、抖店在售列表与电商罗盘近 7 天商品流量分析（曝光、点击率、转化率、上架天数）+ 近 30 天成交订单明细（剔除已知动销单）；同时尽量采集/关联各候选商品的首图（存入 `data/assets/main_images/<product_id>/` 或 `data/assets/cleanup/`）。
+   - **Step 2（分级出表，加图 + 加链接）**：生成清理体检报告 `data/reports/dongxiao_cleanup_YYYY-MM-DD.md`（按需同步生成 JSON 供工作台渲染；汇报必附精确直达 URL：`http://127.0.0.1:4180/reports?file=dongxiao_cleanup_<YYYY-MM-DD>.md`），按四组清晰列出每个商品的 `product_id`、标题、**商品首图（如有，使用相对路径或 `/api/file?path=assets/...` 引用）**、**快捷直达链接**（抖店编辑 `https://fxg.jinritemai.com/ffa/g/create?product_id=<id>`、罗盘单品 `https://compass.jinritemai.com/shop/product-detail?product_id=<id>`，文首附商品管理列表 `https://fxg.jinritemai.com/ffa/g/list`）、上架天数、近 7 天曝光/点击率、近 30 天真实单量、判定理由，便于在工作台一键核对与处置：
      - 🟢 **白名单保护（绝不动）**
      - 🟡 **待优化观察（有曝光待换主图/调券）**
      - 🟠 **建议下架放仓库（3～4天0曝光 / 7天<30曝光 / 点击率<10%无转化）**

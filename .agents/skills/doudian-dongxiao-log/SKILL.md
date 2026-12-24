@@ -78,12 +78,13 @@ node "d:\Desktop\FMajor\抖店\doudian_master\tools\dongxiao-log\collect_dongxia
 & "C:\Users\Administrator\AppData\Local\Programs\Python\Python311\python.exe" "d:\Desktop\FMajor\抖店\doudian_master\tools\dongxiao-log\update_dongxiao_sheet.py" --upsert-json "<json_path>" --summary
 ```
 
-### Step 4：精简汇报与待办提醒
+### Step 4：精简汇报与待办提醒（加图 + 加链接规范）
 向用户输出简明看板，包含 4 块：
 1. **今日新增动销单**：数量、联系人（渠道）、订单号、商品与金额；
 2. **物流签收预警（最核心）**：列出所有「已签收但未完成」的订单、签收日期、15 天截止日与剩余天数（剩余 ≤3 天标红加急）；
 3. **待补充联系人（微信/其他）**：列出抖店有单但飞书未匹配到的订单，用户直接回复「xxx 是微信名 xxx」即可回写；
 4. **状态更新指令**：提醒用户若某些订单已发提醒或已完成，可直接回复订单尾号或联系人名，由 Agent 批量更新为「已提醒待反馈（黄）」或「已完成（绿）」。
+5. **📌 图文与直达链接要求**：汇报清单与 JSON 中凡涉及商品、1688 货源或订单，尽量附带商品主图或关键物流/订单页截图（如有，存 `data/assets/dongxiao/` 或复用 `data/assets/main_images/<product_id>/`），并附完整可点击链接：关联商品的**抖店编辑链接**（`https://fxg.jinritemai.com/ffa/g/create?product_id=<id>`）、**1688 源链接**（如已知 `https://detail.1688.com/offer/<offer_id>.html`）、抖店订单管理/详情页及评价管理链接（`https://fxg.jinritemai.com/ffa/maftersale/comment`）。
 
 ---
 

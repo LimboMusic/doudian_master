@@ -1,8 +1,8 @@
 // 1688 本地 Playwright 批量「以图搜款」+ 持久化登录审计脚本（零浏览器上传弹窗）
 //
 // 用法：
-//   node tools/1688_audit.mjs --login-only                         # 仅打开登录并持久化 Cookie 到 data/browser_profiles/1688
-//   node tools/1688_audit.mjs --img a.jpg --img b.jpg              # 批量以图搜款（支持多个 --img）
+//   node tools/1688_audit.mjs --login-only                         # 仅打开窗口扫码登录并持久化 Cookie 到 data/browser_profiles/1688
+//   node tools/1688_audit.mjs --img a.jpg --img b.jpg              # 默认无头静默批量以图搜款（不弹前台窗口；需可视化调试时可加 --headed）
 //   node tools/1688_audit.mjs --kw "手工钩织小羊挂件 成品"          # 关键词补搜
 //   node tools/1688_audit.mjs --out data/reports/1688_out.json     # 指定输出 JSON 路径
 //
@@ -37,10 +37,11 @@ function loadEnv(filePath) {
 }
 
 function parseArgs(argv) {
-  const opts = { loginOnly: false, images: [], keywords: [], out: "" };
+  const opts = { loginOnly: false, headed: false, images: [], keywords: [], out: "" };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--login-only") opts.loginOnly = true;
+    else if (a === "--headed") opts.headed = true;
     else if (a === "--img" && argv[i + 1]) opts.images.push(path.resolve(argv[++i]));
     else if (a === "--kw" && argv[i + 1]) opts.keywords.push(argv[++i]);
     else if (a === "--out" && argv[i + 1]) opts.out = path.resolve(argv[++i]);
@@ -60,10 +61,15 @@ async function isLoggedIn(context) {
   );
 }
 
-async function ensureLogin(context, page) {
+async function ensureLogin(context, page, isHeadless = false) {
   if (await isLoggedIn(context)) {
     console.log("[1688] 检测到持久化登录态，跳过登录");
     return true;
+  }
+
+  if (isHeadless) {
+    console.log("[1688] 无头模式下检测到未登录态，请先运行 `node tools/1688_audit.mjs --login-only` 扫码登录一次。");
+    return false;
   }
 
   console.log("[1688] 未登录，已打开登录页——请直接点击右上角「扫码登录」（手机1688/淘宝/支付宝扫码，不触发密码滑块风控）...");
@@ -265,14 +271,15 @@ async function inspectOffer(page, offerUrl) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
+  const useHeadless = !opts.loginOnly && !opts.headed;
   const context = await chromium.launchPersistentContext(PROFILE_DIR, {
     channel: "chrome",
-    headless: false,
+    headless: useHeadless,
     viewport: { width: 1366, height: 860 },
   });
   const page = context.pages()[0] || (await context.newPage());
 
-  const loggedIn = await ensureLogin(context, page);
+  const loggedIn = await ensureLogin(context, page, useHeadless);
   if (opts.loginOnly) {
     console.log("[1688] --login-only 完成，loggedIn =", loggedIn);
     await context.close();

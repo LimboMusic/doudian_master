@@ -60,4 +60,10 @@ description: 抖店统一选品总入口（多 Subagent 并行调度版）。用
 
 ## 固定交付
 
-按 [报告输入和成稿要求](references/report.md) 写本轮 `selection.json`（每款入选品必须包含 `reasons` 字段，从**至少 10 个不同维度**如价格带、销量趋势、适用人群与店铺风格、时间季节、商品卡占比、跨店验证、评价与体验分、1688货源履约、利润护城河、版权/资质风控、SKU阶梯与视觉卖点等罗列选择理由；如有老杨 ima 复核则写入 `ima_review`），并运行 `rtk python -X utf8 .agents/skills/doudian-product-selection/scripts/report.py <selection.json路径>`。在报告目录检查图、链接、数量、金额、每款 10+ 维度理由卡片、老杨 ima 讨论区和五节正文。最终聊天直接展示报告，开头给筛选结果与看板，依次给总表（**总表与汇总回复中必须同时贴出每款商品的「蝉妈妈对标链接（主链+跨店）+ 抖音商品页 + 1688 货源链接」**，严禁只贴 1688 链接而漏掉蝉妈妈链接）、逐款图文、淘汰表、实际过程、老杨 ima 讨论复核、今晚先找哪两款，最后讲清缺口。不要只发附件。按项目约定更新当日 Journal 与索引。
+按 [报告输入和成稿要求](references/report.md) 写本轮 `selection.json`（每款入选品必须包含 `reasons` 字段，从**至少 10 个不同维度**如价格带、销量趋势、适用人群与店铺风格、时间季节、商品卡占比、跨店验证、评价与体验分、1688货源履约、利润护城河、版权/资质风控、SKU阶梯与视觉卖点等罗列选择理由；如有老杨 ima 复核则写入 `ima_review`），并运行 `rtk python -X utf8 .agents/skills/doudian-product-selection/scripts/report.py <selection.json路径>`。`selection.json` 落盘到 `data/reports/competitor/<YYYY-MM-DD>_选品/selection.json`（或 `data/reports/selection/`）后，本地 React 工作台（`http://127.0.0.1:4180/selection?view=batches&batch=<批次目录或文件名>` → **选品中心** Tab；汇报必附该精确直达 URL）会通过 SSE 自动实时渲染完整图文卡片、10+ 维度理由、淘汰表与 ima 复核，无需手动打开静态 HTML。
+
+> **📌 图文与直达链接硬规范（全 Skill 通用）**：
+> - **每款候选品与重点淘汰品都必须尽量加图**：附商品实物实拍图 / 竞品截图 / 真机 SKU 截图（存入本轮报告目录或 `data/assets/selection/<YYYY-MM-DD>/`，JSON 中写入 `image` / `screenshots`，支持工作台/HTML 灯箱放大；含个人地址的隐私截图严禁入图）。
+> - **每款候选品与重点淘汰品都必须附全套可点击直达链接**：总表、卡片与对话汇总回复中，**必须同时并列贴出「蝉妈妈对标链接（主链 + 跨店）」、「抖音 C端商品页 / 竞店主页」与「1688 首选及备源货源链接」**（重点淘汰品也必须附来源链接如蝉妈妈/抖音/1688 URL 及淘汰证据截图），严禁只写商品名、孤立 ID 或只贴 1688 链接而漏掉蝉妈妈/抖音链接。
+
+在报告目录检查图、链接、数量、金额、每款 10+ 维度理由卡片、老杨 ima 讨论区和五节正文。最终聊天直接展示报告，开头给筛选结果与看板，依次给总表、逐款图文、淘汰表、实际过程、老杨 ima 讨论复核、今晚先找哪两款，最后讲清缺口。不要只发附件。按项目约定更新当日 Journal 与索引。

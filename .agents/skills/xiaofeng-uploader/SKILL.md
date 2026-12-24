@@ -70,3 +70,9 @@ metadata:
 ## 7. 调试方法论
 
 照 appium-debug-flow 那套：**先用一次性脚本探路、每步 dump 真实 DOM 看清结构，跑通后再固化**。晓风 DOM 又深又跨域，凭兜底 `tryClick` 猜选择器只会写出又长又脆的代码。找不到元素时优先 dump（截图 + frame HTML + 打印可见 input 的 placeholder），看清再写。
+
+## 8. 铺货结果汇报规范（加图 + 加链接）
+
+凡向用户汇报筛选出的 1688 货源、铺货预览清单或已入草稿箱商品，**必须尽量加图并附完整可点击链接**：
+- **尽量加图**：附商品主图缩略图或铺货关键截图（存入 `data/assets/main_images/<product_id>/` 或 `data/assets/xiaofeng/`，并在汇报中以相对路径或 `/api/file?path=assets/...` 引用）；
+- **尽量加链接**：同时贴出 **1688 源链接**（`https://detail.1688.com/offer/<offer_id>.html`）、**抖店草稿编辑链接**（`https://fxg.jinritemai.com/ffa/g/create?product_id=<id>&entrance=draft`）、**抖店草稿箱列表**（`https://fxg.jinritemai.com/ffa/g/draft`）及对应晓风页面路由（如 `https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/move_list?activeKey=moveList`），严禁只报商品标题或孤立 ID。

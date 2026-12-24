@@ -67,12 +67,12 @@ return items;
 
 若 JS 返回空数组，**退回 `get_page_text`**（token 较多，约 3000–4000），从文本中按格式解析（`ID: <数字>` 后跟 `草稿箱` 的行）。
 
-**只展示"草稿箱"状态**，输出格式：
+**只展示"草稿箱"状态**，输出格式（尽量附商品首图、抖店编辑链接与 1688 源链接）：
 
 ```
-序号 | 商品名（前25字） | 抖店商品ID
-1    | 创意新款洗脸猪猪玩偶...  | 3827035110444762036
-2    | 可爱薯片小猫包包挂件...  | 3827035140450812397
+序号 | 商品名（前25字） | 抖店商品ID | 抖店编辑链接 | 1688源链接 / 主图
+1    | 创意新款洗脸猪猪玩偶...  | 3827035110444762036 | https://fxg.jinritemai.com/ffa/g/create?product_id=3827035110444762036&entrance=draft | ...
+2    | 可爱薯片小猫包包挂件...  | 3827035140450812397 | https://fxg.jinritemai.com/ffa/g/create?product_id=3827035140450812397&entrance=draft | ...
 共 N 条草稿箱待处理
 ```
 
@@ -385,11 +385,13 @@ return { imgInitial:init, imgFinal:cnt, saved: document.body.innerText.includes(
 | 详情图清理 + 保存草稿 | **合并一次 JS 调用**（见§10模板） | ❌（JS 返回 saved=true 验证）|
 | 处理下一条 | navigate 回晓风，重复上述流程 | ❌ |
 
-**全程无需截图**（水印检查可选，请求权限时很慢）。
+**过程可免截图提速，但汇报结果时务必尽量附商品主图（提取首图 URL 或存 `data/assets/main_images/<product_id>/`）及可点击链接**。
 
 ---
 
-## 12. 完成后汇报格式
+## 12. 完成后汇报格式（加图 + 加链接规范）
+
+凡汇报已编辑/待处理的草稿商品，**必须附抖店编辑链接、1688 源链接（若获取到 ERP 编码）以及关键主图/3:4 确认图**：
 
 ```
 ✅ 草稿已保存（2026-06-23 10:53:58）
@@ -401,6 +403,8 @@ return { imgInitial:init, imgFinal:cnt, saved: document.body.innerText.includes(
 - 详情图：最终保留 X 张（原 N 张）
 - 前3张品牌背景：[干净 / 第X张有水印已删除]
 - 满件折扣：未设置（按红线禁用满2件9折） ✓
+- 快捷链接：[抖店编辑](https://fxg.jinritemai.com/ffa/g/create?product_id=<ID>&entrance=draft) | [1688源链接](https://detail.1688.com/offer/<erp_code>.html) | [晓风上货记录](https://xfdyorder.zzbtool.com/zzb_super_goods_xf/index.html#/move_list?activeKey=moveList)
+- 商品主图/截图：![主图](data/assets/main_images/<ID>/main.jpg)（或外链缩略图 URL）
 ```
 
 ---

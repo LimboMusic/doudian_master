@@ -12,7 +12,10 @@
     "mobile:crawl": "node tools/mobile/scripts/mobile-crawl.mjs",
     "mobile:competitor": "node tools/mobile/scripts/mobile-crawl.mjs --watched",
     "mobile:competitor:dry": "node tools/mobile/scripts/mobile-crawl.mjs --watched --dry-run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "workbench:build": "npm --prefix workbench/web run build",
+    "workbench": "node --watch workbench/server/index.mjs",
+    "workbench:dev": "node workbench/server/index.mjs"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

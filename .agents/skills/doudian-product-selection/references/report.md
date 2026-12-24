@@ -1,6 +1,6 @@
 # 选品报告交付约定
 
-在 data/reports/competitor/YYYY-MM-DD_选品/ 下放 selection.json 和可公开的本地商品图。已有报告时另建带时分的新目录，脚本会重写同目录的 report.md 和 index.html。依赖 Python 和 markdown-it-py。聊天按 report.md 展开，图片改成绝对路径，摘要下和结尾放本次 index.html 的绝对路径链接。用新数据替换示例，不能复用历史结论。
+在 data/reports/competitor/YYYY-MM-DD_选品/ 下放 selection.json 和可公开的本地商品图。已有报告时另建带时分的新目录，脚本会重写同目录的 report.md 和 index.html。依赖 Python 和 markdown-it-py。聊天按 report.md 展开，图片改成绝对路径，摘要下和结尾放本次 index.html 的绝对路径链接。用新数据替换示例，不能复用历史结论。**`selection.json` 落盘到 `data/reports/competitor/<YYYY-MM-DD>_选品/selection.json`（或 `data/reports/selection/`）后，本地 React 工作台（`http://127.0.0.1:4180` → 选品中心 Tab）会通过 SSE 自动实时渲染完整图文卡片、10+ 维度理由、淘汰表与 ima 复核，无需手动打开静态 HTML。**
 
 以下是历史样例的单款节选，数量对应当次全榜。每款复制一个 items 对象，依优先级排序。未核价格用 null，缺图填 null，写明原因。各字段用 JSON 字符串，正文可用 Markdown 链接。金额用十进制字符串，禁止填活动起价代替具体规格。深查为两榜内链接数，另搜的对标单列在过程。没有合适款时 items 用空数组，next 说明补查什么。费率可选，按本次口径填入。
 

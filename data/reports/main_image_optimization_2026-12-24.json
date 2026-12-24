@@ -1,0 +1,224 @@
+{
+  "date": "2026-12-24",
+  "title": "抱抱玩具屋 · 40cm 红白小羊抱枕（3861401177472238354）3:4 主图优化对比看板",
+  "product_id": "3861401177472238354",
+  "product_name": "40cm 红白小羊抱枕",
+  "baseline": {
+    "exposure": 0,
+    "ctr": "待基线回填",
+    "cvr": "待基线回填",
+    "price": "原价 ¥56.22 · 纯7折券 ¥39.35"
+  },
+  "board_images": [
+    {
+      "title": "同行主图对比全景看板",
+      "image_url": "/api/file?path=assets/main_images/3861401177472238354/同行主图对比看板.jpg",
+      "desc": "包含我方候选方案与抖音实测同款竞品的完整对比全景图，点击可灯箱放大。"
+    }
+  ],
+  "cards": [
+    {
+      "id": "candidate-c-text",
+      "group": "candidate",
+      "label": "方案C（加词版）",
+      "badge": "强推首图 · 方案C加词版",
+      "badge_color": "red",
+      "image_url": "/api/file?path=assets/main_images/3861401177472238354/方案C_原生女生沙发怀抱实拍_加词版_3比4.jpg",
+      "price_text": "¥39.35",
+      "price_sub": "券后",
+      "title": "方案C（加词版）：原生沙发怀抱 + 关键词",
+      "desc": "顶部透出「2027羊年小羊抱枕」+「40cm大号 / 沙发靠枕 / 新年伴手礼」三标签，0撞图且真实大号锚点极强。",
+      "source_url": "",
+      "highlight": true
+    },
+    {
+      "id": "candidate-a",
+      "group": "candidate",
+      "label": "方案A",
+      "badge": "强推图2 · 方案A",
+      "badge_color": "red",
+      "image_url": "/api/file?path=assets/main_images/3861401177472238354/方案A_2027羊年暖光沙发氛围图_3比4.jpg",
+      "price_text": "¥39.35",
+      "price_sub": "券后",
+      "title": "方案A：2027羊年暖光沙发氛围",
+      "desc": "暖光奶油沙发红白双羊完整入画（零切边），突出「亲肤羊羔绒·蓬松饱满不塌」与右侧「约40cm」标尺。",
+      "source_url": "",
+      "highlight": true
+    },
+    {
+      "id": "candidate-b",
+      "group": "candidate",
+      "label": "方案B",
+      "badge": "推荐图3 · 方案B",
+      "badge_color": "orange",
+      "image_url": "/api/file?path=assets/main_images/3861401177472238354/方案B_极简棚拍双色尺寸图_3比4.jpg",
+      "price_text": "¥39.35",
+      "price_sub": "券后",
+      "title": "方案B：极简棚拍双色尺寸图",
+      "desc": "干净米白棚拍 +「亲肤不掉毛 / 高弹PP棉 / 约40cm大号」+「高约40cm」标尺，严防预期偏差退货。",
+      "source_url": "",
+      "highlight": false
+    },
+    {
+      "id": "candidate-c-clean",
+      "group": "candidate",
+      "label": "方案C（纯图版）",
+      "badge": "备选 · 方案C纯图版",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3861401177472238354/方案C_原生女生沙发怀抱实拍图_3比4.jpg",
+      "price_text": "¥39.35",
+      "price_sub": "券后",
+      "title": "方案C（纯图版）：零文字原生实拍",
+      "desc": "完全无文字的小红书原生感实拍，适合放在轮播图第 4 张或作为低广告感 A/B 测试首图。",
+      "source_url": "",
+      "highlight": false
+    },
+    {
+      "id": "ours-raw-main1",
+      "group": "ours",
+      "label": "1688 原图对照",
+      "badge": "1688 原图对照",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3861401177472238354/raw/main1.jpg",
+      "price_text": "¥56.22",
+      "price_sub": "原价",
+      "title": "保定艺博 1688 同步原图（1:1）",
+      "desc": "1:1 硬裁 3:4 会切掉左右文字与耳朵，且与天迅 ¥37.4 完全撞图。",
+      "source_url": "https://detail.1688.com/offer/1099903876583.html",
+      "highlight": false
+    },
+    {
+      "id": "ours-raw-main2",
+      "group": "ours",
+      "label": "1688 副图 2",
+      "badge": "货源副图",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3861401177472238354/raw/main2.jpg",
+      "price_text": "",
+      "price_sub": "",
+      "title": "保定艺博 1688 副图（main2）",
+      "desc": "用于核对实物面料绒感、刺绣细节及比例，防止 AI 生图失真。",
+      "source_url": "https://detail.1688.com/offer/1099903876583.html",
+      "highlight": false
+    },
+    {
+      "id": "ours-sku-red",
+      "group": "ours",
+      "label": "SKU 图 · 红色款",
+      "badge": "SKU 实物",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3861401177472238354/raw/sku_red.jpg",
+      "price_text": "¥39.35",
+      "price_sub": "券后",
+      "title": "SKU 实物图 · 红色 40cm",
+      "desc": "1688 红色款实物核验图，作为主图生成颜色一致性锚点。",
+      "source_url": "https://detail.1688.com/offer/1099903876583.html",
+      "highlight": false
+    },
+    {
+      "id": "ours-sku-white",
+      "group": "ours",
+      "label": "SKU 图 · 白色款",
+      "badge": "SKU 实物",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3861401177472238354/raw/sku_white.jpg",
+      "price_text": "¥39.35",
+      "price_sub": "券后",
+      "title": "SKU 实物图 · 白色 40cm",
+      "desc": "1688 白色款实物核验图，用于双色主图与详情核对。",
+      "source_url": "https://detail.1688.com/offer/1099903876583.html",
+      "highlight": false
+    },
+    {
+      "id": "comp-1-yinuo",
+      "group": "competitor",
+      "label": "竞品1 · 伊诺潮玩",
+      "badge": "L2 流失#1竞店",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3861401177472238354/competitors/c1_yinuo_42_50sold.jpg",
+      "price_text": "¥42",
+      "price_sub": "已售50",
+      "title": "伊诺潮玩毛绒玩偶 · 100% 好评",
+      "desc": "暖光床头双羊 + 右侧「高约30厘米」标尺；1:1 裁 3:4 边缘略切字。",
+      "source_url": "",
+      "highlight": false
+    },
+    {
+      "id": "comp-2-tianxun",
+      "group": "competitor",
+      "label": "竞品2 · 天迅居家",
+      "badge": "L2 同款爆量",
+      "badge_color": "orange",
+      "image_url": "/api/file?path=assets/main_images/3861401177472238354/competitors/c2_tianxun_37.4_100plus.jpg",
+      "price_text": "¥37.4",
+      "price_sub": "已售100+",
+      "title": "天迅居家用品精选站 · 立减15%",
+      "desc": "直接套用 1688 公版图；我方若不换新图将与其 100% 撞图。",
+      "source_url": "",
+      "highlight": false
+    },
+    {
+      "id": "comp-3-naihuhu",
+      "group": "competitor",
+      "label": "竞品3 · 奶乎乎玩偶铺",
+      "badge": "L2 礼袋黑脸羊",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3861401177472238354/competitors/c3_naihuhu_29.9_55sold.jpg",
+      "price_text": "¥29.9",
+      "price_sub": "已售55",
+      "title": "奶乎乎玩偶铺 · 红底送礼袋",
+      "desc": "低价位红底礼袋路线，与我方奶油治愈风格形成视觉区隔。",
+      "source_url": "",
+      "highlight": false
+    },
+    {
+      "id": "comp-4-hailiwei",
+      "group": "competitor",
+      "label": "竞品4 · 海利威",
+      "badge": "L2 低价跑量500+",
+      "badge_color": "orange",
+      "image_url": "/api/file?path=assets/main_images/3861401177472238354/competitors/c4_hailiwei_28.5_500plus.jpg",
+      "price_text": "¥28.5",
+      "price_sub": "已售500+",
+      "title": "海利威 · 低价爆量参照",
+      "desc": "走低价走量路线，用于对比我方 40cm 大号奶油质感差异化定位。",
+      "source_url": "",
+      "highlight": false
+    }
+  ],
+  "competitor_table": [
+    {
+      "shop": "伊诺潮玩毛绒玩偶（4.70分）",
+      "title": "L2 抖音真机 · 流失 #1 截流店",
+      "price": "¥42（原¥46）",
+      "sales": "已售 50 · 100%好评",
+      "feature": "靠 30cm 标尺与新年沙发场景拿高溢价；抖音号 76763039816 进店实拍",
+      "url": ""
+    },
+    {
+      "shop": "天迅居家用品精选站（4.60分）",
+      "title": "L2 抖音真机 · 同款爆量",
+      "price": "¥37.4（立减15%）",
+      "sales": "已售 100+",
+      "feature": "同款直接用 1688 公版图；我方用原生 3:4 实拍彻底避开正面撞图",
+      "url": "snssdk1128://ec_search?keyword=小羊抱枕羊年吉祥物"
+    },
+    {
+      "shop": "奶乎乎玩偶铺（4.70分）",
+      "title": "L2 抖音真机 · 礼袋黑脸羊",
+      "price": "¥29.9",
+      "sales": "已售 55",
+      "feature": "红底送礼袋低价黑脸羊，风格不同",
+      "url": "snssdk1128://ec_search?keyword=小羊抱枕羊年吉祥物"
+    },
+    {
+      "shop": "保定艺博玩具有限公司（1688 原货源）",
+      "title": "L4 1688 原货源（红/白 40cm）",
+      "price": "¥22.90 包邮",
+      "sales": "24h/48h双100%揽收",
+      "feature": "确认 40cm 真实规格、不含礼盒；按 ¥39.35 售卖净利率 32.8%",
+      "url": "https://detail.1688.com/offer/1099903876583.html"
+    }
+  ],
+  "notes": "对标流失 #1 竞店「伊诺潮玩毛绒玩偶 ¥42」与同款爆量店「天迅居家 ¥37.4」 · 100% 忠于保定艺博实物。强推顺序：方案C加词版 首图 → 方案A 图2 → 方案B 图3。红线：已禁满2件9折 · 0假礼盒 · 原生3:4。预估净利率：32.8%（净利 ¥12.90）。"
+}

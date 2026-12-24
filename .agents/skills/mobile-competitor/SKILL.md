@@ -15,7 +15,8 @@ description: >-
 
 ## 配置文件与产物路径
 - **监控名单**：`d:\Desktop\FMajor\抖店\doudian_master\config\shop-rules.json`（`watched_products[].competitor_search_keyword` 与 `cost_reference`）
-- **巡检报告**：`d:\Desktop\FMajor\抖店\doudian_master\data\reports\competitor\<YYYY-MM-DD>_同行巡检.md`
+- **巡检报告**：`d:\Desktop\FMajor\抖店\doudian_master\data\reports\competitor\<YYYY-MM-DD>_同行巡检.md`（按需同步生成 JSON 供工作台渲染；汇报必附精确直达 URL：`http://127.0.0.1:4180/reports?file=competitor/<YYYY-MM-DD>_同行巡检.md`）
+- **真机截图资产**：`d:\Desktop\FMajor\抖店\doudian_master\data\assets\competitor\<YYYY-MM-DD>\`（或 `data\reports\competitor\` 同级附件目录，严禁包含收货地址等隐私）
 - **原始 JSON**：`d:\Desktop\FMajor\抖店\doudian_master\data\reports\competitor\<YYYY-MM-DD>_<关键词>.json`
 - **页面结构快照（排错用）**：`d:\Desktop\FMajor\抖店\doudian_master\logs\mobile-crawl\last-page.xml`
 
@@ -36,5 +37,10 @@ description: >-
   ```
 - 离线演练：`npm run mobile:competitor:dry`
 
-### 3. 解读结果并沉淀到 Obsidian 经营日志
-- 读取生成的 `data/reports/competitor/<YYYY-MM-DD>_同行巡检.md`，向用户汇报最低价、中位价、均价、头部销量及毛利建议，并追加记录到 `obsidian-kb/Journal/<YYYY-MM-DD>.md`。
+### 3. 解读结果并输出报告（加图 + 加链接规范）
+- 读取生成的 `data/reports/competitor/<YYYY-MM-DD>_同行巡检.md`（及原始 JSON），向用户汇报最低价、中位价、均价、头部销量及毛利建议，并追加记录到 `obsidian-kb/Journal/<YYYY-MM-DD>.md`。
+- **📌 图文与直达链接硬规范**：
+  - **尽量加图**：巡检报告与工作台数据中须尽量附带**真机抖音商城搜索瀑布流截图**与**头部同款竞品商品截图**（存入 `data/assets/competitor/<YYYY-MM-DD>/` 或 `data/reports/competitor/`，通过相对路径或 `/api/file?path=assets/...` 引用，支持点击放大）。
+  - **尽量加链接**：必须同时附带：
+    1. **本店主力商品链接**：抖店编辑页 `https://fxg.jinritemai.com/ffa/g/create?product_id=<id>` 与罗盘单品页 `https://compass.jinritemai.com/shop/product-detail?product_id=<id>`；
+    2. **同行竞品 / 竞店链接**：已抓取到的同行商品 C端页 `https://haohuo.jinritemai.com/ecommerce/trade/detail/index.html?id=<id>`、蝉妈妈链接或竞店主页 URL。

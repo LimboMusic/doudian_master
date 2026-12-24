@@ -15,10 +15,11 @@ description: >-
 - **店铺规则配置**：`d:\Desktop\FMajor\抖店\doudian_master\config\shop-rules.json`（生成日报前必读）
 - **输出与存储路径**：
   - 日报 Markdown：`d:\Desktop\FMajor\抖店\doudian_master\data\reports\<YYYY-MM-DD>_日报.md`
-  - 可交互 HTML 看板：`d:\Desktop\FMajor\抖店\doudian_master\data\reports\<YYYY-MM-DD>_日报.html`
+  - 可交互 HTML 看板（离线存档/兼容）：`d:\Desktop\FMajor\抖店\doudian_master\data\reports\<YYYY-MM-DD>_日报.html`
   - 逐单明细 CSV（UTF-8 BOM）：`d:\Desktop\FMajor\抖店\doudian_master\data\reports\<YYYY-MM-DD>_订单明细.csv`
   - 商品曝光明细 CSV（UTF-8 BOM）：`d:\Desktop\FMajor\抖店\doudian_master\data\reports\<YYYY-MM-DD>_商品曝光.csv`
   - 每日汇总总表 CSV（UTF-8 BOM）：`d:\Desktop\FMajor\抖店\doudian_master\data\reports\daily_summary.csv`
+  - **本地实时工作台消费说明**：本地 React 工作台（`http://127.0.0.1:4180/daily?date=<YYYY-MM-DD>` → 经营日报）已直接实时消费 `daily_summary.csv`、`*_订单明细.csv`、`*_商品曝光.csv` 与 `*_日报.md` 并通过 SSE 自动刷新，日常查看与汇报必附该精确直达 URL。
   - 会话索引：`d:\Desktop\FMajor\抖店\doudian_master\data\monitor\sessions\<YYYY-MM-DD>.json`
   - 关键帧截图：`d:\Desktop\FMajor\抖店\doudian_master\data\monitor\keyframes\<YYYY-MM-DD>\<session_id>\*.png`
   - SQLite 数据库：`d:\Desktop\FMajor\抖店\doudian_master\data\ops_data.db`
@@ -79,7 +80,7 @@ description: >-
     ```bash
     node d:\Desktop\FMajor\抖店\doudian_master\tools\daily-report\collect_daily_data.mjs --date <YYYY-MM-DD>
     ```
-    输出全量结构化 JSON 至 `data/reports/<YYYY-MM-DD>_raw_collected.json`。
+    输出全量结构化 JSON 至 `data/reports/<YYYY-MM-DD>_raw_collected.json`（JSON 中须保留体验分、罗盘、妙手、评价管理、售后工作台、飞鸽等各后台真实 URL，以及重点商品 ID 直达链接与关联主图路径）。
   - **交互式 Hub 窗口采集**：当在 Hub 窗口中运行且用户要求用 `browser` 子代理时，依次访问（若遇 `BROWSER_HUB_WINDOW_REQUIRED`，立即改用上方 `collect_daily_data.mjs`）：
     1. `https://fxg.jinritemai.com/ffa/eco/experience-score`（体验分）
     2. `https://compass.jinritemai.com/shop`（选择目标日期获取全店曝光、点击、成交）
@@ -97,6 +98,9 @@ description: >-
    - **店铺曝光 Top 10 商品与趋势**（排名、商品、当日曝光、较前1日环比、近多日趋势序列、点击/CTR、成交单数）
    - 妙手逐单明细（有效单）与已排除的取消/退款单备查
    - **已售商品评价明细、退货理由（精确到订单/商品）与飞鸽不满意具体数值**（最新评价与中差评、售后申请原因、飞鸽不满意率/服务问题会话数及关联商品）
+   - **📌 图文与直达链接硬规范（日报 MD 与采集 JSON 必守）**：
+     - **保留各后台真实 URL**：在日报顶部/相关小节及 `*_raw_collected.json` 中显式保留体验分（`https://fxg.jinritemai.com/ffa/eco/experience-score`）、罗盘总览（`https://compass.jinritemai.com/shop`）、罗盘商品列表（`https://compass.jinritemai.com/shop/commodity/product-list`）、妙手利润统计（`https://v2-dd-od.chengji-inc.com/bill/order/index`）、评价管理（`https://fxg.jinritemai.com/ffa/maftersale/comment`）、售后工作台（`https://fxg.jinritemai.com/ffa/merchant-aftersale-workbench/aftersale/list`）与飞鸽数据（`https://im.jinritemai.com/pc_seller_v2/main/data/shopData/index`）完整可点击链接；
+     - **重点曝光与成交商品加图加链接**：Top 10 曝光、近 7 天新品及当日成交/中差评/售后涉及的商品，须附 **抖店编辑直达链接**（`https://fxg.jinritemai.com/ffa/g/create?product_id=<id>`）与 **罗盘单品链接**（`https://compass.jinritemai.com/shop/product-detail?product_id=<id>`），并尽量关联 `data/assets/` 下已缓存的商品首图（如 `data/assets/main_images/<product_id>/` 或 `data/assets/products/<product_id>/`，在 MD/JSON 中通过相对路径或 `/api/file?path=assets/...` 引用）。
    - **实战营今日打卡填写模板**（每次自动/手动生成日报必须一并产出，对应实战营「今日打卡」表单全字段，方便直接复制填报）：
      - `今日运营状态`（`正常推进` 或 `遇到卡点，正在解决`）
      - `当前卡点`（基于当日短板、零转化或体验分/售后/定价问题提炼）
@@ -115,7 +119,9 @@ description: >-
    ```bash
    python d:\Desktop\FMajor\抖店\doudian_master\tools\daily-report\save_report.py --date <YYYY-MM-DD> --sales <实付金额> --product-cost <采购成本> --total-cost <采购成本> --profit <有效单毛利> --summary "<一句话总结>" --report-path "d:\Desktop\FMajor\抖店\doudian_master\data\reports\<YYYY-MM-DD>_日报.md"
    ```
-6. **再生成可交互 HTML 日报看板**（自动读取当日 CSV + SQLite 近 7 天历史曝光绘制趋势折线，输出 `data/reports/<YYYY-MM-DD>_日报.html`）：
+6. **实时工作台查看与可选离线 HTML 存档**：
+   - 本地 React 工作台（`http://127.0.0.1:4180` → 经营日报）已直接实时消费 `daily_summary.csv`、`*_订单明细.csv`、`*_商品曝光.csv` 与 `*_日报.md`，日常查看可直接走工作台。
+   - 保留 `generate_html_report.py` 仅作为离线存档/兼容选项（按需生成 `data/reports/<YYYY-MM-DD>_日报.html`）：
    ```bash
    python d:\Desktop\FMajor\抖店\doudian_master\tools\daily-report\generate_html_report.py --date <YYYY-MM-DD>
    ```
@@ -131,5 +137,5 @@ description: >-
 
 ### 3. 回复用户并沉淀到经营日志
 - 在对话中直接展示「7 项日汇总表」+「正常商品 vs 动销利润拆分」+「**近期新品曝光与趋势**」+「**店铺曝光 Top 10 与趋势**」+「有效订单逐单明细表」+「**销售日报 Excel 金额审核结果**」+「异常提醒」+「**实战营今日打卡填写内容**」（含全部数字字段与文本复盘字段，直接可复制粘贴）。
-- 给出 Markdown 日报、HTML 看板与 CSV 文件的可点击链接。
+- 给出 Markdown 日报、HTML 看板、CSV 文件及各后台/重点商品的可点击链接与关联商品图（工作台 `http://127.0.0.1:4180` 可直接渲染与灯箱放大）。
 - 如当日出现重要复盘、货源问题或决策，同步追加到 `obsidian-kb/Journal/<YYYY-MM-DD>.md`。

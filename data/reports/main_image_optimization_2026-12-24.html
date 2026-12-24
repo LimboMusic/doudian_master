@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>抱抱玩具屋 · 3861401177472238354 红白小羊抱枕 3:4 主图对比看板</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #181c24;
+    --muted: #647082;
+    --accent: #d63031;
+    --accent-soft: #fff1f1;
+    --border: #e5e8ef;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  header {
+    background: linear-gradient(135deg, #1b202c 0%, #2b3244 100%);
+    color: #fff;
+    padding: 26px 32px;
+  }
+  header h1 { margin: 0 0 8px; font-size: 22px; font-weight: 700; }
+  header p { margin: 0; color: #c9d2e0; font-size: 14px; }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 16px 32px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .meta-chip {
+    background: #f1f5f9;
+    color: #334155;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  main { max-width: 1380px; margin: 24px auto; padding: 0 24px 48px; }
+  section { margin-bottom: 36px; }
+  h2 {
+    font-size: 18px;
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sub { font-size: 13px; color: var(--muted); font-weight: 400; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+  @media (max-width: 1080px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    transition: transform 0.15s;
+    display: flex;
+    flex-direction: column;
+  }
+  .card:hover { transform: translateY(-2px); }
+  .card.highlight {
+    border: 2px solid var(--accent);
+    box-shadow: 0 8px 22px rgba(214, 48, 49, 0.12);
+  }
+  .img-wrap {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    background: #f1f5f9;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(24, 28, 36, 0.85);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .badge.red { background: var(--accent); }
+  .badge.orange { background: #e67e22; }
+  .price-overlay {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    background: linear-gradient(90deg, #ff2e55 0%, #ff5733 100%);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(255, 46, 85, 0.35);
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .price-overlay span { font-size: 11px; font-weight: 400; opacity: 0.92; }
+  .hide-overlay .price-overlay { display: none; }
+  .card-body { padding: 12px 14px 14px; }
+  .card-title { font-size: 14px; font-weight: 700; margin: 0 0 4px; }
+  .card-desc { font-size: 12px; color: var(--muted); margin: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    font-size: 13px;
+  }
+  th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #f8fafc; font-weight: 700; color: #334155; }
+  tr:last-child td { border-bottom: none; }
+  a { color: #2563eb; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 14, 22, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 24px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-height: 92vh; max-width: 92vw; border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,0.45); }
+</style>
+</head>
+<body>
+<header>
+  <h1>抱抱玩具屋 · 40cm 红白小羊抱枕（3861401177472238354）3:4 主图优化对比看板</h1>
+  <p>对标流失 #1 竞店「伊诺潮玩毛绒玩偶 ¥42」与同款爆量店「天迅居家 ¥37.4」 · 100% 忠于保定艺博实物 · 点击任意图片可放大质检</p>
+</header>
+
+<div class="toolbar">
+  <button class="pill-btn active" id="togglePriceBtn">模拟抖音商城左下角价格标（¥39.35）</button>
+  <span class="meta-chip">SKU：红色 / 白色 40cm（原价 ¥56.22 · 纯7折券 ¥39.35）</span>
+  <span class="meta-chip">1688 含邮成本：¥22.90（保定艺博 · 双100%揽收）</span>
+  <span class="meta-chip">预估净利率：32.8%（净利 ¥12.90）</span>
+  <span class="meta-chip">红线：已禁满2件9折 · 0假礼盒 · 原生3:4</span>
+</div>
+
+<main id="boardRoot">
+  <section>
+    <h2>一、我方 4 版候选 3:4 主图 <span class="sub">（强推顺序：方案C加词版 首图 → 方案A 图2 → 方案B 图3）</span></h2>
+    <div class="grid">
+      <div class="card highlight">
+        <div class="img-wrap" onclick="openZoom(this)">
+          <img src="../assets/main_images/3861401177472238354/方案C_原生女生沙发怀抱实拍_加词版_3比4.jpg" alt="方案C加词版" />
+          <div class="badge red">⭐ 强推首图 · 方案C加词版</div>
+          <div class="price-overlay"><span>券后</span>¥39.35</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">方案C（加词版）：原生沙发怀抱 + 关键词</div>
+          <p class="card-desc">顶部透出「2027羊年小羊抱枕」+「40cm大号 / 沙发靠枕 / 新年伴手礼」三标签，0撞图且真实大号锚点极强。</p>
+        </div>
+      </div>
+
+      <div class="card highlight">
+        <div class="img-wrap" onclick="openZoom(this)">
+          <img src="../assets/main_images/3861401177472238354/方案A_2027羊年暖光沙发氛围图_3比4.jpg" alt="方案A" />
+          <div class="badge red">⭐ 强推图2 · 方案A</div>
+          <div class="price-overlay"><span>券后</span>¥39.35</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">方案A：2027羊年暖光沙发氛围</div>
+          <p class="card-desc">暖光奶油沙发红白双羊完整入画（零切边），突出「亲肤羊羔绒·蓬松饱满不塌」与右侧「约40cm」标尺。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="img-wrap" onclick="openZoom(this)">
+          <img src="../assets/main_images/3861401177472238354/方案B_极简棚拍双色尺寸图_3比4.jpg" alt="方案B" />
+          <div class="badge orange">推荐图3 · 方案B</div>
+          <div class="price-overlay"><span>券后</span>¥39.35</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">方案B：极简棚拍双色尺寸图</div>
+          <p class="card-desc">干净米白棚拍 +「亲肤不掉毛 / 高弹PP棉 / 约40cm大号」+「高约40cm」标尺，严防预期偏差退货。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="img-wrap" onclick="openZoom(this)">
+          <img src="../assets/main_images/3861401177472238354/方案C_原生女生沙发怀抱实拍图_3比4.jpg" alt="方案C纯图版" />
+          <div class="badge">备选 · 方案C纯图版</div>
+          <div class="price-overlay"><span>券后</span>¥39.35</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">方案C（纯图版）：零文字原生实拍</div>
+          <p class="card-desc">完全无文字的小红书原生感实拍，适合放在轮播图第 4 张或作为低广告感 A/B 测试首图。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>二、L2 抖音商城真机实时竞品 vs 1688 原始同步图 <span class="sub">（2026-12-24 真机实拍取证）</span></h2>
+    <div class="grid">
+      <div class="card">
+        <div class="img-wrap" onclick="openZoom(this)">
+          <img src="../assets/main_images/3861401177472238354/competitors/c1_yinuo_42_50sold.jpg" alt="伊诺潮玩" />
+          <div class="badge">L2 流失#1竞店</div>
+          <div class="price-overlay">¥42 <span>已售50</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">伊诺潮玩毛绒玩偶 · 100% 好评</div>
+          <p class="card-desc">暖光床头双羊 + 右侧「高约30厘米」标尺；1:1 裁 3:4 边缘略切字。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="img-wrap" onclick="openZoom(this)">
+          <img src="../assets/main_images/3861401177472238354/competitors/c2_tianxun_37.4_100plus.jpg" alt="天迅居家" />
+          <div class="badge">L2 同款爆量</div>
+          <div class="price-overlay">¥37.4 <span>已售100+</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">天迅居家用品精选站 · 立减15%</div>
+          <p class="card-desc">直接套用 1688 公版图；我方若不换新图将与其 100% 撞图。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="img-wrap" onclick="openZoom(this)">
+          <img src="../assets/main_images/3861401177472238354/competitors/c3_naihuhu_29.9_55sold.jpg" alt="奶乎乎玩偶铺" />
+          <div class="badge">L2 礼袋黑脸羊</div>
+          <div class="price-overlay">¥29.9 <span>已售55</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">奶乎乎玩偶铺 · 红底送礼袋</div>
+          <p class="card-desc">低价位红底礼袋路线，与我方奶油治愈风格形成视觉区隔。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="img-wrap" onclick="openZoom(this)">
+          <img src="../assets/main_images/3861401177472238354/raw/main1.jpg" alt="1688原图" />
+          <div class="badge">1688 原图对照</div>
+          <div class="price-overlay"><span>原价</span>¥56.22</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">保定艺博 1688 同步原图（1:1）</div>
+          <p class="card-desc">1:1 硬裁 3:4 会切掉左右文字与耳朵，且与天迅 ¥37.4 完全撞图。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>三、竞品与货源溯源表</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>编号</th>
+          <th>渠道</th>
+          <th>店铺 / 供应商</th>
+          <th>来源入口 / URL</th>
+          <th>价格与销量口径</th>
+          <th>核心结论</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>C1</strong></td>
+          <td>L2 抖音真机</td>
+          <td>伊诺潮玩毛绒玩偶（4.70分）</td>
+          <td>抖音号 <code>76763039816</code> 进店实拍</td>
+          <td>¥42（原¥46）· 已售 50 · 100%好评</td>
+          <td>罗盘流失 #1 截流店；靠 30cm 标尺与新年沙发场景拿高溢价</td>
+        </tr>
+        <tr>
+          <td><strong>C2</strong></td>
+          <td>L2 抖音真机</td>
+          <td>天迅居家用品精选站（4.60分）</td>
+          <td><code>snssdk1128://ec_search?keyword=小羊抱枕羊年吉祥物</code></td>
+          <td>¥37.4（立减15%）· 已售 100+</td>
+          <td>同款直接用 1688 公版图；我方用原生 3:4 实拍彻底避开正面撞图</td>
+        </tr>
+        <tr>
+          <td><strong>C3</strong></td>
+          <td>L2 抖音真机</td>
+          <td>奶乎乎玩偶铺（4.70分）</td>
+          <td>同上商城实搜</td>
+          <td>¥29.9 · 已售 55</td>
+          <td>红底送礼袋低价黑脸羊，风格不同</td>
+        </tr>
+        <tr>
+          <td><strong>L4</strong></td>
+          <td>1688 原货源</td>
+          <td>保定艺博玩具有限公司</td>
+          <td><a href="https://detail.1688.com/offer/1099903876583.html" target="_blank">https://detail.1688.com/offer/1099903876583.html</a></td>
+          <td>40cm 红/白 ¥22.90 包邮（24h/48h双100%揽收）</td>
+          <td>确认 40cm 真实规格、不含礼盒；按 ¥39.35 售卖净利率 32.8%</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightboxImg" src="" alt="放大预览" />
+</div>
+
+<script>
+  const btn = document.getElementById('togglePriceBtn');
+  const root = document.getElementById('boardRoot');
+  btn.addEventListener('click', () => {
+    btn.classList.toggle('active');
+    root.classList.toggle('hide-overlay');
+  });
+  function openZoom(el) {
+    const src = el.querySelector('img').src;
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightbox').classList.add('open');
+  }
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 ---
 name: doudian-pricing
-description: 抖店无货源（抱抱玩具屋）新品上架前「初次定价」全流程助手（v2.1）。当用户选好新品在草稿箱准备上架，说「初次定价」「上架前定价」「看下竞店售价改价」「帮我调研定价」「算一下定价」「填定价表」「看下同行价格和货源成本」「给草稿箱新品定价」时触发。端到端完成：草稿箱拉取 SKU 与 1688 offerId 溯源 → 1688 采购代发版含邮成本与供应商体检 → 蝉妈妈收藏/商品库定位精确对标竞店 ID → Android 真机 Deep Link 直开精确 SKU 实付价 + 商城同款截屏 → 3层极简决策模型（排雷→全口径净利≥15%~20%→SKU阶梯+纯券反推） → 自动追加写入 `data/抱抱玩具屋_选品定价核算表.xlsx` 并生成可交互 HTML 定价看板 → 经用户拍板后自动批量修改抖店草稿箱 SKU 原价并保存草稿（绝不误点发布）。
+description: 抖店无货源（抱抱玩具屋）新品上架前「初次定价」全流程助手（v2.1）。当用户选好新品在草稿箱准备上架，说「初次定价」「上架前定价」「看下竞店售价改价」「帮我调研定价」「算一下定价」「填定价表」「看下同行价格和货源成本」「给草稿箱新品定价」时触发。端到端完成：草稿箱拉取 SKU 与 1688 offerId 溯源 → 1688 采购代发版含邮成本与供应商体检 → 蝉妈妈收藏/商品库定位精确对标竞店 ID → Android 真机 Deep Link 直开精确 SKU 实付价 + 商城同款截屏 → 3层极简决策模型（排雷→全口径净利≥15%~20%→SKU阶梯+纯券反推） → 自动追加写入 `data/抱抱玩具屋_选品定价核算表.xlsx` 并输出标准化 JSON 定价看板（供 React 工作台实时渲染与调价试算） → 经用户拍板后自动批量修改抖店草稿箱 SKU 原价并保存草稿（绝不误点发布）。
 metadata:
   author: doudian-master
   domain: 抖店新品初次定价与利润核算
@@ -39,7 +39,7 @@ metadata:
   - 工作表名：**`商品定价核算`**（新增商品一律追加到 `【五、新品选品填报区】` 最后有效行之后的空白行，严禁覆盖示例行与老品）。
   - 公式保留列：**H / N / O / P / Q / R / S / W / X**（写 Excel 时只写输入列 A~G、I~M、T~V、Y）。
   - 新增全口径净利列：**W（全口径预估净利） / X（全口径预估净利率） / Y（SKU定位与健康度）**。
-- **HTML 定价看板输出目录**：`data/reports/pricing/YYYY-MM-DD_新品上架定价看板.html`
+- **定价看板输出目录（JSON 优先）**：`data/reports/pricing/<YYYY-MM-DD>_新品上架定价看板.json`（供本地 React 工作台 `http://127.0.0.1:4180` → 新品定价实时渲染与交互试算；仅在需要离线转发时额外导出 `.html`）
 - **真机查价脚本（内置）**：
   - `.agents/skills/doudian-pricing/scripts/snap-exact-skus.mjs`（ADB Deep Link 秒开蝉妈妈精确对标竞店详情页 + SKU 面板截屏）
   - `.agents/skills/doudian-pricing/scripts/snap-mall-search.mjs`（抖音商城关键词双屏截屏，绕过新版抖音价格整数位 Canvas 防爬）
@@ -116,11 +116,53 @@ metadata:
    - `全口径预估净利(W) = ROUND(验算到手价 - 首选含邮代发价 - 验算到手价*0.05 - 0.5 - 验算到手价*0.05, 2)`
    - `全口径预估净利率(X) = W / 验算到手价`
 
-### Step 6：双产物落地（Excel 核算表 + 交互式 HTML 看板）
+### Step 6：输出产物落地（Excel 核算表 + JSON 实时定价看板）
 1. **追加写入 Excel**：使用 Python（`C:\Users\Administrator\AppData\Local\Programs\Python\Python313\python.exe` + `openpyxl`）写入 `data/抱抱玩具屋_选品定价核算表.xlsx` 的 `商品定价核算` 工作表：
    - 保留公式列（H / N / O / P / Q / R / S / W / X），默认 `K=0.70`、`L=1`，Y 列标注 SKU 定位（`引流SKU` / `利润SKU`）。
-2. **生成可交互 HTML 定价看板**：输出至 `data/reports/pricing/YYYY-MM-DD_新品上架定价看板.html`，展示顶部 3 层决策速览、全局纯券折扣调节（默认 0.70）、扣点/运费险/退货损耗参数可调、全口径净利率实时红黄绿高亮、三端直达链接与一键复制建议原价。
-3. 在对话中输出精简 Markdown 审查卡片，等待用户拍板。
+2. **输出 JSON 定价看板（优先）**：
+   - 优先输出至 `data/reports/pricing/<YYYY-MM-DD>_新品上架定价看板.json`，供本地 React 工作台（`http://127.0.0.1:4180/pricing?file=<YYYY-MM-DD>_新品上架定价看板.json` → 新品定价；汇报必附该精确直达 URL）实时渲染与交互式调价试算（涵盖 3 层决策速览、全局纯券折扣调节、扣点/运费险/退货损耗参数可调、全口径净利率实时红黄绿高亮与建议原价复制），**不再手写整页静态 `.html`**（仅在需要离线转发时额外导出 `.html`）。
+   - **📌 多加图 + 多加链接硬规范（必守）**：
+     - **尽量加图**：每款商品均须尽量带齐商品主图、1688 实物细节图及真机精确 SKU 面板/商城搜索截屏（统一存入 `data/assets/main_images/<product_id>/` 或 `data/assets/pricing/<product_id>/`，JSON 的 `image_url` / `gallery` 统一填 `/api/file?path=assets/...`（相对 `data/` 目录）或外链 URL；工作台也会按 `product_id` 自动从 `data/assets/main_images/` 补图）。
+     - **尽量加链接**：严禁只写商品名或孤立 ID——JSON 与对话审查卡片中必须尽量填全 **抖店草稿编辑链接**（`doudian_edit_url`）、**1688 主源**（`source_url`）与 **1688 备源**（`backup_source_urls`）、**蝉妈妈对标链接**（`chanmama_url`）及 **抖音 C端/竞品链接**（`competitor_url`）。
+   - **标准 JSON Schema**：
+     ```json
+     {
+       "date": "YYYY-MM-DD",
+       "title": "YYYY-MM-DD 新品上架定价看板",
+       "default_fee_rate": 0.05,
+       "default_shipping_insurance": 0.5,
+       "default_return_loss_rate": 0.05,
+       "products": [
+         {
+           "id": "p1",
+           "name": "商品名",
+           "product_id": "草稿箱ID",
+           "doudian_edit_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=<草稿箱ID>&entrance=draft",
+           "image_url": "/api/file?path=assets/main_images/<product_id>/main.jpg",
+           "gallery": ["/api/file?path=assets/pricing/<product_id>/sku_snap.png"],
+           "source_url": "https://detail.1688.com/offer/...",
+           "backup_source_urls": ["https://detail.1688.com/offer/..."],
+           "chanmama_url": "https://www.chanmama.com/promotionDetail/...",
+           "competitor_url": "https://haohuo.jinritemai.com/ecommerce/trade/detail/index.html?id=...",
+           "competitor_price_range": "¥24.9 - ¥32.9",
+           "verdict": "推荐上架 | 谨慎 | 淘汰",
+           "notes": "定价策略与风险提示",
+           "skus": [
+             {
+               "name": "SKU名称",
+               "role": "引流款 | 主推款 | 利润款",
+               "cost": 10.5,
+               "shipping": 3.0,
+               "list_price": 39.9,
+               "coupon": 12.0,
+               "competitor_price": 26.9
+             }
+           ]
+         }
+       ]
+     }
+     ```
+3. 在对话中输出精简 Markdown 审查卡片（每款附商品主图/真机 SKU 截图，并显式贴出抖店草稿编辑、1688 主/备源、蝉妈妈与抖音 C端完整可点击链接），等待用户拍板。
 
 ### Step 7：用户确认后自动批量修改抖店草稿箱原价并保存草稿
 1. 仅处理用户确认上架的商品（跳过红牌与换源未果款）。

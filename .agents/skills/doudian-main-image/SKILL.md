@@ -69,10 +69,64 @@ metadata:
    - **方案 B（极简功能流）**：干净浅色棚拍 + 直观玩法/尺寸/多款对比；
    - **方案 C（原生种草流）**：小红书/抖音手持实拍质感，低广告感 + 真实尺寸锚点。
 2. 逐张用 `read_file` 人工质检（实物还原度、中文文字准确性、边缘安全区）。
-3. 将 **6 张同行主图（模拟 3:4 裁剪）** 与 **我方 3 版新图** 合成一张《同行主图对比看板.jpg》，连同 3 张高清成图一起保存到工作区：
-   - `data/assets/main_images/<product_id>/`
-4. 生成可视化预览 Artifact 供用户直接审图拍板。
+3. 将 **6 张同行主图（模拟 3:4 裁剪）** 与 **我方 3 版新图**（高清成图）保存到工作区：
+   - `data/assets/main_images/<product_id>/`（按需也可合成《同行主图对比看板.jpg》备份）
+4. **优先输出标准 JSON 看板文件**（供本地 React 工作台渲染，详见下方「四、输出产物与标准 JSON Schema」）：
+   - 写入 `data/reports/main_image_optimization_<YYYY-MM-DD>.json`，由本地 React 工作台（`http://127.0.0.1:4180` → 主图优化）通过 SSE 实时渲染 3:4 对比网格、价格贴纸开关与灯箱放大，**不再需要每次手写静态 `.html`**（仅当用户明确要求单文件离线分享时才额外导出 `.html`）。
 
 ### Step 5：沉淀日志 & 协助上架复盘
 - 将改前基线、竞品来源清单、成图路径追加写入当日 `obsidian-kb/Journal/YYYY-MM-DD.md`；
 - 待用户拍板首图顺序后，按需协助在抖店后台替换主图（保持价格与活动不变），并在 3~7 天后复盘 CTR 变化。
+
+---
+
+## 四、输出产物与标准 JSON Schema
+
+- **核心看板产物（优先）**：`data/reports/main_image_optimization_<YYYY-MM-DD>.json`
+  - 供本地 React 工作台（`http://127.0.0.1:4180/main-image?product=<product_id>` → 主图优化；汇报必附该精确直达 URL）实时渲染 3:4 对比网格、价格贴纸开关与灯箱放大；**不再需要每次手写静态 `.html`**（仅当用户明确要求单文件离线分享时才额外导出 `.html`）。
+- **图片资产目录**：`data/assets/main_images/<product_id>/`（本地图片在 JSON 的 `image_url` 中统一填写 `/api/file?path=<相对 data/ 目录的图片路径>`，例如 `/api/file?path=assets/main_images/<product_id>/plan_a.jpg`；外链直接填完整 URL）。
+- **📌 多加图 + 多加链接硬规范（全 Skill 通用）**：
+  - **尽量加图**：`board_images` 放全景对比大图，`cards` 必须尽量补全**我方改前旧图、1688 实物原图、全部采集到的竞品首图/真机图、我方 3 版新主图方案**，供工作台同屏对比与灯箱放大；
+  - **尽量加链接**：禁止只写商品名或孤立 ID——JSON 与对话回复中必须附带完整可点击链接：本店商品的**抖店编辑链接**（`doudian_edit_url`: `https://fxg.jinritemai.com/ffa/g/create?product_id=<id>`）、**罗盘单品链接**（`compass_url`: `https://compass.jinritemai.com/shop/product-detail?product_id=<id>`）、**1688 货源链接**（`source_url`: `https://detail.1688.com/offer/<offer_id>.html`），以及每条竞品的 `cards[].source_url` 与 `competitor_table[].url`（抖音/蝉妈妈/电商原网页 URL）。
+
+### 标准 JSON Schema
+
+```json
+{
+  "date": "YYYY-MM-DD",
+  "title": "抱抱玩具屋 · <商品名> 3:4 主图对比看板",
+  "product_id": "<商品ID>",
+  "product_name": "<商品名>",
+  "doudian_edit_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=<商品ID>",
+  "compass_url": "https://compass.jinritemai.com/shop/product-detail?product_id=<商品ID>",
+  "source_url": "https://detail.1688.com/offer/<1688_offer_id>.html",
+  "baseline": { "exposure": 0, "ctr": "", "cvr": "", "price": "" },
+  "board_images": [
+    {
+      "title": "同行主图对比全景看板",
+      "image_url": "/api/file?path=assets/main_images/<product_id>/同行主图对比看板.jpg",
+      "desc": "全景对比大图说明"
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-1",
+      "group": "ours | candidate | competitor",
+      "label": "当前首图 / 优化方案A / 竞品1",
+      "badge": "推荐",
+      "badge_color": "red | orange | dark | green",
+      "image_url": "/api/file?path=assets/main_images/<product_id>/xxx.jpg",
+      "price_text": "¥29.9",
+      "price_sub": "券后",
+      "title": "标题",
+      "desc": "卖点/诊断说明",
+      "source_url": "https://...",
+      "highlight": false
+    }
+  ],
+  "competitor_table": [
+    { "shop": "", "title": "", "price": "", "sales": "", "feature": "", "url": "https://..." }
+  ],
+  "notes": ""
+}
+```
