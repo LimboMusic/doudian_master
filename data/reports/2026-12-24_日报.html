@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>抱抱玩具屋 · 抖店运营与妙手利润日报 (2026-12-24)</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --sidebar: #f1f5f9; --border: #e2e8f0;
+      --fg: #0f172a; --muted: #64748b; --primary: #2563eb; --primary-fg: #ffffff;
+      --success: #16a34a; --warning: #d97706; --error: #dc2626;
+      --chart1: #2563eb; --chart2: #0ea5e9; --chart3: #10b981; --chart4: #8b5cf6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120; --card: #111827; --sidebar: #1e293b; --border: #334155;
+        --fg: #f8fafc; --muted: #94a3b8; --primary: #3b82f6; --primary-fg: #ffffff;
+        --success: #22c55e; --warning: #f59e0b; --error: #f87171;
+        --chart1: #3b82f6; --chart2: #38bdf8; --chart3: #34d399; --chart4: #a78bfa;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px; background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13px; }
+    .wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .header h1 { margin: 0; font-size: 20px; }
+    .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .seg { display: inline-flex; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 4px; gap: 4px; }
+    .seg button { border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .seg button.active { background: var(--primary); color: var(--primary-fg); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .green { color: var(--success); } .red { color: var(--error); } .amber { color: var(--warning); }
+    .alerts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+    .alert-err { border-color: var(--error); } .alert-warn { border-color: var(--warning); }
+    .grid2 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+    .sku-item { padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); cursor: pointer; margin-top: 8px; }
+    .sku-item:hover { border-color: var(--primary); }
+    .bar-bg { height: 8px; border-radius: 999px; background: var(--sidebar); overflow: hidden; margin-top: 6px; }
+    .bar-fg { height: 100%; border-radius: 999px; }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 14px; border-bottom: 1px solid var(--border); }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fbtn { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); cursor: pointer; font-size: 12px; }
+    .fbtn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    input[type="text"] { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 12px; width: 220px; }
+    .btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--sidebar); color: var(--fg); cursor: pointer; font-size: 12px; font-weight: 600; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; text-align: left; }
+    th { background: var(--sidebar); color: var(--muted); font-weight: 600; cursor: pointer; }
+    tr:hover td { background: var(--sidebar); }
+    .num { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .center { text-align: center; }
+    tfoot td { background: var(--sidebar); font-weight: 700; }
+    .badge { display: inline-block; padding: 2px 6px; border-radius: 999px; font-size: 11px; font-weight: 600; margin-left: 4px; vertical-align: middle; }
+    .b-new { background: #dcfce7; color: #15803d; }
+    .b-main { background: #dbeafe; color: #1d4ed8; }
+    .b-warn { background: #fee2e2; color: #b91c1c; }
+    .spark { display: inline-flex; align-items: center; gap: 6px; }
+    .prod-title { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1>抱抱玩具屋 · 抖店运营与妙手利润日报（2026-12-24）</h1>
+        <div class="sub">自动生成自 doudian_monitor · 抖店体验分 · 抖音电商罗盘 · 妙手订单利润统计</div>
+      </div>
+      <div class="seg">
+        <button id="mValid" class="active" onclick="setMode('valid')">有效单口径 (0单)</button>
+        <button id="mAll" onclick="setMode('all')">含售后全量 (0单)</button>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="card"><div class="kpi-label">1. 日期</div><div class="kpi-val">12-24</div><div class="kpi-sub">2026 年</div></div>
+      <div class="card"><div class="kpi-label">2. 体验分</div><div class="kpi-val">82</div><div class="kpi-sub">商家体验分</div></div>
+      <div class="card"><div class="kpi-label">3. 曝光</div><div class="kpi-val">780</div><div class="kpi-sub">商品曝光人数</div></div>
+      <div class="card"><div class="kpi-label">4. 点击</div><div class="kpi-val">34</div><div class="kpi-sub">商品点击人数</div></div>
+      <div class="card"><div class="kpi-label">5. 成交</div><div id="kOrders" class="kpi-val">0 单</div><div id="kOrdersSub" class="kpi-sub">总0 / 退0</div></div>
+      <div class="card"><div class="kpi-label">6. 实付金额</div><div id="kSales" class="kpi-val">¥0.00</div><div class="kpi-sub">小店实收</div></div>
+      <div class="card"><div class="kpi-label">7. 采购成本</div><div id="kCost" class="kpi-val">¥0.00</div><div id="kCostSub" class="kpi-sub">采购实付</div></div>
+      <div class="card"><div class="kpi-label">当日毛利</div><div id="kProfit" class="kpi-val green">¥0.00</div><div id="kMargin" class="kpi-sub">利润率 0.00%</div></div>
+    </div>
+
+    <div class="alerts"><div class="card">
+        <strong>📌 当日备注</strong>
+        <div class="sub" style="margin-top:6px;line-height:1.6">全店0成交(真实自然单与动销单均为0)；曝光人数780(↑26.01%)/点击人数34(↑70.00%/CTR4.36%↑34.91%)；体验分12-25 11:45跌1分至82分(物流91→89/时效达成率97.826%/破损率0.7246%/品退率连升6日至1.205%/近30天有效单165)；蓝莓小挂件曝光↑45.45%至160反超奶芙小羊(156)登顶Top1；2027羊年小羊换3:4新首图当日曝光↑28.21%至50(CTR6.00%)；摇尾巴小狗新增1条带字好评；当晚清理23件滞销品并发布6款新品，在售54件</div>
+      </div></div>
+
+    <div class="grid2">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>SKU 维度收入与利润分布（有效单）</strong>
+          <span class="sub">点击可筛选下方明细</span>
+        </div>
+        <div id="skuChart"></div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>利润敏感度试算</strong>
+          <a href="javascript:resetSim()" style="color:var(--primary);font-size:12px">重置</a>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between"><span class="sub">主力商品 单价调整 (0单)</span><strong id="sPriceV">+¥0.00</strong></div>
+          <input id="sPrice" type="range" min="-2" max="5" step="0.5" value="0" oninput="updateSim()" style="width:100%" />
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between"><span class="sub">额外平台扣点/杂费</span><strong id="sFeeV">0.0%</strong></div>
+          <input id="sFee" type="range" min="0" max="10" step="0.5" value="0" oninput="updateSim()" style="width:100%" />
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input id="sLoss" type="checkbox" onchange="updateSim()" /> <span>扣除未追回采购损失 (¥0.00)</span>
+        </label>
+        <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;align-items:baseline">
+          <span class="sub">模拟日净利</span>
+          <div style="text-align:right">
+            <div id="sRes" class="kpi-val green" style="margin:0">¥0.00</div>
+            <div id="sMar" class="sub">利润率 0.00%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div id="exposureWrap" style="display:flex;flex-direction:column;gap:16px">
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="toolbar">
+          <div>
+            <strong>🔥 店铺曝光 Top 10 商品与趋势</strong>
+            <span class="sub" style="margin-left:8px">按当日商品曝光人数降序 · 含较前1日环比与近7日趋势</span>
+          </div>
+          <span id="topExpMeta" class="sub"></span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="center">排名</th>
+                <th>商品名称 / 标签</th>
+                <th class="num">当日曝光人数</th>
+                <th class="num">较前1日环比</th>
+                <th class="center">近7日曝光趋势</th>
+                <th class="num">点击 / CTR</th>
+                <th class="center">成交单数</th>
+                <th>趋势备注</th>
+              </tr>
+            </thead>
+            <tbody id="tbTopExp"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="toolbar">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+            <strong>🌱 近期新品曝光追踪（近 7 天新上）</strong>
+            <div class="filters">
+              <button class="fbtn active" data-nf="all" onclick="setNewFilter('all')">全部新品</button>
+              <button class="fbtn" data-nf="exposed" onclick="setNewFilter('exposed')">有曝光</button>
+              <button class="fbtn" data-nf="rising" onclick="setNewFilter('rising')">上升趋势</button>
+              <button class="fbtn" data-nf="zero" onclick="setNewFilter('zero')">零曝光预警</button>
+            </div>
+          </div>
+          <span id="newExpMeta" class="sub"></span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>上架/创建日期</th>
+                <th>商品名称 / ID</th>
+                <th class="num">当日曝光人数</th>
+                <th class="num">较前1日环比</th>
+                <th class="center">近7日曝光趋势</th>
+                <th class="num">点击 / CTR</th>
+                <th class="center">成交单数</th>
+                <th>趋势判断</th>
+              </tr>
+            </thead>
+            <tbody id="tbNewExp"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="toolbar">
+        <div class="filters">
+          <button class="fbtn active" data-f="valid" onclick="setFilter('valid')">有效单 (0)</button>
+          <button class="fbtn" data-f="all" onclick="setFilter('all')">全部 (0)</button>
+          <button class="fbtn" data-f="refund" onclick="setFilter('refund')">退款/取消 (0)</button>
+          <button class="fbtn" data-f="loss" onclick="setFilter('loss')">亏损预警 (0)</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="q" type="text" placeholder="搜索订单号 / 商品 / 供应商..." oninput="renderTable()" />
+          <button class="btn" onclick="exportCSV()">导出当前 CSV</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="toggleSort('time')">时间 ⇅</th>
+              <th>订单号</th>
+              <th>状态</th>
+              <th>商品与规格</th>
+              <th class="center">件数</th>
+              <th class="num" onclick="toggleSort('sales')">实付金额 ⇅</th>
+              <th class="num" onclick="toggleSort('cost')">采购成本 ⇅</th>
+              <th class="num">运费险</th>
+              <th class="num" onclick="toggleSort('profit')">利润 ⇅</th>
+              <th class="num" onclick="toggleSort('margin')">利润率 ⇅</th>
+              <th>供应商 / 备注</th>
+            </tr>
+          </thead>
+          <tbody id="tb"></tbody>
+          <tfoot id="tf"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const META = {"date": "2026-12-24", "totalOrders": 0, "validCount": 0, "refundCount": 0, "validSales": 0.0, "validCost": 0.0, "validProfit": 0.0, "validMargin": 0.0, "allSales": 0.0, "allCost": 0.0, "allProfit": 0.0, "allMargin": 0.0, "unrecoveredLoss": 0, "topSku": "主力商品", "topSkuCount": 0};
+    const ORDERS = [];
+    const EXPOSURES = [{"id": "3852331969752990147", "name": "[蓝莓运]小红书拦霉运蓝莓毛绒公仔玩偶摆件包包挂件钥匙扣挂件", "cat": "top10", "listedDate": "2026-11-05", "exposure": 160, "dod": 45.45, "exposure7d": 459, "clicks": 6, "ctr": 3.75, "orders": 0, "gmv": 0.0, "note": "连涨4日↑45.45%反超奶芙小羊登顶Top1(高品退预警品，严禁动销，急需补尺寸对比图)", "role": "低价观察", "history": [{"date": "12-18", "exposure": 21}, {"date": "12-19", "exposure": 40}, {"date": "12-20", "exposure": 39}, {"date": "12-21", "exposure": 49}, {"date": "12-22", "exposure": 55}, {"date": "12-23", "exposure": 110}, {"date": "12-24", "exposure": 160}]}, {"id": "3852901909488861417", "name": "新款奶芙小羊抱枕睡觉长条毛绒玩具趴趴羊玩偶生日礼物送闺蜜公仔", "cat": "top10", "listedDate": "2026-11-08", "exposure": 156, "dod": -10.86, "exposure7d": 1010, "clicks": 2, "ctr": 1.28, "orders": 0, "gmv": 0.0, "note": "让出Top1退居第2，CTR降至1.28%(↓62.61%)，先修包装与详情写实防品退", "role": "主力热销", "history": [{"date": "12-18", "exposure": 144}, {"date": "12-19", "exposure": 160}, {"date": "12-20", "exposure": 140}, {"date": "12-21", "exposure": 124}, {"date": "12-22", "exposure": 128}, {"date": "12-23", "exposure": 175}, {"date": "12-24", "exposure": 156}]}, {"id": "3849922409146745317", "name": "多彩毛绒可爱玩偶新款搪胶挂件公仔礼物儿童大耳朵蕾丝圣诞节礼物", "cat": "top10", "listedDate": "2026-10-23", "exposure": 84, "dod": 1.2, "exposure7d": 763, "clicks": 3, "ctr": 3.57, "orders": 0, "gmv": 0.0, "note": "止跌企稳且CTR回升至3.57%(↑196.43%)，12-26需替换圣诞词", "role": "", "history": [{"date": "12-18", "exposure": 119}, {"date": "12-19", "exposure": 144}, {"date": "12-20", "exposure": 177}, {"date": "12-21", "exposure": 109}, {"date": "12-22", "exposure": 90}, {"date": "12-23", "exposure": 83}, {"date": "12-24", "exposure": 84}]}, {"id": "3808744311554703776", "name": "小萝卜玩偶正版海底小纵队毛绒公仔玩具娃娃生日礼物送女生", "cat": "top10", "listedDate": "2026-03-16", "exposure": 62, "dod": 3.33, "exposure7d": 512, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "曝光微升但0点击(无授权IP，严禁动销)", "role": "", "history": [{"date": "12-18", "exposure": 68}, {"date": "12-19", "exposure": 124}, {"date": "12-20", "exposure": 113}, {"date": "12-21", "exposure": 70}, {"date": "12-22", "exposure": 57}, {"date": "12-23", "exposure": 60}, {"date": "12-24", "exposure": 62}]}, {"id": "3859216905273475121", "name": "2027羊年吉祥物软萌小羊公仔挂件钥匙挂饰闺蜜萌生日元旦圣诞礼物", "cat": "top10", "listedDate": "2026-12-13", "exposure": 50, "dod": 28.21, "exposure7d": 451, "clicks": 3, "ctr": 6.0, "orders": 0, "gmv": 0.0, "note": "12-24上线新版3:4多色全家福首图，曝光↑28.21%、CTR飙至6.00%", "role": "", "history": [{"date": "12-18", "exposure": 85}, {"date": "12-19", "exposure": 85}, {"date": "12-20", "exposure": 81}, {"date": "12-21", "exposure": 67}, {"date": "12-22", "exposure": 47}, {"date": "12-23", "exposure": 39}, {"date": "12-24", "exposure": 50}]}, {"id": "3845069667433578616", "name": "【福利款】蜡笔小新卫衣玩偶公仔卡通周边礼品", "cat": "top10", "listedDate": "2026-09-27", "exposure": 40, "dod": null, "exposure7d": null, "clicks": 5, "ctr": 12.5, "orders": 0, "gmv": 0.0, "note": "当日40曝光/5点击(CTR12.50%)，无授权IP已于12-24 18:49下架放仓库", "role": "", "history": [{"date": "12-24", "exposure": 40}]}, {"id": "3859213555056378164", "name": "新款羊年奶白卷毛wink小羊挂件治愈毛绒玩偶可爱圣诞元旦生日礼物", "cat": "top10", "listedDate": "2026-12-13", "exposure": 36, "dod": 227.27, "exposure7d": 98, "clicks": 1, "ctr": 2.78, "orders": 0, "gmv": 0.0, "note": "曝光暴涨227.27%跃居Top7(2027羊年应季白牌)", "role": "", "history": [{"date": "12-18", "exposure": 1}, {"date": "12-19", "exposure": 17}, {"date": "12-24", "exposure": 36}]}, {"id": "3827034846312661863", "name": "【福利款】10厘米花娃娃三角洲行动麦晓雯玩偶麦小鼠努努挂件骇爪公", "cat": "top10", "listedDate": "2026-07-04", "exposure": 36, "dod": 56.52, "exposure7d": 233, "clicks": 5, "ctr": 13.89, "orders": 0, "gmv": 0.0, "note": "曝光反弹56.52%且CTR达13.89%(游戏IP周边)", "role": "", "history": [{"date": "12-18", "exposure": 25}, {"date": "12-19", "exposure": 42}, {"date": "12-20", "exposure": 56}, {"date": "12-21", "exposure": 33}, {"date": "12-22", "exposure": 29}, {"date": "12-23", "exposure": 23}, {"date": "12-24", "exposure": 36}]}, {"id": "3858480380525019528", "name": "正版Pingu企鹅包包挂件玩具小玩偶公仔钥匙扣装饰背包挂饰女娃娃", "cat": "top10", "listedDate": "2026-12-09", "exposure": 28, "dod": 133.33, "exposure7d": 258, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "曝光反弹133.33%但0点击(需优化首图并注意IP风控)", "role": "", "history": [{"date": "12-18", "exposure": 13}, {"date": "12-19", "exposure": 35}, {"date": "12-20", "exposure": 55}, {"date": "12-21", "exposure": 58}, {"date": "12-22", "exposure": 58}, {"date": "12-23", "exposure": 12}, {"date": "12-24", "exposure": 28}]}, {"id": "3858654526559093051", "name": "轻松熊拉链款藏礼物书包挂件毛绒玩偶娃娃生日圣诞节礼物送女生", "cat": "top10", "listedDate": "2026-12-09", "exposure": 19, "dod": -29.63, "exposure7d": 128, "clicks": 1, "ctr": 5.26, "orders": 0, "gmv": 0.0, "note": "曝光小幅回落但CTR保持5.26%(含IP词注意风控)", "role": "", "history": [{"date": "12-19", "exposure": 21}, {"date": "12-20", "exposure": 20}, {"date": "12-21", "exposure": 20}, {"date": "12-22", "exposure": 18}, {"date": "12-23", "exposure": 27}, {"date": "12-24", "exposure": 19}]}, {"id": "3861041209820709040", "name": "可爱手工钩织毛线小羊挂件冬季毛绒包挂饰新年小礼物送闺蜜", "cat": "new_product", "listedDate": "2026-12-22", "exposure": 18, "dod": -14.29, "exposure7d": null, "clicks": 2, "ctr": 11.11, "orders": 0, "gmv": 0.0, "note": "连续2日领跑新品榜，CTR保持11.11%高水准", "role": "", "history": [{"date": "12-23", "exposure": 21}, {"date": "12-24", "exposure": 18}]}, {"id": "3861219126735405070", "name": "亚系毛绒玩偶挂件冷帽灰星星兔软萌可爱垂耳兔包包挂饰送女生礼物", "cat": "new_product", "listedDate": "2026-12-23", "exposure": 7, "dod": null, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "12-23新品首日破零(7曝光)跃居新品第2", "role": "", "history": [{"date": "12-24", "exposure": 7}]}, {"id": "3860346844647391256", "name": "站姿铃铛小羊公仔毛绒玩具可爱卷毛绵羊萌趣布偶送女友伴手礼摆件", "cat": "new_product", "listedDate": "2026-12-20", "exposure": 5, "dod": null, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "曝光稳步爬坡(1→3→5)，待破零点击", "role": "", "history": [{"date": "12-21", "exposure": 1}, {"date": "12-22", "exposure": 3}, {"date": "12-24", "exposure": 5}]}, {"id": "3860856118062481817", "name": "午睡趴枕仿真动物搞怪礼物可爱仿真母鸡毛绒玩偶动物摆件", "cat": "new_product", "listedDate": "2026-12-22", "exposure": 3, "dod": 200.0, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "曝光反弹200%至3", "role": "", "history": [{"date": "12-22", "exposure": 3}, {"date": "12-24", "exposure": 3}]}, {"id": "3861040922192117896", "name": "可爱仿真肉粉小香猪毛绒玩具抱枕丑萌陪睡搞怪公仔送闺蜜礼物", "cat": "new_product", "listedDate": "2026-12-22", "exposure": 3, "dod": 200.0, "exposure7d": null, "clicks": 1, "ctr": 33.33, "orders": 0, "gmv": 0.0, "note": "曝光↑200%且破零点击(CTR 33.33%)", "role": "", "history": [{"date": "12-24", "exposure": 3}]}, {"id": "3860517327015641135", "name": "可爱肥美咕咕鸡圆滚滚小鸡毛绒公仔搞怪玩偶大公鸡元旦生日礼物", "cat": "new_product", "listedDate": "2026-12-20", "exposure": 2, "dod": null, "exposure7d": null, "clicks": 1, "ctr": 50.0, "orders": 0, "gmv": 0.0, "note": "首次破零点击(CTR 50.00%)", "role": "", "history": [{"date": "12-21", "exposure": 0}, {"date": "12-24", "exposure": 2}]}, {"id": "3861039272832401812", "name": "包挂件ob11萝莉气质氛围感少女心毛绒玩偶钥匙扣送朋友闺蜜礼物女", "cat": "new_product", "listedDate": "2026-12-22", "exposure": 2, "dod": -33.33, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "小幅回落待观察", "role": "", "history": [{"date": "12-23", "exposure": 3}, {"date": "12-24", "exposure": 2}]}, {"id": "3861217679289483441", "name": "变身小兔子公仔挂件可爱草莓兔玩偶创意惊喜礼物送女生闺蜜生日", "cat": "new_product", "listedDate": "2026-12-23", "exposure": 2, "dod": null, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "12-23新品首次破零", "role": "", "history": [{"date": "12-24", "exposure": 2}]}, {"id": "3859958628895293834", "name": "2027可爱萌趣小羊玩具礼物羊年吉祥物公仔生肖羊玩偶羊年礼品LOGO", "cat": "new_product", "listedDate": "2026-12-18", "exposure": 1, "dod": 0.0, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "低量持平(2027羊年应季白牌)", "role": "", "history": [{"date": "12-24", "exposure": 1}]}, {"id": "3859959739337278004", "name": "2027年新款可爱吉祥物微笑小羊毛绒玩具抱枕公仔礼物沙发摆件娃娃", "cat": "new_product", "listedDate": "2026-12-18", "exposure": 1, "dod": 0.0, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "低量震荡(2027羊年应季白牌)", "role": "", "history": [{"date": "12-18", "exposure": 2}, {"date": "12-19", "exposure": 5}, {"date": "12-20", "exposure": 1}, {"date": "12-21", "exposure": 1}, {"date": "12-22", "exposure": 4}, {"date": "12-24", "exposure": 1}]}, {"id": "3860519925277918039", "name": "熊喵喵毛绒玩偶软乎乎治愈公仔可爱抱抱玩偶闺蜜元旦生日礼物娃娃", "cat": "new_product", "listedDate": "2026-12-20", "exposure": 1, "dod": -75.0, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "曝光回落75%待观察", "role": "", "history": [{"date": "12-20", "exposure": 4}, {"date": "12-23", "exposure": 4}, {"date": "12-24", "exposure": 1}]}, {"id": "3860523284135281113", "name": "可爱呆萌泡芙系列小动物钥匙扣学生娃娃玩偶生日礼物公仔毛绒包包", "cat": "new_product", "listedDate": "2026-12-20", "exposure": 1, "dod": -50.0, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "曝光回落50%待观察", "role": "", "history": [{"date": "12-23", "exposure": 2}, {"date": "12-24", "exposure": 1}]}, {"id": "3860524241921376291", "name": "可爱软萌亚系小兔玩偶包挂件少女心暗黑系小熊公仔送闺蜜生日礼物", "cat": "new_product", "listedDate": "2026-12-20", "exposure": 1, "dod": -50.0, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "曝光持续回落", "role": "", "history": [{"date": "12-20", "exposure": 8}, {"date": "12-21", "exposure": 5}, {"date": "12-22", "exposure": 6}, {"date": "12-23", "exposure": 2}, {"date": "12-24", "exposure": 1}]}, {"id": "3860699225188860142", "name": "2027羊年吉祥物发羊财小羊毛绒公仔礼物新年年会礼品软萌玩偶娃娃", "cat": "new_product", "listedDate": "2026-12-21", "exposure": 1, "dod": -50.0, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "曝光回落50%(2027羊年应季白牌)", "role": "", "history": [{"date": "12-21", "exposure": 3}, {"date": "12-22", "exposure": 4}, {"date": "12-23", "exposure": 2}, {"date": "12-24", "exposure": 1}]}, {"id": "3860856635689926990", "name": "可爱减压超大捏捏抱枕安抚动物玩偶柔软抱枕毛绒玩具送女生礼物", "cat": "new_product", "listedDate": "2026-12-22", "exposure": 1, "dod": 0.0, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "低量破零", "role": "", "history": [{"date": "12-24", "exposure": 1}]}, {"id": "3861039644430958933", "name": "可爱长腿苹果抱枕床上靠垫毛绒玩具公仔女生睡觉沙发装饰靠背玩偶", "cat": "new_product", "listedDate": "2026-12-22", "exposure": 1, "dod": -50.0, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "低量回落", "role": "", "history": [{"date": "12-23", "exposure": 2}, {"date": "12-24", "exposure": 1}]}, {"id": "3861219513081135145", "name": "可爱大眼猫咪毛绒趴趴玩偶公仔团团猫陪伴安抚软萌生日礼物送女生", "cat": "new_product", "listedDate": "2026-12-23", "exposure": 1, "dod": null, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "12-23新品首次破零", "role": "", "history": [{"date": "12-24", "exposure": 1}]}, {"id": "3861254633322316141", "name": "大号猫咪靠枕玩偶长条陪睡毛绒玩具公仔睡觉抱枕女生生日礼物", "cat": "new_product", "listedDate": "2026-12-23", "exposure": 0, "dod": null, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "零曝光待排查(12-23新品第1天)", "role": "", "history": [{"date": "12-24", "exposure": 0}]}, {"id": "3861217370186056040", "name": "超软可爱粉色天使翅膀小猪抱枕毛绒玩具治愈睡觉玩偶生日礼物", "cat": "new_product", "listedDate": "2026-12-23", "exposure": 0, "dod": null, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "零曝光待排查(12-23新品第1天)", "role": "", "history": [{"date": "12-24", "exposure": 0}]}, {"id": "3861401177472238354", "name": "2027羊年吉祥物小羊玩偶毛绒公仔沙发抱枕靠枕新年伴手礼送闺蜜", "cat": "new_product", "listedDate": "2026-12-24", "exposure": 0, "dod": null, "exposure7d": null, "clicks": 0, "ctr": 0.0, "orders": 0, "gmv": 0.0, "note": "12-24晚19:24发布并绑7折券(次日起放量)", "role": "", "history": [{"date": "12-24", "exposure": 0}]}];
+    let curF = 'valid', curNF = 'all', sortKey = 'time', sortAsc = true;
+    const fmt = n => (n < 0 ? '-¥' : '¥') + Math.abs(n).toFixed(2);
+    const fmtNum = n => Number(n || 0).toLocaleString('zh-CN');
+    const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+    function fmtDod(v) {
+      if (v === null || v === undefined || Number.isNaN(v)) return '<span style="color:var(--muted)">—</span>';
+      if (v > 0) return `<span class="green">↑ ${v.toFixed(1)}%</span>`;
+      if (v < 0) return `<span class="red">↓ ${Math.abs(v).toFixed(1)}%</span>`;
+      return `<span style="color:var(--muted)">0.0%</span>`;
+    }
+
+    function renderSparkline(history, dod) {
+      const pts = (history || []).filter(p => p && p.exposure !== undefined);
+      if (pts.length <= 1) {
+        const tag = dod === null || dod === undefined ? '首日建档' : (dod > 15 ? '单日拉升' : (dod < -15 ? '单日回落' : '相对平稳'));
+        return `<span class="sub">${tag}（待累积多日）</span>`;
+      }
+      const w = 96, h = 26, pad = 3;
+      const vals = pts.map(p => p.exposure);
+      const min = Math.min(...vals), max = Math.max(...vals);
+      const span = max - min || 1;
+      const coords = pts.map((p, i) => {
+        const x = pad + (i / (pts.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((p.exposure - min) / span) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      const delta = vals[vals.length - 1] - vals[0];
+      const stroke = delta > 0 ? 'var(--success)' : (delta < 0 ? 'var(--error)' : 'var(--primary)');
+      const tip = pts.map(p => `${p.date}: ${fmtNum(p.exposure)}`).join(' | ');
+      const last = coords[coords.length - 1].split(',');
+      return `<span class="spark" title="${esc(tip)}">
+        <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+          <polyline fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${coords.join(' ')}" />
+          <circle cx="${last[0]}" cy="${last[1]}" r="2.5" fill="${stroke}" />
+        </svg>
+        <span class="sub">${pts.length}日</span>
+      </span>`;
+    }
+
+    function renderBadges(item) {
+      let b = '';
+      if (item.cat === 'new_product' || item.cat === 'both') b += '<span class="badge b-new">新品</span>';
+      if (item.role && item.role.includes('主力')) b += '<span class="badge b-main">主力</span>';
+      else if (item.role && item.role.includes('预警')) b += '<span class="badge b-warn">预警</span>';
+      return b;
+    }
+
+    function setNewFilter(f) {
+      curNF = f;
+      document.querySelectorAll('[data-nf]').forEach(b => b.classList.toggle('active', b.dataset.nf === f));
+      renderExposures();
+    }
+
+    function renderExposures() {
+      if (!EXPOSURES.length) return;
+      const tbTop = document.getElementById('tbTopExp');
+      const tbNew = document.getElementById('tbNewExp');
+      if (!tbTop || !tbNew) return;
+
+      const topList = EXPOSURES
+        .filter(x => x.cat === 'top10' || x.cat === 'both')
+        .sort((a, b) => b.exposure - a.exposure)
+        .slice(0, 10);
+      const maxTop = Math.max(...topList.map(x => x.exposure), 1);
+      const topSum = topList.reduce((s, x) => s + x.exposure, 0);
+      document.getElementById('topExpMeta').textContent = `Top ${topList.length} 合计曝光 ${fmtNum(topSum)} 人`;
+
+      tbTop.innerHTML = topList.length ? topList.map((x, idx) => `
+        <tr>
+          <td class="center"><strong>#${idx + 1}</strong></td>
+          <td>
+            <span class="prod-title" title="${esc(x.name)}">${esc(x.name)}</span>${renderBadges(x)}
+            <div class="sub" style="font-family:monospace">ID: ${esc(x.id || '—')}</div>
+          </td>
+          <td class="num">
+            <strong>${fmtNum(x.exposure)}</strong>
+            <div class="bar-bg" style="width:90px;margin-left:auto"><div class="bar-fg" style="width:${Math.max(4, Math.round(x.exposure / maxTop * 100))}%;background:var(--chart1)"></div></div>
+          </td>
+          <td class="num">${fmtDod(x.dod)}</td>
+          <td class="center">${renderSparkline(x.history, x.dod)}</td>
+          <td class="num">${fmtNum(x.clicks)} <span class="sub">(${x.ctr !== null ? x.ctr.toFixed(2) + '%' : '—'})</span></td>
+          <td class="center">${x.orders}</td>
+          <td class="sub">${esc(x.note || (x.exposure7d ? '近7日 ' + fmtNum(x.exposure7d) : '—'))}</td>
+        </tr>`).join('') : `<tr><td colspan="8" class="center sub" style="padding:18px">暂无店铺 Top 10 曝光数据</td></tr>`;
+
+      const allNew = EXPOSURES.filter(x => x.cat === 'new_product' || x.cat === 'both');
+      const exposedNew = allNew.filter(x => x.exposure > 0);
+      const risingNew = allNew.filter(x => (x.dod !== null && x.dod > 0) || (x.history && x.history.length >= 2 && x.history[x.history.length - 1].exposure > x.history[0].exposure));
+      const newSum = allNew.reduce((s, x) => s + x.exposure, 0);
+      document.getElementById('newExpMeta').textContent = `共 ${allNew.length} 款新品 · 有曝光 ${exposedNew.length} 款 · 上升 ${risingNew.length} 款 · 合计曝光 ${fmtNum(newSum)}`;
+
+      const filteredNew = allNew.filter(x => {
+        if (curNF === 'exposed') return x.exposure > 0;
+        if (curNF === 'zero') return x.exposure <= 0;
+        if (curNF === 'rising') return (x.dod !== null && x.dod > 0) || (x.history && x.history.length >= 2 && x.history[x.history.length - 1].exposure > x.history[0].exposure);
+        return true;
+      }).sort((a, b) => b.exposure - a.exposure);
+
+      tbNew.innerHTML = filteredNew.length ? filteredNew.map(x => `
+        <tr>
+          <td style="font-family:monospace">${esc(x.listedDate || '—')}</td>
+          <td>
+            <span class="prod-title" title="${esc(x.name)}">${esc(x.name)}</span>${x.cat === 'both' ? '<span class="badge b-main">进Top10</span>' : ''}
+            <div class="sub" style="font-family:monospace">ID: ${esc(x.id || '—')}</div>
+          </td>
+          <td class="num"><strong class="${x.exposure === 0 ? 'amber' : ''}">${fmtNum(x.exposure)}</strong></td>
+          <td class="num">${fmtDod(x.dod)}</td>
+          <td class="center">${renderSparkline(x.history, x.dod)}</td>
+          <td class="num">${fmtNum(x.clicks)} <span class="sub">(${x.ctr !== null ? x.ctr.toFixed(2) + '%' : '—'})</span></td>
+          <td class="center">${x.orders}</td>
+          <td class="sub">${esc(x.note || (x.exposure === 0 ? '⚠ 零曝光待排查' : '—'))}</td>
+        </tr>`).join('') : `<tr><td colspan="8" class="center sub" style="padding:18px">当前筛选下无新品记录</td></tr>`;
+    }
+
+    function setMode(m) {
+      mValid.className = m === 'valid' ? 'active' : '';
+      mAll.className = m === 'all' ? 'active' : '';
+      if (m === 'valid') {
+        kOrders.textContent = META.validCount + ' 单';
+        kOrdersSub.textContent = `总${META.totalOrders} / 退${META.refundCount}`;
+        kSales.textContent = fmt(META.validSales);
+        kCost.textContent = fmt(META.validCost);
+        kCostSub.textContent = '剔除售后采购';
+        kProfit.textContent = fmt(META.validProfit);
+        kProfit.className = 'kpi-val ' + (META.validProfit >= 0 ? 'green' : 'red');
+        kMargin.textContent = `利润率 ${META.validMargin.toFixed(2)}%`;
+        setFilter('valid');
+      } else {
+        kOrders.textContent = META.totalOrders + ' 单';
+        kOrdersSub.textContent = `有效${META.validCount} + 售后${META.refundCount}`;
+        kSales.textContent = fmt(META.allSales);
+        kCost.textContent = fmt(META.allCost);
+        kCostSub.textContent = META.unrecoveredLoss > 0 ? `含未退采购 ¥${META.unrecoveredLoss.toFixed(2)}` : '全部采购实付';
+        kProfit.textContent = fmt(META.allProfit);
+        kProfit.className = 'kpi-val ' + (META.allProfit < 0 ? 'red' : (META.allProfit < META.validProfit ? 'amber' : 'green'));
+        kMargin.textContent = `利润率 ${META.allMargin.toFixed(2)}%`;
+        setFilter('all');
+      }
+    }
+
+    function setFilter(f) {
+      curF = f;
+      document.querySelectorAll('.fbtn').forEach(b => b.classList.toggle('active', b.dataset.f === f));
+      renderTable();
+    }
+    function toggleSort(k) { if (sortKey === k) sortAsc = !sortAsc; else { sortKey = k; sortAsc = k === 'time'; } renderTable(); }
+    function getRows() {
+      const kw = q.value.trim().toLowerCase();
+      return ORDERS.filter(o => {
+        if (curF === 'valid' && o.cat !== 'valid') return false;
+        if (curF === 'refund' && o.cat !== 'refund') return false;
+        if (curF === 'loss' && o.profit >= 0) return false;
+        if (kw && !`${o.id} ${o.sku} ${o.supplier} ${o.status} ${o.note}`.toLowerCase().includes(kw)) return false;
+        return true;
+      }).sort((a, b) => a[sortKey] < b[sortKey] ? (sortAsc ? -1 : 1) : (a[sortKey] > b[sortKey] ? (sortAsc ? 1 : -1) : 0));
+    }
+    function renderSKU() {
+      const map = {};
+      ORDERS.filter(o => o.cat === 'valid').forEach(o => {
+        if (!map[o.sku]) map[o.sku] = { sku: o.sku, c: 0, q: 0, s: 0, p: 0 };
+        map[o.sku].c++; map[o.sku].q += o.qty; map[o.sku].s += o.sales; map[o.sku].p += o.profit;
+      });
+      const list = Object.values(map).sort((a, b) => b.s - a.s);
+      const max = Math.max(...list.map(x => x.s), 1);
+      const cols = ['var(--chart1)', 'var(--chart2)', 'var(--chart3)', 'var(--chart4)'];
+      skuChart.innerHTML = list.length ? list.map((x, i) => `
+        <div class="sku-item" onclick="q.value=q.value==='${x.sku.replace(/'/g, "\\'")}'?'':'${x.sku.replace(/'/g, "\\'")}';renderTable();">
+          <div style="display:flex;justify-content:space-between;gap:8px">
+            <strong>${x.sku} <span class="sub">(${x.c}单/${x.q}件)</span></strong>
+            <span style="font-family:monospace">实收 <b>${fmt(x.s)}</b> · 利润 <b class="${x.p>=0?'green':'red'}">${fmt(x.p)}</b> (${(x.s>0?x.p/x.s*100:0).toFixed(2)}%)</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fg" style="width:${Math.max(6,Math.round(x.s/max*100))}%;background:${cols[i%4]}"></div></div>
+        </div>`).join('') : '<div class="sub" style="padding:12px 0">暂无有效订单</div>';
+    }
+    function updateSim() {
+      const d = parseFloat(sPrice.value), f = parseFloat(sFee.value), loss = sLoss.checked;
+      sPriceV.textContent = (d >= 0 ? '+¥' : '-¥') + Math.abs(d).toFixed(2);
+      sFeeV.textContent = f.toFixed(1) + '%';
+      const ns = META.validSales + META.topSkuCount * d;
+      const np = META.validProfit + META.topSkuCount * d - ns * (f / 100) - (loss ? META.unrecoveredLoss : 0);
+      sRes.textContent = fmt(np); sRes.className = 'kpi-val ' + (np >= 0 ? 'green' : 'red');
+      sMar.textContent = `模拟实收 ${fmt(ns)} · 利润率 ${(ns > 0 ? np / ns * 100 : 0).toFixed(2)}%`;
+    }
+    function resetSim() { sPrice.value = 0; sFee.value = 0; sLoss.checked = false; updateSim(); }
+    function renderTable() {
+      const rows = getRows();
+      tb.innerHTML = rows.length ? rows.map(o => `
+        <tr>
+          <td style="font-family:monospace">${o.time}</td>
+          <td style="font-family:monospace;color:var(--muted)">${o.id}</td>
+          <td>${o.status}</td>
+          <td><strong>${o.sku}</strong></td>
+          <td class="center">${o.qty}</td>
+          <td class="num">${fmt(o.sales)}</td>
+          <td class="num">${fmt(o.cost)}</td>
+          <td class="num" style="color:var(--muted)">${o.ins ? fmt(o.ins) : '—'}</td>
+          <td class="num ${o.profit<0?'red':(o.profit>0?'green':'')}"><strong>${fmt(o.profit)}</strong></td>
+          <td class="num ${o.profit<0?'red':(o.profit>0?'green':'')}">${o.sales > 0 ? o.margin.toFixed(2) + '%' : '—'}</td>
+          <td style="color:var(--muted)">${o.supplier}${o.note ? ' · ' + o.note : ''}</td>
+        </tr>`).join('') : `<tr><td colspan="11" class="center" style="padding:24px;color:var(--muted)">无匹配订单</td></tr>`;
+      const sq = rows.reduce((s, o) => s + o.qty, 0), ss = rows.reduce((s, o) => s + o.sales, 0),
+            sc = rows.reduce((s, o) => s + o.cost, 0), si = rows.reduce((s, o) => s + o.ins, 0),
+            sp = rows.reduce((s, o) => s + o.profit, 0);
+      tf.innerHTML = rows.length ? `<tr>
+        <td colspan="4">当前筛选合计（${rows.length} 笔）</td><td class="center">${sq}</td>
+        <td class="num">${fmt(ss)}</td><td class="num">${fmt(sc)}</td><td class="num">${fmt(si)}</td>
+        <td class="num ${sp>=0?'green':'red'}">${fmt(sp)}</td><td class="num">${ss > 0 ? (sp / ss * 100).toFixed(2) + '%' : '—'}</td><td></td>
+      </tr>` : '';
+    }
+    function exportCSV() {
+      const rows = getRows();
+      const head = ['订单号','下单时间','状态','商品及规格','件数','实付金额','采购成本','运费险','利润','利润率','供应商','备注'];
+      const lines = [head.join(',')].concat(rows.map(o => [`\t${o.id}`,`${META.date} ${o.time}`,o.status,o.sku,o.qty,o.sales.toFixed(2),o.cost.toFixed(2),o.ins.toFixed(2),o.profit.toFixed(2),o.sales>0?o.margin.toFixed(2)+'%':'0%',o.supplier,o.note].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `${META.date}_抖店订单明细_${curF}.csv`; a.click();
+    }
+    renderSKU(); renderExposures(); renderTable(); updateSim();
+  </script>
+</body>
+</html>

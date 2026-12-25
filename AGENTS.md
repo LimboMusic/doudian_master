@@ -67,6 +67,7 @@ doudian_master/
     - 每日清单：`http://127.0.0.1:4180/checklist`（可选 `?date=<YYYY-MM-DD>`）
     - 经营日报：`http://127.0.0.1:4180/daily?date=<YYYY-MM-DD>`（例：`/daily?date=2026-12-23`）
     - 选品中心：`http://127.0.0.1:4180/selection?view=batches&batch=<批次目录或文件名>` 或 `/selection?view=competitors&tab=pools|candidates|snapshots`
+    - 同行竞争：`http://127.0.0.1:4180/competitor?tab=watched|reports`（`mobile-competitor` 主力品真机同款核价 & 巡检报告）
     - 新品定价：`http://127.0.0.1:4180/pricing?file=<YYYY-MM-DD>_新品上架定价看板.json`（可选 `&product=<product_id>` 自动定位高亮）
     - 主图优化：`http://127.0.0.1:4180/main-image?product=<product_id>`（或 `?file=main_image_optimization_<YYYY-MM-DD>.json`）
     - 运营报告：`http://127.0.0.1:4180/reports?file=<相对reports路径或文件名>`（可选 `&category=<分类名>`）

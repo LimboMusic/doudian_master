@@ -2,8 +2,9 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { resolveAndroidSdkRoot } from '../../tools/mobile/scripts/run-with-android-sdk.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,6 +16,9 @@ const DATA_DIR = path.join(ROOT_DIR, 'data');
 const REPORTS_DIR = path.join(DATA_DIR, 'reports');
 const ASSETS_DIR = path.join(DATA_DIR, 'assets');
 const COMP_SNAPS_DIR = path.join(DATA_DIR, 'competitor_snapshots');
+const COMP_REPORTS_DIR = path.join(REPORTS_DIR, 'competitor');
+const COMP_ASSETS_DIR = path.join(ASSETS_DIR, 'competitor');
+const SHOP_RULES_PATH = path.join(ROOT_DIR, 'config', 'shop-rules.json');
 const OPS_DB_PATH = path.join(DATA_DIR, 'ops_data.db');
 const CHECKLIST_PATH = path.join(DATA_DIR, 'daily_checklist.json');
 const PRICING_DIR = path.join(REPORTS_DIR, 'pricing');
@@ -40,10 +44,12 @@ const MIME = {
   '.woff2': 'font/woff2',
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
+  '.srt': 'text/plain; charset=utf-8',
 };
 
 const BOOT_ID = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
 const sseClients = new Set();
+let lastOperationalDate = '';
 
 function broadcastEvent(event, payload = {}) {
   const frame = `event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`;
@@ -54,6 +60,191 @@ function broadcastEvent(event, payload = {}) {
       sseClients.delete(res);
     }
   }
+}
+
+const lastKnownRunState = new Map();
+const lastKnownSessionSig = new Map();
+let checklistPollInFlight = false;
+
+function formatIsoToBeijingHHMM(iso) {
+  const d = iso ? new Date(iso) : new Date();
+  const valid = Number.isNaN(d.getTime()) ? new Date() : d;
+  return valid.toLocaleTimeString('zh-CN', {
+    timeZone: 'Asia/Shanghai',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+}
+
+async function getConversationRunState(sessionId) {
+  if (!sessionId || !/^[0-9a-f-]{20,64}$/i.test(sessionId)) {
+    return { runState: 'UNKNOWN', updateTime: '', exists: false };
+  }
+  const lsAddr = process.env.ANTIGRAVITY_LS_ADDRESS;
+  const csrf = process.env.ANTIGRAVITY_CSRF_TOKEN;
+  if (!lsAddr || !csrf) {
+    return { runState: 'UNKNOWN', updateTime: '', exists: false };
+  }
+  try {
+    const resp = await fetch(
+      `http://${lsAddr}/product.v1.ConversationService/GetConversation`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Connect-Protocol-Version': '1',
+          'x-antigravity-csrf-token': csrf,
+        },
+        body: JSON.stringify({ conversationId: sessionId }),
+        signal: AbortSignal.timeout(2000),
+      }
+    );
+    if (!resp.ok) {
+      return { runState: 'UNKNOWN', updateTime: '', exists: false };
+    }
+    const json = await resp.json();
+    const runState = json?.state?.runState || 'UNKNOWN';
+    const updateTime = json?.state?.updateTime || '';
+    return { runState, updateTime, exists: true };
+  } catch {
+    return { runState: 'UNKNOWN', updateTime: '', exists: false };
+  }
+}
+
+async function syncChecklistRunStates(targetDateStr = '', options = {}) {
+  const { emitProgress = false } = options;
+  const dateStr =
+    typeof targetDateStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(targetDateStr)
+      ? targetDateStr
+      : getOperationalDate(new Date());
+  const state = loadChecklistState();
+  const dayMap = state.dailyChecks?.[dateStr];
+  const sessionStates = {};
+  if (!dayMap || typeof dayMap !== 'object') {
+    return { state, sessionStates, changed: false, progressChanged: false };
+  }
+
+  const entries = Object.entries(dayMap).filter(
+    ([, rec]) => rec && typeof rec === 'object' && rec.sessionId
+  );
+  if (entries.length === 0) {
+    return { state, sessionStates, changed: false, progressChanged: false };
+  }
+
+  const results = await Promise.all(
+    entries.map(async ([taskId, rec]) => {
+      const info = await getConversationRunState(rec.sessionId);
+      const progressInfo = inspectAntigravitySessionProgress(rec.sessionId, info.runState);
+      return { taskId, rec, info, progressInfo };
+    })
+  );
+
+  let changed = false;
+  let progressChanged = false;
+  const nextDayMap = { ...dayMap };
+
+  for (const { taskId, rec, info, progressInfo } of results) {
+    const isRunning =
+      info.runState === 'RUN_STATE_RUNNING' || info.runState === 'RUN_STATE_CANCELLING';
+    const hasFinishedOutput = Boolean(
+      progressInfo.exists &&
+        (progressInfo.hasAssistantMessage || progressInfo.totalSteps > 0)
+    );
+
+    let status = 'idle';
+    if (isRunning) {
+      status = 'running';
+    } else if (progressInfo.hasIssue) {
+      status = 'issue';
+    } else if (info.runState === 'RUN_STATE_IDLE' && (rec.done || hasFinishedOutput)) {
+      status = 'done';
+    } else if (rec.done) {
+      status = 'done';
+    }
+
+    const issueObj = progressInfo.hasIssue
+      ? { level: progressInfo.issueLevel, reason: progressInfo.issueReason }
+      : null;
+
+    sessionStates[taskId] = {
+      sessionId: rec.sessionId,
+      runState: info.runState,
+      updateTime: info.updateTime || progressInfo.lastUpdateAt || undefined,
+      status,
+      progress: {
+        totalSteps: progressInfo.totalSteps,
+        stepsDone: progressInfo.stepsDone,
+        stepsTotal: progressInfo.stepsTotal,
+        currentStep: progressInfo.currentStep,
+        steps: progressInfo.steps,
+        lastSummary: progressInfo.lastAssistantSnippet,
+      },
+      issue: issueObj,
+    };
+
+    const sig = JSON.stringify([
+      info.runState,
+      status,
+      progressInfo.totalSteps,
+      progressInfo.stepsDone,
+      progressInfo.stepsTotal,
+      progressInfo.currentStep,
+      issueObj?.level || '',
+      issueObj?.reason || '',
+    ]);
+    const prevSig = lastKnownSessionSig.get(rec.sessionId);
+    if (prevSig !== undefined && prevSig !== sig) {
+      progressChanged = true;
+    }
+    lastKnownSessionSig.set(rec.sessionId, sig);
+    lastKnownRunState.set(rec.sessionId, info.runState);
+
+    if (isRunning) {
+      if (rec.done !== false || rec.doneAt !== undefined) {
+        const updated = { ...rec, done: false };
+        delete updated.doneAt;
+        nextDayMap[taskId] = updated;
+        changed = true;
+      }
+    } else if (info.runState === 'RUN_STATE_IDLE') {
+      if (progressInfo.hasIssue) {
+        // Encountered an issue / waiting on user: never auto-check done
+        if (!rec.done && !rec.manualOverride) {
+          // keep done: false
+        }
+      } else if (!rec.done && !rec.manualOverride && hasFinishedOutput) {
+        nextDayMap[taskId] = {
+          ...rec,
+          done: true,
+          doneAt: formatIsoToBeijingHHMM(info.updateTime),
+        };
+        changed = true;
+      }
+    }
+  }
+
+  if (changed) {
+    const nextState = {
+      ...state,
+      dailyChecks: {
+        ...state.dailyChecks,
+        [dateStr]: nextDayMap,
+      },
+    };
+    saveChecklistState(nextState);
+    return { state: nextState, sessionStates, changed: true, progressChanged };
+  }
+
+  if (emitProgress && progressChanged) {
+    broadcastEvent('data', {
+      scope: 'checklist',
+      file: 'session_progress',
+      ts: Date.now(),
+    });
+  }
+
+  return { state, sessionStates, changed: false, progressChanged };
 }
 
 function setupWatchers() {
@@ -124,6 +315,40 @@ function setupWatchers() {
     }
   }
 
+  if (fs.existsSync(SHOP_RULES_PATH)) {
+    try {
+      const w = fs.watch(SHOP_RULES_PATH, () => {
+        emitDebounced(
+          'watch-shop-rules',
+          'data',
+          { scope: 'shop_rules', file: 'config/shop-rules.json', ts: Date.now() },
+          250
+        );
+      });
+      w.on('error', () => {});
+    } catch (err) {
+      console.warn('[watch] 无法监听 config/shop-rules.json:', err.message);
+    }
+  }
+
+  // Watch frontend dist index.html for hot reload after workbench:build
+  const webDistIndex = path.join(WEB_DIST_DIR, 'index.html');
+  if (fs.existsSync(WEB_DIST_DIR)) {
+    try {
+      const w = fs.watch(WEB_DIST_DIR, (_eventType, filename) => {
+        const clean = String(filename || '').replace(/\\/g, '/');
+        if (!clean || clean === 'index.html') {
+          if (fs.existsSync(webDistIndex)) {
+            emitDebounced('watch-web-dist-reload', 'reload', { ts: Date.now() }, 400);
+          }
+        }
+      });
+      w.on('error', () => {});
+    } catch (err) {
+      console.warn('[watch] 无法监听 web/dist:', err.message);
+    }
+  }
+
   // Heartbeat keep-alive every 25s
   setInterval(() => {
     for (const res of sseClients) {
@@ -134,6 +359,53 @@ function setupWatchers() {
       }
     }
   }, 25000).unref();
+
+  // Check every 60s for 04:00 operational day rollover and notify connected clients
+  lastOperationalDate = getOperationalDate(new Date());
+  setInterval(() => {
+    const currentOpDate = getOperationalDate(new Date());
+    if (currentOpDate !== lastOperationalDate) {
+      const prevDate = lastOperationalDate;
+      lastOperationalDate = currentOpDate;
+      try {
+        ensureOperationalDayInitialized(currentOpDate);
+      } catch (err) {
+        console.warn('[checklist] 04:00 切日初始化失败:', err.message);
+      }
+      broadcastEvent('data', {
+        scope: 'checklist',
+        event: 'day-rollover',
+        prevDate,
+        date: currentOpDate,
+        ts: Date.now(),
+      });
+    }
+  }, 60 * 1000).unref();
+
+  // Lightweight background poll every 4s for bound Antigravity conversations
+  setInterval(async () => {
+    if (checklistPollInFlight) return;
+    if (!process.env.ANTIGRAVITY_LS_ADDRESS || !process.env.ANTIGRAVITY_CSRF_TOKEN) return;
+    const opDate = getOperationalDate(new Date());
+    const dayMap = loadChecklistState().dailyChecks?.[opDate];
+    if (!dayMap || typeof dayMap !== 'object') return;
+    const hasPendingOrRunning = Object.values(dayMap).some((rec) => {
+      if (!rec || !rec.sessionId) return false;
+      const last = lastKnownRunState.get(rec.sessionId);
+      if (last === 'RUN_STATE_RUNNING' || last === 'RUN_STATE_CANCELLING') return true;
+      if (!rec.done && !rec.manualOverride) return true;
+      return last === undefined;
+    });
+    if (!hasPendingOrRunning) return;
+    checklistPollInFlight = true;
+    try {
+      await syncChecklistRunStates(opDate, { emitProgress: true });
+    } catch {
+      // Ignore transient poll errors
+    } finally {
+      checklistPollInFlight = false;
+    }
+  }, 4000).unref();
 }
 
 function sendJson(res, status, data) {
@@ -169,7 +441,7 @@ function readJsonBody(req, maxBytes = 1024 * 1024) {
   });
 }
 
-function sendFile(res, filePath, cacheControl = 'no-store') {
+function sendFile(res, filePath, cacheControl = 'no-store', req = null) {
   try {
     if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -178,9 +450,37 @@ function sendFile(res, filePath, cacheControl = 'no-store') {
     }
     const stat = fs.statSync(filePath);
     const ext = path.extname(filePath).toLowerCase();
+    const contentType = MIME[ext] || 'application/octet-stream';
+    const range = req?.headers?.range;
+
+    if (range && stat.size > 0) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(String(range).trim());
+      if (m) {
+        const start = m[1] ? Number(m[1]) : 0;
+        const end = m[2] ? Math.min(Number(m[2]), stat.size - 1) : stat.size - 1;
+        if (Number.isFinite(start) && Number.isFinite(end) && start >= 0 && start <= end && start < stat.size) {
+          res.writeHead(206, {
+            'Content-Type': contentType,
+            'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+            'Accept-Ranges': 'bytes',
+            'Content-Length': end - start + 1,
+            'Cache-Control': cacheControl,
+          });
+          fs.createReadStream(filePath, { start, end }).pipe(res);
+          return;
+        }
+      }
+      res.writeHead(416, {
+        'Content-Range': `bytes */${stat.size}`,
+      });
+      res.end();
+      return;
+    }
+
     res.writeHead(200, {
-      'Content-Type': MIME[ext] || 'application/octet-stream',
+      'Content-Type': contentType,
       'Content-Length': stat.size,
+      'Accept-Ranges': 'bytes',
       'Cache-Control': cacheControl,
     });
     fs.createReadStream(filePath).pipe(res);
@@ -1070,6 +1370,352 @@ function listSelectionData() {
   };
 }
 
+function listCompetitorOverview() {
+  const shopRules = readJsonSafe(SHOP_RULES_PATH) || {};
+  const rawWatched = Array.isArray(shopRules.watched_products) ? shopRules.watched_products : [];
+  const assetsIndex = buildMainImageAssetsIndex();
+
+  const watchedProducts = rawWatched.map((p) => {
+    const pid = String(p?.product_id || '').trim();
+    const assetEntry = pid ? assetsIndex.products[pid] : null;
+    const allImages = assetEntry
+      ? [
+          ...assetEntry.groups.ours,
+          ...assetEntry.groups.candidates,
+          ...assetEntry.groups.competitors,
+          ...assetEntry.groups.board,
+        ].map((img) => ({
+          name: img.name,
+          url: img.url,
+          group: img.group,
+          rel: img.rel,
+        }))
+      : [];
+    return {
+      product_id: pid,
+      alias: String(p?.alias || ''),
+      title: String(p?.title || ''),
+      role: String(p?.role || ''),
+      status: String(p?.status || ''),
+      competitor_search_keyword: String(p?.competitor_search_keyword || ''),
+      cost_reference: typeof p?.cost_reference === 'number' ? p.cost_reference : null,
+      suppliers: Array.isArray(p?.suppliers) ? p.suppliers : [],
+      cover: assetEntry?.cover || allImages[0]?.url || '',
+      images: allImages,
+      assetTotal: assetEntry?.total || 0,
+    };
+  });
+
+  const priceFiles = [];
+  const mdReports = [];
+
+  if (fs.existsSync(COMP_REPORTS_DIR) && fs.statSync(COMP_REPORTS_DIR).isDirectory()) {
+    const entries = fs.readdirSync(COMP_REPORTS_DIR, { withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isFile() || entry.name.startsWith('.')) continue;
+      const full = path.join(COMP_REPORTS_DIR, entry.name);
+      const stat = fs.statSync(full);
+      const ext = path.extname(entry.name).toLowerCase();
+      const rel = `competitor/${entry.name}`;
+      const dateMatch = entry.name.match(/(\d{4}-\d{2}-\d{2})/);
+      const fallbackDate = dateMatch ? dateMatch[1] : '';
+
+      if (ext === '.json') {
+        const parsed = readJsonSafe(full);
+        if (!parsed || typeof parsed !== 'object') continue;
+        const products = Array.isArray(parsed.products) ? parsed.products : [];
+        const rawStats = parsed.stats || parsed.summary || {};
+        const numericPrices = products
+          .map((it) => (typeof it?.priceValue === 'number' && Number.isFinite(it.priceValue) ? it.priceValue : null))
+          .filter((v) => v !== null && v > 0)
+          .sort((a, b) => a - b);
+
+        const computeMedian = (arr) => {
+          if (arr.length === 0) return null;
+          const mid = Math.floor(arr.length / 2);
+          return arr.length % 2 === 1 ? arr[mid] : Number(((arr[mid - 1] + arr[mid]) / 2).toFixed(2));
+        };
+        const computeAvg = (arr) =>
+          arr.length === 0 ? null : Number((arr.reduce((s, v) => s + v, 0) / arr.length).toFixed(2));
+
+        const stats = {
+          count:
+            typeof rawStats.pricedCount === 'number'
+              ? rawStats.pricedCount
+              : typeof rawStats.count === 'number'
+                ? rawStats.count
+                : numericPrices.length,
+          totalCount:
+            typeof rawStats.totalCount === 'number'
+              ? rawStats.totalCount
+              : typeof parsed.total === 'number'
+                ? parsed.total
+                : products.length,
+          min: typeof rawStats.min === 'number' ? rawStats.min : numericPrices[0] ?? null,
+          median: typeof rawStats.median === 'number' ? rawStats.median : computeMedian(numericPrices),
+          avg: typeof rawStats.avg === 'number' ? rawStats.avg : computeAvg(numericPrices),
+          max:
+            typeof rawStats.max === 'number'
+              ? rawStats.max
+              : numericPrices[numericPrices.length - 1] ?? null,
+          trimmedCount: typeof rawStats.trimmedCount === 'number' ? rawStats.trimmedCount : undefined,
+          trimmedRange: typeof rawStats.trimmedRange === 'string' ? rawStats.trimmedRange : undefined,
+          trimmedAvg: typeof rawStats.trimmedAvg === 'number' ? rawStats.trimmedAvg : undefined,
+          verdict: typeof rawStats.verdict === 'string' ? rawStats.verdict : undefined,
+        };
+
+        const rawShots = Array.isArray(parsed.screenshots) ? parsed.screenshots : [];
+        const screenshotsNormalized = rawShots
+          .map((s) => normalizeSelectionMediaUrl(s, COMP_REPORTS_DIR))
+          .filter(Boolean);
+
+        const kwFromName = entry.name
+          .replace(/^\d{4}-\d{2}-\d{2}_/, '')
+          .replace(/\.json$/i, '');
+
+        priceFiles.push({
+          name: entry.name,
+          rel,
+          fileUrl: toFileApiUrl(full),
+          date: parsed.date || fallbackDate,
+          generated_at: parsed.generated_at || '',
+          device: parsed.device || '',
+          capture_method: parsed.capture_method || '',
+          keyword: parsed.keyword || kwFromName,
+          alias: parsed.alias || '',
+          productId: String(parsed.productId || parsed.product_id || '').trim(),
+          product_links: parsed.product_links || null,
+          cost_reference:
+            typeof parsed.costReference === 'number'
+              ? parsed.costReference
+              : typeof parsed.cost_reference === 'number'
+                ? parsed.cost_reference
+                : null,
+          stats,
+          screenshots: screenshotsNormalized,
+          products,
+          notes: Array.isArray(parsed.notes)
+            ? parsed.notes
+            : typeof parsed.notes === 'string' && parsed.notes.trim()
+              ? [parsed.notes.trim()]
+              : [],
+          mtimeMs: stat.mtimeMs,
+        });
+      } else if (ext === '.md') {
+        const content = readTextSafe(full, 1024 * 1024) || '';
+        mdReports.push({
+          name: entry.name,
+          rel,
+          date: fallbackDate,
+          size: stat.size,
+          mtimeMs: stat.mtimeMs,
+          fileUrl: toFileApiUrl(full),
+          rawUrl: `/reports-raw/${rel.split('/').map(encodeURIComponent).join('/')}`,
+          content,
+        });
+      }
+    }
+  }
+
+  priceFiles.sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.mtimeMs - a.mtimeMs);
+  mdReports.sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.mtimeMs - a.mtimeMs);
+
+  const screenshots = [];
+  const walkCompAssets = (dir, prefix = '') => {
+    if (!fs.existsSync(dir)) return;
+    let entries = [];
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (entry.name.startsWith('.')) continue;
+      const full = path.join(dir, entry.name);
+      const relSub = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (isDirEntry(entry, full)) {
+        walkCompAssets(full, relSub);
+        continue;
+      }
+      if (!IMAGE_EXTS.has(path.extname(entry.name).toLowerCase())) continue;
+      const stat = fs.statSync(full);
+      const dm = relSub.match(/(\d{4}-\d{2}-\d{2})/);
+      screenshots.push({
+        name: entry.name,
+        rel: path.relative(DATA_DIR, full).replace(/\\/g, '/'),
+        date: dm ? dm[1] : formatLocalDate(new Date(stat.mtimeMs)),
+        url: toFileApiUrl(full),
+        size: stat.size,
+        mtimeMs: stat.mtimeMs,
+      });
+    }
+  };
+  walkCompAssets(COMP_ASSETS_DIR);
+  screenshots.sort(
+    (a, b) =>
+      (b.date || '').localeCompare(a.date || '') ||
+      b.mtimeMs - a.mtimeMs ||
+      a.name.localeCompare(b.name, 'zh-CN')
+  );
+
+  return {
+    watchedProducts,
+    priceFiles,
+    mdReports,
+    screenshots,
+  };
+}
+
+const MOBILE_DEV_SCRIPT = path.join(ROOT_DIR, 'tools', 'mobile', 'scripts', 'mobile-dev.mjs');
+const MOBILE_CRAWL_SCRIPT = path.join(ROOT_DIR, 'tools', 'mobile', 'scripts', 'mobile-crawl.mjs');
+const MOBILE_APPIUM_STATUS_URL = 'http://127.0.0.1:4723/status';
+const MAX_MOBILE_LOG_LINES = 120;
+
+let mobileAppiumStarting = false;
+let mobileAppiumProc = null;
+let mobileRunSseTimer = null;
+let mobileActiveJob = {
+  running: false,
+  mode: '',
+  keyword: '',
+  startedAt: '',
+  finishedAt: '',
+  exitCode: null,
+  logs: [],
+};
+
+function appendMobileLogLine(rawLine) {
+  const line = String(rawLine ?? '').replace(/\r/g, '').trimEnd();
+  if (!line) return;
+  mobileActiveJob.logs.push(line);
+  if (mobileActiveJob.logs.length > MAX_MOBILE_LOG_LINES) {
+    mobileActiveJob.logs.splice(0, mobileActiveJob.logs.length - MAX_MOBILE_LOG_LINES);
+  }
+}
+
+function broadcastMobileRunThrottled(immediate = false) {
+  if (immediate) {
+    if (mobileRunSseTimer) {
+      clearTimeout(mobileRunSseTimer);
+      mobileRunSseTimer = null;
+    }
+    broadcastEvent('data', { scope: 'competitor', file: 'mobile_run', ts: Date.now() });
+    return;
+  }
+  if (mobileRunSseTimer) return;
+  mobileRunSseTimer = setTimeout(() => {
+    mobileRunSseTimer = null;
+    broadcastEvent('data', { scope: 'competitor', file: 'mobile_run', ts: Date.now() });
+  }, 250);
+}
+
+function resolveAdbCandidates() {
+  const exe = process.platform === 'win32' ? 'adb.exe' : 'adb';
+  const list = [];
+  const sdk = resolveAndroidSdkRoot();
+  if (sdk) {
+    const p = path.join(sdk, 'platform-tools', exe);
+    if (fs.existsSync(p)) list.push(p);
+  }
+  if (process.platform === 'win32' && process.env.LOCALAPPDATA) {
+    const p = path.join(process.env.LOCALAPPDATA, 'Android', 'Sdk', 'platform-tools', 'adb.exe');
+    if (fs.existsSync(p) && !list.includes(p)) list.push(p);
+  }
+  list.push(exe);
+  return list;
+}
+
+function runAdbDevices() {
+  const candidates = resolveAdbCandidates();
+  const tryAt = (idx) =>
+    new Promise((resolve) => {
+      if (idx >= candidates.length) {
+        return resolve({ adbAvailable: false, devices: [], onlineCount: 0 });
+      }
+      execFile(
+        candidates[idx],
+        ['devices'],
+        { timeout: 2500, windowsHide: true },
+        (err, stdout) => {
+          if (err) {
+            if (err.code === 'ENOENT' && idx + 1 < candidates.length) {
+              return tryAt(idx + 1).then(resolve);
+            }
+            return resolve({ adbAvailable: false, devices: [], onlineCount: 0 });
+          }
+          const lines = String(stdout || '')
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean);
+          const devices = [];
+          let inList = false;
+          for (const line of lines) {
+            if (/^List of devices attached/i.test(line)) {
+              inList = true;
+              continue;
+            }
+            if (!inList) continue;
+            const parts = line.split(/\s+/);
+            if (parts.length >= 2) {
+              devices.push({ id: parts[0], state: parts[1] });
+            }
+          }
+          const onlineCount = devices.filter((d) => d.state === 'device').length;
+          resolve({ adbAvailable: true, devices, onlineCount });
+        }
+      );
+    });
+  return tryAt(0);
+}
+
+async function probeAppiumReady() {
+  try {
+    const resp = await fetch(MOBILE_APPIUM_STATUS_URL, {
+      method: 'GET',
+      signal: AbortSignal.timeout(1500),
+    });
+    return resp.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function checkMobileCompetitorStatus() {
+  const [adbRes, appiumReady] = await Promise.all([runAdbDevices(), probeAppiumReady()]);
+  if (appiumReady && mobileAppiumStarting) {
+    mobileAppiumStarting = false;
+  }
+  return {
+    adbAvailable: adbRes.adbAvailable,
+    devices: adbRes.devices,
+    onlineCount: adbRes.onlineCount,
+    appiumReady,
+    appiumStarting: mobileAppiumStarting,
+    activeJob: {
+      ...mobileActiveJob,
+      logs: [...mobileActiveJob.logs],
+    },
+  };
+}
+
+function attachLineStream(stream, onLine) {
+  if (!stream) return;
+  let remainder = '';
+  stream.setEncoding('utf8');
+  stream.on('data', (chunk) => {
+    remainder += chunk;
+    const lines = remainder.split(/\r?\n/);
+    remainder = lines.pop() ?? '';
+    for (const line of lines) onLine(line);
+  });
+  stream.on('end', () => {
+    if (remainder) {
+      onLine(remainder);
+      remainder = '';
+    }
+  });
+}
+
 function getDailyDetail(date) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     return null;
@@ -1140,7 +1786,7 @@ function getOperationalDate(now = new Date()) {
 
 function getDefaultChecklistState() {
   return {
-    version: 2,
+    version: 3,
     dailyTasks: [
       {
         id: 'orders-cs',
@@ -1166,7 +1812,8 @@ function getDefaultChecklistState() {
         timeSlot: '13:00 后',
         owner: 'agent',
         skill: 'doudian-daily-report',
-        agentPrompt: '生成昨日抖店运营日报',
+        agentPrompt:
+          '【任务】执行昨日抖店运营日报与体验分质检。\n【使用 Skill】doudian-daily-report（先读取 config/shop-rules.json）。\n【调度规范】主会话只做轻量调度，具体采集与数据处理请派发 subagent 执行：网页抓取（罗盘/妙手/体验分/售后/评价/飞鸽）派发 browser subagent，本地聚合入库与日报生成派发 self subagent（模型使用 Gemini Helium (Medium)）。\n【核心验收】区分真实自然单与动销单毛利、输出曝光 Top10 与近 7 天新品表现、核查评价/品退/飞鸽不满意率；结果写入 data/reports/ 并同步 daily_summary.csv；汇报附 http://127.0.0.1:4180/daily?date=<昨日> 直达链接，并自动回写每日清单 taskId=daily-report。',
         summary: '核查真实自然单 vs 动销单毛利、曝光 Top10 与近 7 天新品、评价/售后/飞鸽质检',
         points: [
           '区分真实自然单与动销补单，核对净毛利与优惠倒贴风险',
@@ -1184,7 +1831,8 @@ function getDefaultChecklistState() {
         timeSlot: '下午 / 晚间',
         owner: 'hybrid',
         skill: 'doudian-dongxiao-log',
-        agentPrompt: '更新动销表并查一下动销单物流签收情况',
+        agentPrompt:
+          '【任务】更新今日动销台账并追踪在途动销单物流签收状态。\n【使用 Skill】doudian-dongxiao-log。\n【调度规范】主会话仅做调度，网页采集（飞书私聊动销记录 + 抖店订单/物流状态）派发 browser subagent，Excel 幂等写入与签收 15 天预警计算派发 self subagent（模型使用 Gemini Helium (Medium)）。\n【核心验收】幂等更新 data/抱抱玩具屋_动销记录表.xlsx（保留三色高亮与签收后 15 天截止预警），列出今日新增/已签收/临期单号及直达链接，完成后自动回写每日清单 taskId=dongxiao-log。',
         summary: '你负责联系动销下单，Agent 负责同步飞书/抖店单号到 Excel 并预警签收后 15 天截止期',
         points: [
           '结合罗盘成交搜索词与潜力品安排当日动销单',
@@ -1200,8 +1848,9 @@ function getDefaultChecklistState() {
         title: '选品 → 改草稿 → 初次定价 → 上架绑 7 折券',
         timeSlot: '每日必做',
         owner: 'hybrid',
-        skill: 'doudian-product-selection / doudian-pricing',
-        agentPrompt: '按三渠道实战选品逻辑帮我找几个 35-60 元纯白牌新品',
+        skill: 'doudian-product-selection / doudian-draft-edit / doudian-pricing',
+        agentPrompt:
+          '【任务】按三渠道实战逻辑找 35-60 元纯白牌潜力新品，推进选品→草稿编辑→初次定价闭环。\n【使用 Skill】doudian-product-selection（如需后续铺货/改草稿/定价再依次衔接 xiaofeng-uploader、doudian-draft-edit、doudian-pricing）。\n【调度规范】主会话只做统筹验收，必须并行派发多个 subagent：蝉妈妈/电商罗盘翻扫与 1688 核源派发 browser subagent，真机核价/汇总出报告与看板派发 self subagent（模型使用 Gemini Helium (Medium)）。\n【核心验收】输出带完整商品图+多平台直达链接的 selection.json 与淘汰理由报告，汇报附 http://127.0.0.1:4180/selection 直达链接，完成后自动回写每日清单 taskId=selection-launch。',
         summary: '持续补充高好评纯白牌接力款，上架后务必确认纯 7 折限时商品券绑定无遗漏',
         points: [
           '三渠道找品（蝉妈妈 + 罗盘 + 抖音 App）并做 1688 核源与老杨 ima 复核',
@@ -1221,7 +1870,8 @@ function getDefaultChecklistState() {
         timeSlot: '每日必做',
         owner: 'agent',
         skill: 'doudian-compass-patrol',
-        agentPrompt: '跑一遍电商罗盘深度巡店，看下曝光前五漏斗和成交搜索词',
+        agentPrompt:
+          '【任务】执行电商罗盘深度巡店，分析近 7/14 天曝光趋势、Top5 漏斗、流失去向与本店成交搜索词。\n【使用 Skill】doudian-compass-patrol。\n【调度规范】主会话只做调度与决策总结，罗盘多页面数据采集派发 browser subagent，漏斗诊断与「商品 × 成交搜索词」动销清单生成派发 self subagent（模型使用 Gemini Helium (Medium)）。\n【核心验收】对照同行水位与 5%/10% 兜底线输出 Markdown 报告（附商品图与罗盘/编辑页直达链接），汇报附 http://127.0.0.1:4180/reports?category=罗盘巡店 精确链接，并自动回写每日清单 taskId=compass-patrol。',
         summary: '看 7/14 天曝光趋势、Top5 点击/转化漏斗、商品卡流失去向与本店成交搜索词',
         points: [
           '诊断全店流量池层级与曝光 Top5 对照同行水位',
@@ -1239,7 +1889,8 @@ function getDefaultChecklistState() {
         timeSlot: '每日必做',
         owner: 'hybrid',
         skill: 'doudian-main-image',
-        agentPrompt: '帮我给曝光高但点击率偏低的潜力品做主图优化对比',
+        agentPrompt:
+          '【任务】筛查高曝光低点击率潜力品，完成多源同行主图对比并生成忠于实物的优化首图方案。\n【使用 Skill】doudian-main-image。\n【调度规范】主会话只做筛选与方案把关，罗盘基线/蝉妈妈/1688 采集派发 browser subagent，真机瀑布流采集、对比看板 JSON 生成与基线存档派发 self subagent（模型使用 Gemini Helium (Medium)）。\n【核心验收】所有竞品图与候选图落盘 data/assets/main_images/<product_id>/，输出标准 JSON 看板并附完整来源链接，汇报附 http://127.0.0.1:4180/main-image?product=<id> 精确链接，并自动回写每日清单 taskId=main-image-opt。',
         summary: '聚焦高曝光低点击率潜力品，多源对比同行生成忠于实物的优化首图并留基线复盘',
         points: [
           '采集真机瀑布流 / 蝉妈妈爆款 / 1688 实拍做 3:4 同屏对比',
@@ -1255,7 +1906,8 @@ function getDefaultChecklistState() {
         timeSlot: '每日必做',
         owner: 'hybrid',
         skill: 'doudian-dongxiao-cleanup',
-        agentPrompt: '做一次全店动销率体检，看看哪些滞销品该下架或删除',
+        agentPrompt:
+          '【任务】执行全店动销率体检，输出四级滞销品清理清单（先只读排查，待我确认后再执行下架/删除）。\n【使用 Skill】doudian-dongxiao-cleanup。\n【调度规范】主会话负责把关 7 条白名单红线，罗盘 7 天曝光/点击/转化与 30 天订单拉取派发 browser subagent，分级计算与清理报告生成派发 self subagent（模型使用 Gemini Helium (Medium)）。\n【核心验收】输出含商品图与编辑页直达链接的四级清单报告（严守白名单红线），汇报附 http://127.0.0.1:4180/reports?category=滞销清理 精确链接，并自动回写每日清单 taskId=dongxiao-cleanup。',
         summary: '清理 0 曝光 / 0 销量死链接与过季品，稳步拉升全店动销率至 30%～40%',
         points: [
           '拉取近 7 天曝光与近 30 天成交，按四级清单分级排查',
@@ -1271,13 +1923,15 @@ function getDefaultChecklistState() {
         timeSlot: '每日必做',
         owner: 'agent',
         skill: 'mobile-competitor / doudian-copyright-audit',
-        agentPrompt: '跑一下手机同行巡检，顺便排查下草稿箱和在售商品的版权风险',
+        agentPrompt:
+          '【任务】并行执行主力品 Android 真机同行核价巡检 + 全店在售/草稿箱版权与 IP 侵权排雷。\n【使用 Skill】mobile-competitor 与 doudian-copyright-audit。\n【调度规范】主会话并行派发两个独立 subagent：子任务 1 派发 self subagent（模型使用 Gemini Helium (Medium)）运行真机 Appium 同行巡检；子任务 2 派发 browser + self subagent（模型使用 Gemini Helium (Medium)）做在售/草稿箱标题+视觉双维度版权排雷（只读排查，先不自动下架）。\n【核心验收】分别输出带截图与商品链接的竞店巡检报告及版权排雷报告，汇报附 http://127.0.0.1:4180/reports 精确链接，并自动回写每日清单 taskId=competitor-copyright。',
         summary: '盯主力品同行卷价动态，并对在售与草稿箱做 IP/版权双维度排雷防违规',
         points: [
           'Android 真机搜索主力同款价格带与销量热度',
           '全店在售/草稿箱视觉+标题双维度 IP 侵权排雷',
         ],
         links: [
+          { label: '同行竞争台', page: 'competitor' },
           { label: '竞店巡检报告', page: 'reports', query: { category: '竞店巡检' } },
           { label: '版权排雷报告', page: 'reports', query: { category: '版权排雷' } },
         ],
@@ -1288,7 +1942,8 @@ function getDefaultChecklistState() {
         timeSlot: '睡前 / 04:00 切日',
         owner: 'agent',
         skill: 'monitor-distill',
-        agentPrompt: '整理今天的操作记录并清理监控截图和视频',
+        agentPrompt:
+          '【任务】将今日监控录制的截图关键帧、MP4 录屏与 DOM 事件蒸馏为结构化纯文本操作轨迹，并安全清理大体积媒体文件。\n【使用 Skill】monitor-distill。\n【调度规范】主会话只做调度验收，具体扫描、轨迹蒸馏与安全删档派发 self subagent（模型使用 Gemini Helium (Medium)）执行。\n【核心验收】按 04:00 切日落盘 data/monitor/digests/<日期>_操作轨迹.md（如今日未开录屏则直接说明并跳过），汇报释放空间与存档路径，并自动回写每日清单 taskId=monitor-distill。',
         summary: '将当日监控截图/录屏转为纯文本轨迹存档并释放磁盘（未开录屏可跳过）',
         points: [
           '按凌晨 04:00 切日生成 data/monitor/digests/YYYY-MM-DD_操作轨迹.md',
@@ -1304,6 +1959,18 @@ function getDefaultChecklistState() {
   };
 }
 
+function ensureOperationalDayInitialized(opDate = getOperationalDate(new Date())) {
+  const state = loadChecklistState();
+  if (!state.dailyChecks || typeof state.dailyChecks !== 'object') {
+    state.dailyChecks = {};
+  }
+  if (!state.dailyChecks[opDate] || typeof state.dailyChecks[opDate] !== 'object') {
+    state.dailyChecks[opDate] = {};
+    saveChecklistState(state);
+  }
+  return state;
+}
+
 function loadChecklistState() {
   const defaults = getDefaultChecklistState();
   const saved = readJsonSafe(CHECKLIST_PATH);
@@ -1317,7 +1984,7 @@ function loadChecklistState() {
     return defaults;
   }
   const savedVersion = Number(saved.version || 1);
-  if (savedVersion < 2) {
+  if (savedVersion < 3) {
     const migrated = {
       ...defaults,
       dailyChecks: saved.dailyChecks && typeof saved.dailyChecks === 'object' ? saved.dailyChecks : {},
@@ -1348,10 +2015,11 @@ function saveChecklistState(nextState) {
   broadcastEvent('data', { scope: 'checklist', file: 'daily_checklist.json', ts: Date.now() });
 }
 
-function computeChecklistAutoHints() {
+function computeChecklistAutoHints(targetDateStr = '') {
   const now = new Date();
   const todayStr = getOperationalDate(now);
-  const opBase = new Date(`${todayStr}T12:00:00`);
+  const activeDate = /^\d{4}-\d{2}-\d{2}$/.test(targetDateStr) ? targetDateStr : todayStr;
+  const opBase = new Date(`${activeDate}T12:00:00`);
   const yesterdayStr = formatLocalDate(new Date(opBase.getTime() - 24 * 60 * 60 * 1000));
 
   const dailySummary = listDailySummary();
@@ -1359,15 +2027,23 @@ function computeChecklistAutoHints() {
   const hasYesterdayReport = dailySummary.dates.includes(yesterdayStr);
 
   const reportFiles = listReportFiles();
-  const latestByCategory = (cat) => {
-    const hit = reportFiles.find((r) => r.category === cat && r.date);
-    return hit ? hit.date : '';
+  const findLatestDateByCategory = (cat) => {
+    const inCat = reportFiles.filter((r) => r.category === cat && r.date);
+    return inCat.length > 0 ? inCat[0].date : '';
+  };
+  const pickExactReportsForDate = (cat) => {
+    return reportFiles.filter((r) => r.category === cat && r.date === activeDate);
   };
 
   const selectionData = listSelectionData();
+  const todaySelectionBatches = selectionData.batches.filter((b) => b.date === activeDate);
   const latestSelectionDate = selectionData.batches[0]?.date || '';
 
+  const pricingBoards = listPricingBoards();
+  const todayPricingBoards = pricingBoards.filter((p) => p.date === activeDate);
+
   const mainImageBoards = listMainImageBoards();
+  const todayMainImageBoards = mainImageBoards.filter((m) => m.date === activeDate);
   const latestMainImageDate = mainImageBoards[0]?.date || '';
 
   const dongxiaoXlsx = path.join(DATA_DIR, '抱抱玩具屋_动销记录表.xlsx');
@@ -1380,33 +2056,161 @@ function computeChecklistAutoHints() {
 
   const digestsDir = path.join(DATA_DIR, 'monitor', 'digests');
   let latestDigestDate = '';
+  let exactDigestFile = '';
   try {
     if (fs.existsSync(digestsDir)) {
-      const dates = fs
+      const files = fs
         .readdirSync(digestsDir)
-        .map((n) => (n.match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || '')
-        .filter(Boolean)
-        .sort()
-        .reverse();
-      latestDigestDate = dates[0] || '';
+        .filter((n) => /\.md$/i.test(n))
+        .map((n) => ({ name: n, date: (n.match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || '' }))
+        .filter((x) => x.date)
+        .sort((a, b) => b.date.localeCompare(a.date));
+      if (files.length > 0) {
+        latestDigestDate = files[0].date;
+      }
+      const exactHit = files.find((x) => x.date === activeDate);
+      if (exactHit) {
+        exactDigestFile = exactHit.name;
+      }
     }
   } catch {}
 
-  const compDate = latestByCategory('竞店巡检');
-  const copyrightDate = latestByCategory('版权排雷');
-  const latestCompOrCopy = [compDate, copyrightDate].filter(Boolean).sort().reverse()[0] || '';
-  const compassDate = latestByCategory('罗盘巡店');
-  const mainImageDate = latestMainImageDate || latestByCategory('主图优化');
-  const cleanupDate = latestByCategory('滞销清理');
+  const compassToday = pickExactReportsForDate('罗盘巡店');
+  const cleanupToday = pickExactReportsForDate('滞销清理');
+  const compToday = pickExactReportsForDate('竞店巡检');
+  const copyToday = pickExactReportsForDate('版权排雷');
 
-  const buildDateHint = (label, lastDate) => ({
-    autoDone: lastDate === todayStr,
-    badge: lastDate
-      ? lastDate === todayStr
-        ? `今日(${todayStr})已执行`
-        : `${label}上次 ${lastDate}`
-      : `暂无${label}记录`,
+  const latestCompassDate = findLatestDateByCategory('罗盘巡店');
+  const latestCleanupDate = findLatestDateByCategory('滞销清理');
+  const latestCompOrCopy = [
+    findLatestDateByCategory('竞店巡检'),
+    findLatestDateByCategory('版权排雷'),
+  ]
+    .filter(Boolean)
+    .sort()
+    .reverse()[0] || '';
+
+  const isViewingToday = activeDate === todayStr;
+
+  const buildDateHint = (label, hasForActiveDate, lastDate, reports = []) => ({
+    autoDone: hasForActiveDate,
+    badge: hasForActiveDate
+      ? isViewingToday
+        ? `今日(${activeDate})已执行`
+        : `${activeDate} 已执行`
+      : isViewingToday
+        ? lastDate
+          ? `${label}上次 ${lastDate}`
+          : `暂无${label}记录`
+        : `${activeDate} 无${label}报告`,
+    reports,
   });
+
+  // Build direct 4180 deep-link reports STRICTLY for activeDate (cleared daily on rollover)
+  const dailyReportLinks = [];
+  if (hasYesterdayReport) {
+    dailyReportLinks.push({
+      label: `${yesterdayStr} 经营日报看板`,
+      page: 'daily',
+      query: { date: yesterdayStr },
+      date: yesterdayStr,
+      isToday: true,
+      kind: 'board',
+    });
+    const htmlDaily = reportFiles.find(
+      (r) => r.category === '日报文档' && r.date === yesterdayStr && r.ext === '.html'
+    );
+    if (htmlDaily) {
+      dailyReportLinks.push({
+        label: `${yesterdayStr} 日报 HTML`,
+        page: 'reports',
+        query: { file: htmlDaily.rel, category: '日报文档' },
+        date: yesterdayStr,
+        isToday: true,
+        kind: 'html',
+      });
+    }
+  }
+
+  const selectionLinks = [];
+  for (const batch of todaySelectionBatches) {
+    selectionLinks.push({
+      label: `选品看板 · ${batch.title}`,
+      page: 'selection',
+      query: { view: 'batches', batch: batch.rel },
+      date: batch.date,
+      isToday: true,
+      kind: batch.indexHtmlUrl ? 'html' : 'board',
+    });
+  }
+  for (const pricing of todayPricingBoards) {
+    selectionLinks.push({
+      label: `新品定价试算 · ${pricing.title}`,
+      page: 'pricing',
+      query: { file: pricing.name },
+      date: pricing.date,
+      isToday: true,
+      kind: pricing.format === 'html' ? 'html' : 'board',
+    });
+  }
+
+  const compassLinks = compassToday.map((r) => ({
+    label: `罗盘巡店报告 (${r.date || r.name})`,
+    page: 'reports',
+    query: { file: r.rel, category: '罗盘巡店' },
+    date: r.date,
+    isToday: true,
+    kind: r.ext === '.html' ? 'html' : 'md',
+  }));
+
+  const mainImageLinks = todayMainImageBoards.map((board) => ({
+    label: `主图对比看板 · ${board.product_name || board.title}`,
+    page: 'main-image',
+    query: board.product_id ? { product: board.product_id } : { file: board.name },
+    date: board.date,
+    isToday: true,
+    kind: board.format === 'html' ? 'html' : 'board',
+  }));
+
+  const cleanupLinks = cleanupToday.map((r) => ({
+    label: `滞销清理报告 (${r.date || r.name})`,
+    page: 'reports',
+    query: { file: r.rel, category: '滞销清理' },
+    date: r.date,
+    isToday: true,
+    kind: r.ext === '.html' ? 'html' : 'md',
+  }));
+
+  const compCopyLinks = [
+    ...compToday.map((r) => ({
+      label: `竞店巡检报告 (${r.date || r.name})`,
+      page: 'reports',
+      query: { file: r.rel, category: '竞店巡检' },
+      date: r.date,
+      isToday: true,
+      kind: r.ext === '.html' ? 'html' : 'md',
+    })),
+    ...copyToday.map((r) => ({
+      label: `版权排雷报告 (${r.date || r.name})`,
+      page: 'reports',
+      query: { file: r.rel, category: '版权排雷' },
+      date: r.date,
+      isToday: true,
+      kind: r.ext === '.html' ? 'html' : 'md',
+    })),
+  ];
+
+  const digestLinks = exactDigestFile
+    ? [
+        {
+          label: `操作轨迹存档 (${activeDate})`,
+          url: `/api/file?path=${encodeURIComponent(`monitor/digests/${exactDigestFile}`)}`,
+          date: activeDate,
+          isToday: true,
+          kind: 'md',
+        },
+      ]
+    : [];
 
   return {
     today: todayStr,
@@ -1416,29 +2220,370 @@ function computeChecklistAutoHints() {
         autoDone: hasYesterdayReport,
         badge: hasYesterdayReport
           ? `昨日(${yesterdayStr})日报已生成`
-          : latestDailyDate
-            ? `昨日(${yesterdayStr})待生成 · 最新 ${latestDailyDate}`
-            : `昨日(${yesterdayStr})待生成`,
+          : isViewingToday
+            ? latestDailyDate
+              ? `昨日(${yesterdayStr})待生成 · 最新 ${latestDailyDate}`
+              : `昨日(${yesterdayStr})待生成`
+            : `${yesterdayStr} 暂无日报`,
+        reports: dailyReportLinks,
       },
       'dongxiao-log': {
-        autoDone: dongxiaoUpdatedDate === todayStr,
+        autoDone: dongxiaoUpdatedDate === activeDate,
         badge: dongxiaoUpdatedDate
-          ? dongxiaoUpdatedDate === todayStr
-            ? '动销表今日已更新'
-            : `动销表上次更新 ${dongxiaoUpdatedDate}`
+          ? dongxiaoUpdatedDate === activeDate
+            ? isViewingToday
+              ? '动销表今日已更新'
+              : `动销表于 ${activeDate} 更新`
+            : isViewingToday
+              ? `动销表上次更新 ${dongxiaoUpdatedDate}`
+              : `动销表最新更新 ${dongxiaoUpdatedDate}`
           : '动销表未检测到记录',
+        reports: [],
       },
-      'selection-launch': buildDateHint('选品', latestSelectionDate),
-      'compass-patrol': buildDateHint('罗盘巡店', compassDate),
-      'main-image-opt': buildDateHint('主图优化', mainImageDate),
-      'dongxiao-cleanup': buildDateHint('滞销清理', cleanupDate),
-      'competitor-copyright': buildDateHint('核价/排雷', latestCompOrCopy),
+      'selection-launch': buildDateHint(
+        '选品',
+        selectionLinks.length > 0,
+        latestSelectionDate,
+        selectionLinks
+      ),
+      'compass-patrol': buildDateHint(
+        '罗盘巡店',
+        compassLinks.length > 0,
+        latestCompassDate,
+        compassLinks
+      ),
+      'main-image-opt': buildDateHint(
+        '主图优化',
+        mainImageLinks.length > 0,
+        latestMainImageDate,
+        mainImageLinks
+      ),
+      'dongxiao-cleanup': buildDateHint(
+        '滞销清理',
+        cleanupLinks.length > 0,
+        latestCleanupDate,
+        cleanupLinks
+      ),
+      'competitor-copyright': buildDateHint(
+        '核价/排雷',
+        compCopyLinks.length > 0,
+        latestCompOrCopy,
+        compCopyLinks
+      ),
       'monitor-distill': {
-        autoDone: latestDigestDate === todayStr || latestDigestDate === yesterdayStr,
-        badge: latestDigestDate ? `最近轨迹存档 ${latestDigestDate}` : '暂无轨迹存档',
+        autoDone: Boolean(exactDigestFile),
+        badge: exactDigestFile
+          ? isViewingToday
+            ? `今日(${activeDate})轨迹已存档`
+            : `${activeDate} 轨迹已存档`
+          : isViewingToday
+            ? latestDigestDate
+              ? `最近轨迹存档 ${latestDigestDate}`
+              : '暂无轨迹存档'
+            : `${activeDate} 无轨迹存档`,
+        reports: digestLinks,
       },
     },
     periodic: {},
+  };
+}
+
+function parseTranscriptArg(val) {
+  if (val === undefined || val === null) return undefined;
+  if (typeof val !== 'string') return val;
+  const trimmed = val.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith('[') && trimmed.endsWith(']')) ||
+    (trimmed.startsWith('{') && trimmed.endsWith('}'))
+  ) {
+    try {
+      return JSON.parse(trimmed);
+    } catch {
+      // keep raw string
+    }
+  }
+  return val;
+}
+
+function stripMarkdownForSnippet(text, maxLen = 140) {
+  if (!text || typeof text !== 'string') return '';
+  const cleaned = text
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+    .replace(/^\s*[-*+>|]+\s*/gm, '')
+    .replace(/\*{1,3}|_{1,3}|~~/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (cleaned.length <= maxLen) return cleaned;
+  return cleaned.slice(0, maxLen).trim() + '…';
+}
+
+function formatToolActivity(toolName, rawArgs) {
+  const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {};
+  switch (toolName) {
+    case 'update_focus': {
+      const f = parseTranscriptArg(args.focus);
+      return typeof f === 'string' && f.trim() ? f.trim() : '';
+    }
+    case 'run_command': {
+      const s = parseTranscriptArg(args.toolSummary);
+      return typeof s === 'string' && s.trim() ? `运行命令：${s.trim()}` : '运行命令';
+    }
+    case 'invoke_subagent': {
+      const role = parseTranscriptArg(args.Role);
+      return typeof role === 'string' && role.trim() ? `派发子代理：${role.trim()}` : '派发子代理';
+    }
+    case 'send_message':
+      return '向子代理发送指令';
+    case 'read_file': {
+      const p = parseTranscriptArg(args.Path);
+      return typeof p === 'string' && p.trim() ? `读取文件：${path.basename(p)}` : '读取文件';
+    }
+    case 'edit_file': {
+      const p = parseTranscriptArg(args.Path);
+      return typeof p === 'string' && p.trim() ? `编辑文件：${path.basename(p)}` : '编辑文件';
+    }
+    case 'write_file': {
+      const p = parseTranscriptArg(args.Path);
+      return typeof p === 'string' && p.trim() ? `写入文件：${path.basename(p)}` : '写入文件';
+    }
+    case 'search_web': {
+      const q = parseTranscriptArg(args.query);
+      return typeof q === 'string' && q.trim() ? `搜索网页：${q.trim().slice(0, 32)}` : '搜索网页';
+    }
+    case 'schedule': {
+      const prompt = parseTranscriptArg(args.Prompt);
+      if (typeof prompt === 'string' && prompt.trim()) {
+        return `定时等待：${prompt.trim().slice(0, 36)}`;
+      }
+      return '定时等待';
+    }
+    case 'ask_question':
+      return '等待你确认选择';
+    case 'update_steps':
+      return '';
+    default:
+      return toolName ? String(toolName) : '';
+  }
+}
+
+function inspectAntigravitySessionProgress(sessionId, runState = 'UNKNOWN') {
+  const empty = {
+    exists: false,
+    totalSteps: 0,
+    steps: [],
+    stepsDone: 0,
+    stepsTotal: 0,
+    inProgressTitle: '',
+    failedTitle: '',
+    focus: '',
+    lastActivity: '',
+    currentStep: '',
+    lastUpdateAt: '',
+    lastAssistantSnippet: '',
+    hasAssistantMessage: false,
+    hasIssue: false,
+    issueLevel: null,
+    issueReason: '',
+  };
+  if (!sessionId || !/^[0-9a-f-]{20,64}$/i.test(sessionId)) {
+    return empty;
+  }
+  const brainDir = path.join(os.homedir(), '.gemini', 'antigravity', 'brain', sessionId);
+  const compactPath = path.join(brainDir, '.system_generated', 'logs', 'transcript.jsonl');
+  const fullPath = path.join(brainDir, '.system_generated', 'logs', 'transcript_full.jsonl');
+  const targetPath = fs.existsSync(compactPath)
+    ? compactPath
+    : fs.existsSync(fullPath)
+      ? fullPath
+      : null;
+
+  if (!targetPath) return empty;
+  const raw = readTextSafe(targetPath, 4 * 1024 * 1024);
+  if (!raw) return empty;
+
+  const lines = raw.split(/\r?\n/).filter((l) => l.trim());
+  let steps = [];
+  let focus = '';
+  let lastActivity = '';
+  let lastUpdateAt = '';
+  let lastAssistantText = '';
+  let hasAssistantMessage = false;
+  let lastErrorIdx = -1;
+  let lastErrorText = '';
+  let lastSuccessIdx = -1;
+  let pendingAskQuestion = '';
+
+  for (let i = 0; i < lines.length; i++) {
+    let obj;
+    try {
+      obj = JSON.parse(lines[i]);
+    } catch {
+      continue;
+    }
+    if (obj.created_at) {
+      lastUpdateAt = obj.created_at;
+    }
+
+    if (obj.type === 'USER_INPUT') {
+      pendingAskQuestion = '';
+      continue;
+    }
+
+    if (obj.type === 'ERROR_MESSAGE' || obj.status === 'ERROR' || obj.error) {
+      const errRaw =
+        typeof obj.error === 'string'
+          ? obj.error
+          : typeof obj.content === 'string'
+            ? obj.content
+            : '未知错误';
+      lastErrorIdx = i;
+      lastErrorText = stripMarkdownForSnippet(errRaw, 70);
+      continue;
+    }
+
+    if (obj.type === 'PLANNER_RESPONSE') {
+      if (typeof obj.content === 'string' && obj.content.trim()) {
+        lastAssistantText = obj.content.trim();
+        hasAssistantMessage = true;
+        lastSuccessIdx = i;
+      }
+      if (Array.isArray(obj.tool_calls)) {
+        for (const tc of obj.tool_calls) {
+          const toolName = tc?.name || tc?.function?.name || '';
+          const rawArgs = tc?.args || tc?.arguments || {};
+          if (toolName === 'update_focus') {
+            const f = parseTranscriptArg(rawArgs.focus);
+            if (typeof f === 'string' && f.trim()) {
+              focus = f.trim();
+            }
+          } else if (toolName === 'update_steps') {
+            const parsedSteps = parseTranscriptArg(rawArgs.steps);
+            if (Array.isArray(parsedSteps)) {
+              steps = parsedSteps
+                .filter((s) => s && typeof s === 'object')
+                .map((s) => ({
+                  title: String(s.title || s.name || s.text || '').trim(),
+                  status: String(s.status || 'pending').toLowerCase(),
+                }))
+                .filter((s) => s.title);
+            }
+          } else if (toolName === 'ask_question') {
+            const questions = parseTranscriptArg(rawArgs.questions);
+            const firstQ =
+              Array.isArray(questions) && questions[0]
+                ? questions[0].question || questions[0].title || ''
+                : parseTranscriptArg(rawArgs.question) || '';
+            pendingAskQuestion = stripMarkdownForSnippet(String(firstQ || '请确认后续选项'), 60);
+          }
+
+          const act = formatToolActivity(toolName, rawArgs);
+          if (act) {
+            lastActivity = act;
+          }
+          lastSuccessIdx = i;
+        }
+      }
+    }
+  }
+
+  const stepsDone = steps.filter((s) => s.status === 'done' || s.status === 'completed').length;
+  const stepsTotal = steps.length;
+  const inProgressItem = steps.find((s) => s.status === 'in_progress' || s.status === 'running');
+  const failedItem = steps.find((s) => s.status === 'failed' || s.status === 'error');
+  const firstPendingItem = steps.find((s) => s.status === 'pending');
+
+  const inProgressTitle = inProgressItem?.title || '';
+  const failedTitle = failedItem?.title || '';
+  const currentStep = inProgressTitle || focus || lastActivity || '';
+  const lastAssistantSnippet = stripMarkdownForSnippet(lastAssistantText, 140);
+
+  let hasIssue = false;
+  let issueLevel = null;
+  let issueReason = '';
+
+  const clipReason = (str) => {
+    const clean = String(str || '').replace(/\s+/g, ' ').trim();
+    return clean.length > 80 ? clean.slice(0, 79) + '…' : clean;
+  };
+
+  if (failedTitle) {
+    hasIssue = true;
+    issueLevel = 'error';
+    issueReason = clipReason(`步骤失败：${failedTitle}`);
+  } else if (runState === 'RUN_STATE_CANCELLING') {
+    hasIssue = true;
+    issueLevel = 'error';
+    issueReason = '任务正在取消或已中断';
+  } else if (lastErrorIdx > -1 && lastErrorIdx > lastSuccessIdx) {
+    hasIssue = true;
+    issueLevel = 'error';
+    issueReason = clipReason(`执行报错：${lastErrorText || '出现未恢复异常'}`);
+  } else if (runState === 'RUN_STATE_IDLE') {
+    if (pendingAskQuestion) {
+      hasIssue = true;
+      issueLevel = 'warning';
+      issueReason = clipReason(`等待你确认选择：${pendingAskQuestion}`);
+    } else {
+      const finishRe =
+        /(全部完成|已完成全部|已全部完成|已生成|验收通过|已全部收口|已保存草稿|报告已输出|任务完成|已更新.*日报|已写入.*表|全部跑完|已落盘|已汇总|已成功完成)/;
+      const hasFinishSignal = finishRe.test(lastAssistantText);
+      const hasUnfinishedSteps =
+        stepsTotal > 0 &&
+        steps.some((s) => s.status === 'in_progress' || s.status === 'pending' || s.status === 'running');
+
+      const blockerRe =
+        /(滑块验证|验证码|需要扫码|扫码登录|登录失效|登录过期|未登录|请手动完成|手动解锁|设备未连接|真机离线|设备离线|端口被拒|被拦截|BLOCKED|无法访问|权限不足|报错导致中断|待你确认后执行|待你确认|无法继续|连接失败|超时中断|需要人工|暂停回报给你|由我请示用户决定)/i;
+      const hypotheticalRe = /(如遇|如果遇到|若出现|若遇|未出现|无滑块|无需再次|不需要)/;
+
+      let matchedSentence = '';
+      if (lastAssistantText) {
+        const sentences = lastAssistantText
+          .split(/[。\n！？!?;；]+/)
+          .map((s) => stripMarkdownForSnippet(s, 100))
+          .filter(Boolean);
+        for (const s of sentences) {
+          if (blockerRe.test(s) && !hypotheticalRe.test(s)) {
+            matchedSentence = s;
+            break;
+          }
+        }
+      }
+
+      if (matchedSentence && !hasFinishSignal) {
+        hasIssue = true;
+        issueLevel = 'warning';
+        issueReason = clipReason(matchedSentence);
+      } else if (hasUnfinishedSteps && !hasFinishSignal) {
+        hasIssue = true;
+        issueLevel = 'warning';
+        const stuckTitle = inProgressTitle || firstPendingItem?.title || '未完成步骤';
+        issueReason = clipReason(`步骤停在半路：${stuckTitle}`);
+      }
+    }
+  }
+
+  return {
+    exists: true,
+    totalSteps: lines.length,
+    steps,
+    stepsDone,
+    stepsTotal,
+    inProgressTitle,
+    failedTitle,
+    focus,
+    lastActivity,
+    currentStep,
+    lastUpdateAt,
+    lastAssistantSnippet,
+    hasAssistantMessage,
+    hasIssue,
+    issueLevel,
+    issueReason,
   };
 }
 
@@ -1506,7 +2651,7 @@ function readAntigravityTranscript(sessionId) {
   };
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://127.0.0.1:${PORT}`);
   let pathname = '/';
   try {
@@ -1550,22 +2695,32 @@ const server = http.createServer((req, res) => {
 
   // API: Daily checklist (GET / POST)
   if (pathname === '/api/checklist' && req.method === 'GET') {
-    const state = loadChecklistState();
-    const hints = computeChecklistAutoHints();
-    return sendJson(res, 200, { state, hints });
+    const reqDate = url.searchParams.get('date') || '';
+    syncChecklistRunStates(reqDate)
+      .then(({ state, sessionStates }) => {
+        const hints = computeChecklistAutoHints(reqDate);
+        return sendJson(res, 200, { state, hints, sessionStates });
+      })
+      .catch(() => {
+        const state = loadChecklistState();
+        const hints = computeChecklistAutoHints(reqDate);
+        return sendJson(res, 200, { state, hints, sessionStates: {} });
+      });
+    return;
   }
 
   if (pathname === '/api/checklist' && req.method === 'POST') {
+    const reqDate = url.searchParams.get('date') || '';
     readJsonBody(req)
       .then((body) => {
         const current = loadChecklistState();
         const next = {
           ...current,
           ...(body && typeof body === 'object' ? body : {}),
-          version: current.version || 1,
+          version: current.version || 3,
         };
         saveChecklistState(next);
-        const hints = computeChecklistAutoHints();
+        const hints = computeChecklistAutoHints(reqDate);
         return sendJson(res, 200, { ok: true, state: next, hints });
       })
       .catch((err) => {
@@ -1576,7 +2731,7 @@ const server = http.createServer((req, res) => {
 
   if (pathname === '/api/checklist/link-session' && req.method === 'POST') {
     readJsonBody(req)
-      .then((body) => {
+      .then(async (body) => {
         const taskId = String(body?.taskId || '').trim();
         const sessionId = String(body?.sessionId || '').trim();
         if (!taskId || !sessionId) {
@@ -1586,15 +2741,21 @@ const server = http.createServer((req, res) => {
           typeof body?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.date)
             ? body.date
             : getOperationalDate(new Date());
-        const now = new Date();
-        const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const runInfo = await getConversationRunState(sessionId);
+        lastKnownRunState.set(sessionId, runInfo.runState);
+        const nowTime = formatIsoToBeijingHHMM(runInfo.updateTime);
         const current = loadChecklistState();
         const prevRec = current.dailyChecks?.[dateStr]?.[taskId] || {};
-        const done = body?.done === undefined ? true : Boolean(body.done);
+        const isSameSession = prevRec.sessionId === sessionId;
+        const canMarkDone = runInfo.runState === 'RUN_STATE_IDLE';
+        const done = canMarkDone
+          ? body?.done === undefined
+            ? true
+            : Boolean(body.done)
+          : false;
         const nextRec = {
           ...prevRec,
           done,
-          doneAt: done ? prevRec.doneAt || nowTime : prevRec.doneAt,
           sessionId,
           sessionTitle:
             typeof body?.sessionTitle === 'string' && body.sessionTitle.trim()
@@ -1603,6 +2764,14 @@ const server = http.createServer((req, res) => {
           note:
             typeof body?.note === 'string' && body.note.trim() ? body.note.trim() : prevRec.note,
         };
+        if (done) {
+          nextRec.doneAt = (isSameSession && prevRec.doneAt) || nowTime;
+        } else {
+          delete nextRec.doneAt;
+        }
+        if (!isSameSession) {
+          delete nextRec.manualOverride;
+        }
         const next = {
           ...current,
           dailyChecks: {
@@ -1614,8 +2783,16 @@ const server = http.createServer((req, res) => {
           },
         };
         saveChecklistState(next);
-        const hints = computeChecklistAutoHints();
-        return sendJson(res, 200, { ok: true, date: dateStr, taskId, record: nextRec, state: next, hints });
+        const hints = computeChecklistAutoHints(dateStr);
+        return sendJson(res, 200, {
+          ok: true,
+          date: dateStr,
+          taskId,
+          record: nextRec,
+          runState: runInfo.runState,
+          state: next,
+          hints,
+        });
       })
       .catch((err) => {
         return sendJson(res, 400, { error: err.message || '关联会话失败' });
@@ -1672,18 +2849,23 @@ const server = http.createServer((req, res) => {
               if (newId && taskId) {
                 const dateStr = getOperationalDate(new Date());
                 const current = loadChecklistState();
-                const prevRec = current.dailyChecks?.[dateStr]?.[taskId] || { done: false };
+                const prevRec = current.dailyChecks?.[dateStr]?.[taskId] || {};
+                const nextRec = {
+                  ...prevRec,
+                  done: false,
+                  sessionId: newId,
+                  sessionTitle: title || prevRec.sessionTitle,
+                };
+                delete nextRec.doneAt;
+                delete nextRec.manualOverride;
+                lastKnownRunState.set(newId, 'RUN_STATE_RUNNING');
                 const next = {
                   ...current,
                   dailyChecks: {
                     ...current.dailyChecks,
                     [dateStr]: {
                       ...(current.dailyChecks[dateStr] || {}),
-                      [taskId]: {
-                        ...prevRec,
-                        sessionId: newId,
-                        sessionTitle: title || prevRec.sessionTitle,
-                      },
+                      [taskId]: nextRec,
                     },
                   },
                 };
@@ -1748,6 +2930,153 @@ const server = http.createServer((req, res) => {
     return sendJson(res, 200, listSelectionData());
   }
 
+  // API: Competitor overview (mobile-competitor focused: watched products + price checks + reports + screenshots)
+  if (pathname === '/api/competitor/overview' && req.method === 'GET') {
+    return sendJson(res, 200, listCompetitorOverview());
+  }
+
+  // API: Mobile competitor ADB & Appium status + active job
+  if (pathname === '/api/competitor/mobile-status' && req.method === 'GET') {
+    const status = await checkMobileCompetitorStatus();
+    return sendJson(res, 200, status);
+  }
+
+  // API: Start Appium via tools/mobile/scripts/mobile-dev.mjs
+  if (pathname === '/api/competitor/mobile-dev' && req.method === 'POST') {
+    const ready = await probeAppiumReady();
+    if (ready) {
+      mobileAppiumStarting = false;
+      return sendJson(res, 200, { ok: true, status: 'ready' });
+    }
+    if (mobileAppiumStarting && mobileAppiumProc && mobileAppiumProc.exitCode === null) {
+      return sendJson(res, 200, { ok: true, status: 'starting' });
+    }
+    try {
+      mobileAppiumStarting = true;
+      const child = spawn(process.execPath, [MOBILE_DEV_SCRIPT], {
+        cwd: ROOT_DIR,
+        env: process.env,
+        detached: true,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        windowsHide: true,
+      });
+      mobileAppiumProc = child;
+      const startupLogs = [];
+      const pushStartup = (line) => {
+        const clean = String(line || '').trimEnd();
+        if (!clean) return;
+        startupLogs.push(clean);
+        if (startupLogs.length > 40) startupLogs.shift();
+      };
+      attachLineStream(child.stdout, pushStartup);
+      attachLineStream(child.stderr, pushStartup);
+      child.on('error', (err) => {
+        console.warn('[mobile-dev] 启动失败:', err?.message || err);
+        mobileAppiumStarting = false;
+        mobileAppiumProc = null;
+        broadcastMobileRunThrottled(true);
+      });
+      child.on('exit', (code) => {
+        if (code !== 0) {
+          console.warn(`[mobile-dev] 退出 (code=${code}):`, startupLogs.slice(-5).join(' | '));
+        }
+        mobileAppiumStarting = false;
+        mobileAppiumProc = null;
+        broadcastMobileRunThrottled(true);
+      });
+      child.unref();
+      broadcastMobileRunThrottled(true);
+      return sendJson(res, 200, { ok: true, status: 'starting' });
+    } catch (err) {
+      mobileAppiumStarting = false;
+      return sendJson(res, 500, { ok: false, error: err?.message || '启动 Appium 失败' });
+    }
+  }
+
+  // API: Run mobile-crawl.mjs (watched / keyword / dry)
+  if (pathname === '/api/competitor/mobile-run' && req.method === 'POST') {
+    if (mobileActiveJob.running) {
+      return sendJson(res, 409, { error: '已有真机巡检任务正在运行中' });
+    }
+    let body = {};
+    try {
+      body = await readJsonBody(req);
+    } catch (err) {
+      return sendJson(res, 400, { error: err.message });
+    }
+    const mode = String(body?.mode || '').trim();
+    const keyword = typeof body?.keyword === 'string' ? body.keyword.trim() : '';
+    let args = [];
+    if (mode === 'watched') {
+      args = [MOBILE_CRAWL_SCRIPT, '--watched'];
+    } else if (mode === 'dry') {
+      args = [MOBILE_CRAWL_SCRIPT, '--watched', '--dry-run'];
+    } else if (mode === 'keyword') {
+      if (!keyword) {
+        return sendJson(res, 400, { error: '请输入要搜索的商品关键词' });
+      }
+      args = [MOBILE_CRAWL_SCRIPT, keyword];
+    } else {
+      return sendJson(res, 400, { error: '无效的运行模式，仅支持 watched / keyword / dry' });
+    }
+
+    mobileActiveJob = {
+      running: true,
+      mode,
+      keyword: mode === 'keyword' ? keyword : '',
+      startedAt: new Date().toISOString(),
+      finishedAt: '',
+      exitCode: null,
+      logs: [`[workbench] 启动 ${mode === 'dry' ? '离线演练' : mode === 'watched' ? '全部主力品巡检' : `真机搜词：${keyword}`}…`],
+    };
+    broadcastMobileRunThrottled(true);
+
+    try {
+      const child = spawn(process.execPath, args, {
+        cwd: ROOT_DIR,
+        env: process.env,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        windowsHide: true,
+      });
+      attachLineStream(child.stdout, (line) => {
+        appendMobileLogLine(line);
+        broadcastMobileRunThrottled(false);
+      });
+      attachLineStream(child.stderr, (line) => {
+        appendMobileLogLine(`[stderr] ${line}`);
+        broadcastMobileRunThrottled(false);
+      });
+      child.on('error', (err) => {
+        appendMobileLogLine(`[error] ${err?.message || err}`);
+        mobileActiveJob.running = false;
+        mobileActiveJob.exitCode = -1;
+        mobileActiveJob.finishedAt = new Date().toISOString();
+        broadcastMobileRunThrottled(true);
+      });
+      child.on('close', (code) => {
+        mobileActiveJob.running = false;
+        mobileActiveJob.exitCode = typeof code === 'number' ? code : -1;
+        mobileActiveJob.finishedAt = new Date().toISOString();
+        appendMobileLogLine(
+          code === 0 ? '[workbench] ✅ 任务执行完成' : `[workbench] ❌ 任务异常退出 (code=${code})`
+        );
+        broadcastMobileRunThrottled(true);
+      });
+      return sendJson(res, 200, {
+        ok: true,
+        status: 'started',
+        activeJob: { ...mobileActiveJob, logs: [...mobileActiveJob.logs] },
+      });
+    } catch (err) {
+      mobileActiveJob.running = false;
+      mobileActiveJob.exitCode = -1;
+      mobileActiveJob.finishedAt = new Date().toISOString();
+      appendMobileLogLine(`[error] ${err?.message || err}`);
+      broadcastMobileRunThrottled(true);
+      return sendJson(res, 500, { error: err?.message || '启动真机巡检失败' });
+    }
+  }
+
   // API: Reports hub list
   if (pathname === '/api/reports/list' && req.method === 'GET') {
     const items = listReportFiles();
@@ -1779,7 +3108,7 @@ const server = http.createServer((req, res) => {
       res.end('Forbidden');
       return;
     }
-    return sendFile(res, full, 'no-store');
+    return sendFile(res, full, 'no-store', req);
   }
 
   // Mount data/assets/* so /assets/* works directly and for legacy HTML relative paths (../assets/*)
@@ -1787,12 +3116,12 @@ const server = http.createServer((req, res) => {
     const rel = pathname.slice('/assets/'.length);
     const fullAsset = safeResolve(ASSETS_DIR, rel);
     if (fullAsset && fs.existsSync(fullAsset) && fs.statSync(fullAsset).isFile()) {
-      return sendFile(res, fullAsset, 'no-store');
+      return sendFile(res, fullAsset, 'no-store', req);
     }
     // Fallback to Vite built assets inside workbench/web/dist/assets/*
     const fullDistAsset = safeResolve(path.join(WEB_DIST_DIR, 'assets'), rel);
     if (fullDistAsset && fs.existsSync(fullDistAsset) && fs.statSync(fullDistAsset).isFile()) {
-      return sendFile(res, fullDistAsset, 'public, max-age=31536000, immutable');
+      return sendFile(res, fullDistAsset, 'public, max-age=31536000, immutable', req);
     }
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Asset Not Found');
@@ -1833,4 +3162,5 @@ const server = http.createServer((req, res) => {
 setupWatchers();
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`抱抱玩具屋 · 抖店实时工作台已启动: http://127.0.0.1:${PORT}`);
+  syncChecklistRunStates().catch(() => {});
 });

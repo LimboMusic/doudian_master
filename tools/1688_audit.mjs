@@ -277,47 +277,49 @@ async function main() {
     headless: useHeadless,
     viewport: { width: 1366, height: 860 },
   });
-  const page = context.pages()[0] || (await context.newPage());
+  try {
+    const page = context.pages()[0] || (await context.newPage());
 
-  const loggedIn = await ensureLogin(context, page, useHeadless);
-  if (opts.loginOnly) {
-    console.log("[1688] --login-only 完成，loggedIn =", loggedIn);
+    const loggedIn = await ensureLogin(context, page, useHeadless);
+    if (opts.loginOnly) {
+      console.log("[1688] --login-only 完成，loggedIn =", loggedIn);
+      return;
+    }
+
+    const results = [];
+    for (const img of opts.images) {
+      try {
+        const { searchUrl, items } = await imageSearch(context, page, img);
+        const inspected = [];
+        for (const h of items.slice(0, 3)) {
+          inspected.push({ ...h, detail: await inspectOffer(page, h.url) });
+        }
+        results.push({ mode: "image", input: img, searchUrl, hitsCount: items.length, inspected });
+      } catch (e) {
+        results.push({ mode: "image", input: img, error: e.message });
+      }
+    }
+
+    for (const kw of opts.keywords) {
+      try {
+        const { searchUrl, items } = await keywordSearch(context, page, kw);
+        const inspected = [];
+        for (const h of items.slice(0, 3)) {
+          inspected.push({ ...h, detail: await inspectOffer(page, h.url) });
+        }
+        results.push({ mode: "keyword", input: kw, searchUrl, hitsCount: items.length, inspected });
+      } catch (e) {
+        results.push({ mode: "keyword", input: kw, error: e.message });
+      }
+    }
+
+    const outPath = opts.out || path.join(ROOT, "data", "reports", "1688_audit_latest.json");
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, JSON.stringify({ generatedAt: new Date().toISOString(), loggedIn, results }, null, 2), "utf8");
+    console.log("[1688] 全部完成，已写入:", outPath);
+  } finally {
     await context.close();
-    return;
   }
-
-  const results = [];
-  for (const img of opts.images) {
-    try {
-      const { searchUrl, items } = await imageSearch(context, page, img);
-      const inspected = [];
-      for (const h of items.slice(0, 3)) {
-        inspected.push({ ...h, detail: await inspectOffer(page, h.url) });
-      }
-      results.push({ mode: "image", input: img, searchUrl, hitsCount: items.length, inspected });
-    } catch (e) {
-      results.push({ mode: "image", input: img, error: e.message });
-    }
-  }
-
-  for (const kw of opts.keywords) {
-    try {
-      const { searchUrl, items } = await keywordSearch(context, page, kw);
-      const inspected = [];
-      for (const h of items.slice(0, 3)) {
-        inspected.push({ ...h, detail: await inspectOffer(page, h.url) });
-      }
-      results.push({ mode: "keyword", input: kw, searchUrl, hitsCount: items.length, inspected });
-    } catch (e) {
-      results.push({ mode: "keyword", input: kw, error: e.message });
-    }
-  }
-
-  const outPath = opts.out || path.join(ROOT, "data", "reports", "1688_audit_latest.json");
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, JSON.stringify({ generatedAt: new Date().toISOString(), loggedIn, results }, null, 2), "utf8");
-  console.log("[1688] 全部完成，已写入:", outPath);
-  await context.close();
 }
 
 main().catch((e) => {

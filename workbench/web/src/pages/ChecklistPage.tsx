@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
+  ArrowUpRight,
   Bot,
   Calendar,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   Clock,
   Copy,
   ExternalLink,
   FileText,
+  LayoutDashboard,
   ListTodo,
   Loader2,
   Plus,
@@ -63,6 +68,15 @@ function getTodayStr(): string {
   const shifted = new Date(Date.now() - 4 * 60 * 60 * 1000);
   return `${shifted.getFullYear()}-${String(shifted.getMonth() + 1).padStart(2, '0')}-${String(
     shifted.getDate()
+  ).padStart(2, '0')}`;
+}
+
+function shiftDateStr(dateStr: string, deltaDays: number): string {
+  const base = new Date(`${dateStr}T12:00:00`);
+  if (Number.isNaN(base.getTime())) return dateStr;
+  base.setDate(base.getDate() + deltaDays);
+  return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-${String(
+    base.getDate()
   ).padStart(2, '0')}`;
 }
 
@@ -132,7 +146,11 @@ export function ChecklistPage({ refreshKey }: Props) {
 
   const fetchChecklist = useCallback(async () => {
     try {
-      const res = await fetch('/api/checklist', { cache: 'no-store' });
+      const qs =
+        params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date)
+          ? `?date=${encodeURIComponent(params.date)}`
+          : '';
+      const res = await fetch(`/api/checklist${qs}`, { cache: 'no-store' });
       if (!res.ok) throw new Error(`加载失败 (${res.status})`);
       const json: ChecklistApiResponse = await res.json();
       setData(json);
@@ -142,17 +160,35 @@ export function ChecklistPage({ refreshKey }: Props) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [params.date]);
 
   useEffect(() => {
     fetchChecklist();
   }, [fetchChecklist, refreshKey]);
 
+  // Auto-rollover at 04:00 local time even if browser tab stays open overnight
+  useEffect(() => {
+    let lastOpDay = getTodayStr();
+    const timer = setInterval(() => {
+      const currentOpDay = getTodayStr();
+      if (currentOpDay !== lastOpDay) {
+        const prevOpDay = lastOpDay;
+        lastOpDay = currentOpDay;
+        if (params.date === prevOpDay) {
+          updateQuery({ date: null });
+        }
+        fetchChecklist();
+      }
+    }, 60 * 1000);
+    return () => clearInterval(timer);
+  }, [fetchChecklist, params.date, updateQuery]);
+
   const persistState = useCallback(async (nextState: ChecklistState) => {
     setData((prev) => (prev ? { ...prev, state: nextState } : prev));
     setSaving(true);
     try {
-      const res = await fetch('/api/checklist', {
+      const qs = `?date=${encodeURIComponent(selectedDate)}`;
+      const res = await fetch(`/api/checklist${qs}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(nextState),
@@ -160,7 +196,11 @@ export function ChecklistPage({ refreshKey }: Props) {
       if (!res.ok) throw new Error(`保存失败 (${res.status})`);
       const json = await res.json();
       if (json?.state && json?.hints) {
-        setData({ state: json.state, hints: json.hints });
+        setData((prev) => ({
+          state: json.state,
+          hints: json.hints,
+          sessionStates: prev?.sessionStates,
+        }));
       }
       setError(null);
     } catch (err) {
@@ -168,7 +208,7 @@ export function ChecklistPage({ refreshKey }: Props) {
     } finally {
       setSaving(false);
     }
-  }, []);
+  }, [selectedDate]);
 
   const openSessionDrawer = useCallback(
     async (taskId: string, taskTitle: string, sessionId: string, title?: string) => {
@@ -294,27 +334,53 @@ export function ChecklistPage({ refreshKey }: Props) {
   }, [state, ownerFilter]);
 
   const totalDaily = state?.dailyTasks.length || 0;
-  const doneDaily = useMemo(() => {
-    if (!state) return 0;
-    return state.dailyTasks.filter((t) => Boolean(dayChecks[t.id]?.done)).length;
-  }, [state, dayChecks]);
+  const { doneDaily, issueDaily } = useMemo(() => {
+    if (!state) return { doneDaily: 0, issueDaily: 0 };
+    let done = 0;
+    let issues = 0;
+    for (const t of state.dailyTasks) {
+      const s = data?.sessionStates?.[t.id];
+      const running =
+        s?.status === 'running' ||
+        s?.runState === 'RUN_STATE_RUNNING' ||
+        s?.runState === 'RUN_STATE_CANCELLING';
+      const hasIss = !running && Boolean(s?.issue) && !dayChecks[t.id]?.done;
+      if (hasIss) {
+        issues += 1;
+      } else if (!running && Boolean(dayChecks[t.id]?.done)) {
+        done += 1;
+      }
+    }
+    return { doneDaily: done, issueDaily: issues };
+  }, [state, dayChecks, data?.sessionStates]);
   const progressPct = totalDaily > 0 ? Math.round((doneDaily / totalDaily) * 100) : 0;
 
   const handleToggleDaily = (taskId: string) => {
     if (!state) return;
     const prev = state.dailyChecks[selectedDate]?.[taskId];
+    const sessionState = data?.sessionStates?.[taskId];
+    const isRunning =
+      sessionState?.status === 'running' ||
+      sessionState?.runState === 'RUN_STATE_RUNNING' ||
+      sessionState?.runState === 'RUN_STATE_CANCELLING';
+    if (isRunning) {
+      showToast('对应会话的 Agent 正在运行，运行完毕后自动打勾');
+      return;
+    }
     const nextDone = !prev?.done;
+    const nextRec = {
+      ...prev,
+      done: nextDone,
+      doneAt: nextDone ? formatNowTime() : undefined,
+      manualOverride: !nextDone && prev?.sessionId ? true : undefined,
+    };
     const nextState: ChecklistState = {
       ...state,
       dailyChecks: {
         ...state.dailyChecks,
         [selectedDate]: {
           ...(state.dailyChecks[selectedDate] || {}),
-          [taskId]: {
-            ...prev,
-            done: nextDone,
-            doneAt: nextDone ? formatNowTime() : undefined,
-          },
+          [taskId]: nextRec,
         },
       },
     };
@@ -466,15 +532,39 @@ export function ChecklistPage({ refreshKey }: Props) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700">
-              <Calendar className="h-3.5 w-3.5 text-slate-400" />
-              <input
-                type="date"
-                value={selectedDate}
-                onChange={(e) => updateQuery({ date: e.target.value || null })}
-                className="bg-transparent text-xs font-semibold text-slate-800 outline-none"
-              />
-            </label>
+            <div className="inline-flex items-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+              <button
+                type="button"
+                title="查看前一天历史数据"
+                onClick={() => updateQuery({ date: shiftDateStr(selectedDate, -1) })}
+                className="flex h-8 w-7 items-center justify-center text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900"
+                aria-label="前一天"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <label className="inline-flex items-center gap-1.5 border-x border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700">
+                <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                <input
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => updateQuery({ date: e.target.value || null })}
+                  className="bg-transparent text-xs font-semibold text-slate-800 outline-none"
+                />
+              </label>
+              <button
+                type="button"
+                title="查看后一天"
+                onClick={() => {
+                  const nextDay = shiftDateStr(selectedDate, 1);
+                  updateQuery({ date: nextDay === todayStr ? null : nextDay });
+                }}
+                disabled={selectedDate >= todayStr}
+                className="flex h-8 w-7 items-center justify-center text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-35"
+                aria-label="后一天"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
             {selectedDate !== todayStr && (
               <button
                 type="button"
@@ -500,7 +590,7 @@ export function ChecklistPage({ refreshKey }: Props) {
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4">
           <div className="flex min-w-[240px] flex-1 items-center gap-3">
             <div className="text-xs font-semibold text-slate-600">
-              今日进度：
+              {selectedDate === todayStr ? '今日进度：' : `${selectedDate} 历史进度：`}
               <span className="ml-1 text-slate-900">
                 {doneDaily} / {totalDaily}
               </span>
@@ -522,6 +612,12 @@ export function ChecklistPage({ refreshKey }: Props) {
             >
               {progressPct}%
             </span>
+            {issueDaily > 0 && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+                <span>{issueDaily} 项需处理</span>
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5 rounded-xl bg-slate-100 p-1 text-xs">
@@ -568,19 +664,39 @@ export function ChecklistPage({ refreshKey }: Props) {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {filteredDailyTasks.map((task, idx) => {
             const check = dayChecks[task.id];
-            const isDone = Boolean(check?.done);
+            const sessionState = data?.sessionStates?.[task.id];
+            const isRunning =
+              sessionState?.status === 'running' ||
+              sessionState?.runState === 'RUN_STATE_RUNNING' ||
+              sessionState?.runState === 'RUN_STATE_CANCELLING';
+            const issue = sessionState?.issue || null;
+            const hasIssue = !isRunning && Boolean(issue) && !check?.done;
+            const isErrorIssue = hasIssue && issue?.level === 'error';
+            const isDone = !isRunning && !hasIssue && Boolean(check?.done);
+            const progress = sessionState?.progress;
+            const hasStepList = Boolean(progress && progress.stepsTotal > 0);
+            const stepPct = hasStepList
+              ? Math.round(((progress?.stepsDone || 0) / Math.max(progress?.stepsTotal || 1, 1)) * 100)
+              : 0;
             const ownerInfo = OWNER_META[task.owner];
             const OwnerIcon = ownerInfo.icon;
-            const autoHint = selectedDate === todayStr ? hints?.daily?.[task.id] : undefined;
+            const autoHint = hints?.daily?.[task.id];
+            const reportLinks = autoHint?.reports || [];
             const hasSession = Boolean(check?.sessionId);
 
             return (
               <div
                 key={task.id}
                 className={`flex flex-col justify-between rounded-2xl border p-4 transition ${
-                  isDone
-                    ? 'border-emerald-200 bg-emerald-50/35'
-                    : 'border-slate-200 bg-white shadow-sm hover:border-slate-300'
+                  isRunning
+                    ? 'border-sky-200 bg-sky-50/40'
+                    : isErrorIssue
+                      ? 'border-rose-300 bg-rose-50/45 shadow-sm'
+                      : hasIssue
+                        ? 'border-amber-300 bg-amber-50/45 shadow-sm'
+                        : isDone
+                          ? 'border-emerald-200 bg-emerald-50/35'
+                          : 'border-slate-200 bg-white shadow-sm hover:border-slate-300'
                 }`}
               >
                 <div>
@@ -589,9 +705,32 @@ export function ChecklistPage({ refreshKey }: Props) {
                       type="button"
                       onClick={() => handleToggleDaily(task.id)}
                       className="mt-0.5 shrink-0 text-slate-400 transition hover:text-emerald-600"
-                      aria-label={isDone ? '取消完成' : '标记完成'}
+                      title={
+                        isRunning
+                          ? '对应会话的 Agent 正在运行，运行完毕后自动打勾'
+                          : hasIssue
+                            ? `遇到问题：${issue?.reason || ''}（点击可手动标记完成）`
+                            : isDone
+                              ? '取消完成'
+                              : '标记完成'
+                      }
+                      aria-label={
+                        isRunning
+                          ? 'Agent 运行中'
+                          : hasIssue
+                            ? '遇到问题，点击可手动标记完成'
+                            : isDone
+                              ? '取消完成'
+                              : '标记完成'
+                      }
                     >
-                      {isDone ? (
+                      {isRunning ? (
+                        <Loader2 className="h-6 w-6 animate-spin text-sky-500" />
+                      ) : isErrorIssue ? (
+                        <AlertTriangle className="h-6 w-6 text-rose-500" />
+                      ) : hasIssue ? (
+                        <AlertTriangle className="h-6 w-6 text-amber-500" />
+                      ) : isDone ? (
                         <CheckCircle2 className="h-6 w-6 text-emerald-500" />
                       ) : (
                         <Circle className="h-6 w-6" />
@@ -623,6 +762,32 @@ export function ChecklistPage({ refreshKey }: Props) {
                           <OwnerIcon className="h-3 w-3" />
                           {ownerInfo.label}
                         </span>
+                        {isRunning && (
+                          <span className="inline-flex items-center gap-1.5 rounded-md border border-sky-200 bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
+                            <span className="relative flex h-2 w-2">
+                              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75" />
+                              <span className="relative inline-flex h-2 w-2 rounded-full bg-sky-500" />
+                            </span>
+                            Agent 运行中…
+                          </span>
+                        )}
+                        {hasIssue && (
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
+                              isErrorIssue
+                                ? 'border-rose-300 bg-rose-100 text-rose-700'
+                                : 'border-amber-300 bg-amber-100 text-amber-800'
+                            }`}
+                          >
+                            <AlertTriangle className="h-3 w-3" />
+                            <span>{isErrorIssue ? '执行报错' : '遇到问题 / 需处理'}</span>
+                          </span>
+                        )}
+                        {isDone && progress && progress.totalSteps > 0 && (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
+                            共 {progress.totalSteps} 步
+                          </span>
+                        )}
                         {autoHint?.badge && (
                           <span
                             className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium ${
@@ -636,6 +801,191 @@ export function ChecklistPage({ refreshKey }: Props) {
                           </span>
                         )}
                       </div>
+
+                      {/* Issue Alert Box */}
+                      {hasIssue && issue && (
+                        <div
+                          className={`mt-2.5 flex items-start justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
+                            isErrorIssue
+                              ? 'border-rose-200 bg-rose-100/75 text-rose-900'
+                              : 'border-amber-200 bg-amber-100/75 text-amber-950'
+                          }`}
+                        >
+                          <div className="flex min-w-0 items-start gap-2">
+                            <AlertTriangle
+                              className={`mt-0.5 h-4 w-4 shrink-0 ${
+                                isErrorIssue ? 'text-rose-600' : 'text-amber-600'
+                              }`}
+                            />
+                            <div className="min-w-0 leading-relaxed">
+                              <span className="font-semibold">
+                                {isErrorIssue ? '执行异常：' : '卡点提示：'}
+                              </span>
+                              <span>{issue.reason}</span>
+                            </div>
+                          </div>
+                          {hasSession && check?.sessionId && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                openSessionDrawer(
+                                  task.id,
+                                  task.title,
+                                  check.sessionId!,
+                                  check.sessionTitle
+                                )
+                              }
+                              className={`shrink-0 rounded-lg bg-white px-2 py-1 text-[11px] font-semibold shadow-sm transition ${
+                                isErrorIssue
+                                  ? 'text-rose-700 hover:bg-rose-50'
+                                  : 'text-amber-800 hover:bg-amber-50'
+                              }`}
+                            >
+                              追问处理
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Live Progress Panel (shown while running or when facing an issue) */}
+                      {(isRunning || hasIssue) && progress && (progress.stepsTotal > 0 || progress.totalSteps > 0 || progress.currentStep) && (
+                        <div
+                          className={`mt-2.5 rounded-xl border px-3 py-2 text-[11.5px] ${
+                            isRunning
+                              ? 'border-sky-200/80 bg-white/80 text-slate-700'
+                              : isErrorIssue
+                                ? 'border-rose-200/80 bg-white/75 text-slate-700'
+                                : 'border-amber-200/80 bg-white/75 text-slate-700'
+                          }`}
+                        >
+                          {hasStepList ? (
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="truncate font-semibold text-slate-800">
+                                  步骤 {progress.stepsDone}/{progress.stepsTotal}
+                                  {progress.currentStep ? ` · ${progress.currentStep}` : ''}
+                                </span>
+                                <span className="shrink-0 font-bold text-slate-500">{stepPct}%</span>
+                              </div>
+                              <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                                <div
+                                  className={`h-full rounded-full transition-all duration-300 ${
+                                    isErrorIssue
+                                      ? 'bg-rose-500'
+                                      : hasIssue
+                                        ? 'bg-amber-500'
+                                        : 'bg-sky-500'
+                                  }`}
+                                  style={{ width: `${stepPct}%` }}
+                                />
+                              </div>
+                              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                {progress.steps.map((st, sIdx) => {
+                                  const stDone = st.status === 'done' || st.status === 'completed';
+                                  const stRun = st.status === 'in_progress' || st.status === 'running';
+                                  const stFail = st.status === 'failed' || st.status === 'error';
+                                  return (
+                                    <span
+                                      key={`${task.id}-st-${sIdx}`}
+                                      title={`${st.title} (${st.status})`}
+                                      className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] ${
+                                        stFail
+                                          ? 'bg-rose-100 font-semibold text-rose-700'
+                                          : stRun
+                                            ? 'bg-sky-100 font-semibold text-sky-700'
+                                            : stDone
+                                              ? 'bg-emerald-50 text-emerald-700'
+                                              : 'bg-slate-100 text-slate-500'
+                                      }`}
+                                    >
+                                      <span
+                                        className={`h-1.5 w-1.5 rounded-full ${
+                                          stFail
+                                            ? 'bg-rose-500'
+                                            : stRun
+                                              ? 'animate-pulse bg-sky-500'
+                                              : stDone
+                                                ? 'bg-emerald-500'
+                                                : 'bg-slate-300'
+                                        }`}
+                                      />
+                                      <span className="max-w-[120px] truncate">{st.title}</span>
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="truncate">
+                                <span className="font-semibold text-slate-800">
+                                  当前进度：第 {progress.totalSteps} 步
+                                </span>
+                                {progress.currentStep ? ` · ${progress.currentStep}` : ''}
+                              </span>
+                              {isRunning && (
+                                <span className="shrink-0 text-[10.5px] font-semibold text-sky-600">
+                                  实时更新中
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Direct 4180 AI Report / HTML / Board Links */}
+                      {reportLinks.length > 0 && (
+                        <div className="mt-2.5 flex flex-col gap-1.5">
+                          {reportLinks.map((rep, rIdx) => {
+                            const content = (
+                              <>
+                                <span className="flex min-w-0 items-center gap-2 text-xs font-semibold text-emerald-800">
+                                  <LayoutDashboard className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                                  <span className="truncate">{rep.label}</span>
+                                </span>
+                                <span className="flex items-center gap-1.5 shrink-0">
+                                  {rep.kind === 'html' && (
+                                    <span className="rounded bg-emerald-200/70 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                                      HTML
+                                    </span>
+                                  )}
+                                  <span className="inline-flex items-center gap-0.5 rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-emerald-700 shadow-sm">
+                                    <span>打开报告</span>
+                                    <ArrowUpRight className="h-3 w-3" />
+                                  </span>
+                                </span>
+                              </>
+                            );
+
+                            if (rep.page) {
+                              return (
+                                <button
+                                  key={`${task.id}-rep-${rIdx}`}
+                                  type="button"
+                                  onClick={() => navigate(rep.page as PageId, rep.query)}
+                                  className="flex w-full items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/85 px-3 py-2 text-left transition hover:border-emerald-300 hover:bg-emerald-100/80"
+                                >
+                                  {content}
+                                </button>
+                              );
+                            }
+                            if (rep.url) {
+                              return (
+                                <a
+                                  key={`${task.id}-rep-${rIdx}`}
+                                  href={rep.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex w-full items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/85 px-3 py-2 text-left transition hover:border-emerald-300 hover:bg-emerald-100/80"
+                                >
+                                  {content}
+                                </a>
+                              );
+                            }
+                            return null;
+                          })}
+                        </div>
+                      )}
 
                       {/* Primary Action: View Agent Report Drawer directly in Browser */}
                       {hasSession && check?.sessionId && (
@@ -677,6 +1027,7 @@ export function ChecklistPage({ refreshKey }: Props) {
                         <button
                           type="button"
                           disabled={dispatchingId === task.id}
+                          title={task.agentPrompt}
                           onClick={() =>
                             handleDispatchTask(task.id, task.title, task.agentPrompt!)
                           }

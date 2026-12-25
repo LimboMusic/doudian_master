@@ -43,6 +43,11 @@ export function useLiveEvents(): UseLiveEventsResult {
         setTick((t) => t + 1);
       });
 
+      es.addEventListener('reload', () => {
+        if (closed) return;
+        window.location.reload();
+      });
+
       es.onopen = () => {
         if (!closed) setStatus('connected');
       };

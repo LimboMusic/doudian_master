@@ -1,4 +1,4 @@
-export type PageId = 'checklist' | 'daily' | 'selection' | 'main-image' | 'pricing' | 'reports';
+export type PageId = 'checklist' | 'daily' | 'selection' | 'competitor' | 'main-image' | 'pricing' | 'reports';
 
 export interface LiveEventPayload {
   scope: string;
@@ -455,6 +455,137 @@ export interface SelectionListResponse {
   snapshots: CompetitorSnapshotFile[];
 }
 
+// ===== 同行竞争（Competitor）=====
+
+export interface WatchedProductImage {
+  name: string;
+  url: string;
+  group: string;
+  rel: string;
+}
+
+export interface WatchedProductSupplier {
+  name: string;
+  typical_cost?: string;
+}
+
+export interface WatchedProduct {
+  product_id: string;
+  alias: string;
+  title: string;
+  role: string;
+  status: string;
+  competitor_search_keyword: string;
+  cost_reference: number | null;
+  suppliers: WatchedProductSupplier[];
+  cover: string;
+  images: WatchedProductImage[];
+  assetTotal: number;
+}
+
+export interface CompetitorPriceItem {
+  screen?: number;
+  position?: string;
+  title?: string;
+  similarity?: string;
+  detail?: string;
+  price?: string;
+  priceValue?: number | null;
+  sales?: string | null;
+  shop?: string | null;
+  tags?: string[];
+  url?: string;
+  image_url?: string;
+}
+
+export interface CompetitorPriceStats {
+  count: number;
+  totalCount: number;
+  min: number | null;
+  median: number | null;
+  avg: number | null;
+  max: number | null;
+  trimmedCount?: number;
+  trimmedRange?: string;
+  trimmedAvg?: number;
+  verdict?: string;
+}
+
+export interface CompetitorPriceFile {
+  name: string;
+  rel: string;
+  fileUrl: string;
+  date: string;
+  generated_at?: string;
+  device?: string;
+  capture_method?: string;
+  keyword: string;
+  alias: string;
+  productId: string;
+  product_links?: {
+    doudian_edit?: string;
+    compass_detail?: string;
+    c_end_detail?: string;
+  } | null;
+  cost_reference: number | null;
+  stats: CompetitorPriceStats;
+  screenshots: string[];
+  products: CompetitorPriceItem[];
+  notes: string[];
+  mtimeMs: number;
+}
+
+export interface CompetitorMdReport {
+  name: string;
+  rel: string;
+  date: string;
+  size: number;
+  mtimeMs: number;
+  fileUrl: string;
+  rawUrl: string;
+  content: string;
+}
+
+export interface CompetitorScreenshotFile {
+  name: string;
+  rel: string;
+  date: string;
+  url: string;
+  size: number;
+  mtimeMs: number;
+}
+
+export interface CompetitorOverviewResponse {
+  watchedProducts: WatchedProduct[];
+  priceFiles: CompetitorPriceFile[];
+  mdReports: CompetitorMdReport[];
+  screenshots: CompetitorScreenshotFile[];
+}
+
+export interface MobileDeviceInfo {
+  id: string;
+  state: string;
+}
+
+export interface MobileActiveJob {
+  running: boolean;
+  mode: 'watched' | 'keyword' | 'dry' | string;
+  keyword: string;
+  startedAt: string;
+  finishedAt: string;
+  exitCode: number | null;
+  logs: string[];
+}
+
+export interface MobileCompetitorStatusResponse {
+  adbAvailable: boolean;
+  devices: MobileDeviceInfo[];
+  onlineCount: number;
+  appiumReady: boolean;
+  appiumStarting: boolean;
+  activeJob: MobileActiveJob;
+}
+
 // ===== 每日运营清单（Checklist）=====
 
 export type ChecklistOwner = 'human' | 'agent' | 'hybrid';
@@ -498,6 +629,7 @@ export interface DailyCheckRecord {
   note?: string;
   sessionId?: string;
   sessionTitle?: string;
+  manualOverride?: boolean;
 }
 
 export interface CustomTodoItem {
@@ -516,14 +648,53 @@ export interface ChecklistState {
   customTodos: Record<string, CustomTodoItem[]>;
 }
 
+export interface ChecklistReportLink {
+  label: string;
+  page?: PageId;
+  query?: Record<string, string>;
+  url?: string;
+  date?: string;
+  isToday?: boolean;
+  kind?: 'html' | 'board' | 'md' | string;
+}
+
 export interface ChecklistAutoHints {
   today: string;
   yesterday: string;
-  daily: Record<string, { autoDone: boolean; badge: string }>;
+  daily: Record<string, { autoDone: boolean; badge: string; reports?: ChecklistReportLink[] }>;
   periodic: Record<string, string>;
+}
+
+export interface ChecklistSessionStep {
+  title: string;
+  status: 'pending' | 'in_progress' | 'running' | 'done' | 'completed' | 'failed' | 'error' | string;
+}
+
+export interface ChecklistSessionProgress {
+  totalSteps: number;
+  stepsDone: number;
+  stepsTotal: number;
+  currentStep?: string;
+  steps: ChecklistSessionStep[];
+  lastSummary?: string;
+}
+
+export interface ChecklistSessionIssue {
+  level: 'error' | 'warning';
+  reason: string;
+}
+
+export interface ChecklistSessionState {
+  sessionId: string;
+  runState: string;
+  updateTime?: string;
+  status?: 'running' | 'issue' | 'done' | 'idle';
+  progress?: ChecklistSessionProgress;
+  issue?: ChecklistSessionIssue | null;
 }
 
 export interface ChecklistApiResponse {
   state: ChecklistState;
   hints: ChecklistAutoHints;
+  sessionStates?: Record<string, ChecklistSessionState>;
 }

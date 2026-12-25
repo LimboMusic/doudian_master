@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "dailyTasks": [
     {
       "id": "orders-cs",
@@ -41,7 +41,7 @@
       "timeSlot": "13:00 后",
       "owner": "agent",
       "skill": "doudian-daily-report",
-      "agentPrompt": "生成昨日抖店运营日报",
+      "agentPrompt": "【任务】执行昨日抖店运营日报与体验分质检。\n【使用 Skill】doudian-daily-report（先读取 config/shop-rules.json）。\n【调度规范】主会话只做轻量调度，具体采集与数据处理请派发 subagent 执行：网页抓取（罗盘/妙手/体验分/售后/评价/飞鸽）派发 browser subagent，本地聚合入库与日报生成派发 self subagent（模型使用 Gemini Helium (Medium)）。\n【核心验收】区分真实自然单与动销单毛利、输出曝光 Top10 与近 7 天新品表现、核查评价/品退/飞鸽不满意率；结果写入 data/reports/ 并同步 daily_summary.csv；汇报附 http://127.0.0.1:4180/daily?date=<昨日> 直达链接，并自动回写每日清单 taskId=daily-report。",
       "summary": "核查真实自然单 vs 动销单毛利、曝光 Top10 与近 7 天新品、评价/售后/飞鸽质检",
       "points": [
         "区分真实自然单与动销补单，核对净毛利与优惠倒贴风险",
@@ -66,7 +66,7 @@
       "timeSlot": "下午 / 晚间",
       "owner": "hybrid",
       "skill": "doudian-dongxiao-log",
-      "agentPrompt": "更新动销表并查一下动销单物流签收情况",
+      "agentPrompt": "【任务】更新今日动销台账并追踪在途动销单物流签收状态。\n【使用 Skill】doudian-dongxiao-log。\n【调度规范】主会话仅做调度，网页采集（飞书私聊动销记录 + 抖店订单/物流状态）派发 browser subagent，Excel 幂等写入与签收 15 天预警计算派发 self subagent（模型使用 Gemini Helium (Medium)）。\n【核心验收】幂等更新 data/抱抱玩具屋_动销记录表.xlsx（保留三色高亮与签收后 15 天截止预警），列出今日新增/已签收/临期单号及直达链接，完成后自动回写每日清单 taskId=dongxiao-log。",
       "summary": "你负责联系动销下单，Agent 负责同步飞书/抖店单号到 Excel 并预警签收后 15 天截止期",
       "points": [
         "结合罗盘成交搜索词与潜力品安排当日动销单",
@@ -86,8 +86,8 @@
       "title": "选品 → 改草稿 → 初次定价 → 上架绑 7 折券",
       "timeSlot": "每日必做",
       "owner": "hybrid",
-      "skill": "doudian-product-selection / doudian-pricing",
-      "agentPrompt": "按三渠道实战选品逻辑帮我找几个 35-60 元纯白牌新品",
+      "skill": "doudian-product-selection / doudian-draft-edit / doudian-pricing",
+      "agentPrompt": "【任务】按三渠道实战逻辑找 35-60 元纯白牌潜力新品，推进选品→草稿编辑→初次定价闭环。\n【使用 Skill】doudian-product-selection（如需后续铺货/改草稿/定价再依次衔接 xiaofeng-uploader、doudian-draft-edit、doudian-pricing）。\n【调度规范】主会话只做统筹验收，必须并行派发多个 subagent：蝉妈妈/电商罗盘翻扫与 1688 核源派发 browser subagent，真机核价/汇总出报告与看板派发 self subagent（模型使用 Gemini Helium (Medium)）。\n【核心验收】输出带完整商品图+多平台直达链接的 selection.json 与淘汰理由报告，汇报附 http://127.0.0.1:4180/selection 直达链接，完成后自动回写每日清单 taskId=selection-launch。",
       "summary": "持续补充高好评纯白牌接力款，上架后务必确认纯 7 折限时商品券绑定无遗漏",
       "points": [
         "三渠道找品（蝉妈妈 + 罗盘 + 抖音 App）并做 1688 核源与老杨 ima 复核",
@@ -121,7 +121,7 @@
       "timeSlot": "每日必做",
       "owner": "agent",
       "skill": "doudian-compass-patrol",
-      "agentPrompt": "跑一遍电商罗盘深度巡店，看下曝光前五漏斗和成交搜索词",
+      "agentPrompt": "【任务】执行电商罗盘深度巡店，分析近 7/14 天曝光趋势、Top5 漏斗、流失去向与本店成交搜索词。\n【使用 Skill】doudian-compass-patrol。\n【调度规范】主会话只做调度与决策总结，罗盘多页面数据采集派发 browser subagent，漏斗诊断与「商品 × 成交搜索词」动销清单生成派发 self subagent（模型使用 Gemini Helium (Medium)）。\n【核心验收】对照同行水位与 5%/10% 兜底线输出 Markdown 报告（附商品图与罗盘/编辑页直达链接），汇报附 http://127.0.0.1:4180/reports?category=罗盘巡店 精确链接，并自动回写每日清单 taskId=compass-patrol。",
       "summary": "看 7/14 天曝光趋势、Top5 点击/转化漏斗、商品卡流失去向与本店成交搜索词",
       "points": [
         "诊断全店流量池层级与曝光 Top5 对照同行水位",
@@ -149,7 +149,7 @@
       "timeSlot": "每日必做",
       "owner": "hybrid",
       "skill": "doudian-main-image",
-      "agentPrompt": "帮我给曝光高但点击率偏低的潜力品做主图优化对比",
+      "agentPrompt": "【任务】筛查高曝光低点击率潜力品，完成多源同行主图对比并生成忠于实物的优化首图方案。\n【使用 Skill】doudian-main-image。\n【调度规范】主会话只做筛选与方案把关，罗盘基线/蝉妈妈/1688 采集派发 browser subagent，真机瀑布流采集、对比看板 JSON 生成与基线存档派发 self subagent（模型使用 Gemini Helium (Medium)）。\n【核心验收】所有竞品图与候选图落盘 data/assets/main_images/<product_id>/，输出标准 JSON 看板并附完整来源链接，汇报附 http://127.0.0.1:4180/main-image?product=<id> 精确链接，并自动回写每日清单 taskId=main-image-opt。",
       "summary": "聚焦高曝光低点击率潜力品，多源对比同行生成忠于实物的优化首图并留基线复盘",
       "points": [
         "采集真机瀑布流 / 蝉妈妈爆款 / 1688 实拍做 3:4 同屏对比",
@@ -168,7 +168,7 @@
       "timeSlot": "每日必做",
       "owner": "hybrid",
       "skill": "doudian-dongxiao-cleanup",
-      "agentPrompt": "做一次全店动销率体检，看看哪些滞销品该下架或删除",
+      "agentPrompt": "【任务】执行全店动销率体检，输出四级滞销品清理清单（先只读排查，待我确认后再执行下架/删除）。\n【使用 Skill】doudian-dongxiao-cleanup。\n【调度规范】主会话负责把关 7 条白名单红线，罗盘 7 天曝光/点击/转化与 30 天订单拉取派发 browser subagent，分级计算与清理报告生成派发 self subagent（模型使用 Gemini Helium (Medium)）。\n【核心验收】输出含商品图与编辑页直达链接的四级清单报告（严守白名单红线），汇报附 http://127.0.0.1:4180/reports?category=滞销清理 精确链接，并自动回写每日清单 taskId=dongxiao-cleanup。",
       "summary": "清理 0 曝光 / 0 销量死链接与过季品，稳步拉升全店动销率至 30%～40%",
       "points": [
         "拉取近 7 天曝光与近 30 天成交，按四级清单分级排查",
@@ -190,13 +190,17 @@
       "timeSlot": "每日必做",
       "owner": "agent",
       "skill": "mobile-competitor / doudian-copyright-audit",
-      "agentPrompt": "跑一下手机同行巡检，顺便排查下草稿箱和在售商品的版权风险",
+      "agentPrompt": "【任务】并行执行主力品 Android 真机同行核价巡检 + 全店在售/草稿箱版权与 IP 侵权排雷。\n【使用 Skill】mobile-competitor 与 doudian-copyright-audit。\n【调度规范】主会话并行派发两个独立 subagent：子任务 1 派发 self subagent（模型使用 Gemini Helium (Medium)）运行真机 Appium 同行巡检；子任务 2 派发 browser + self subagent（模型使用 Gemini Helium (Medium)）做在售/草稿箱标题+视觉双维度版权排雷（只读排查，先不自动下架）。\n【核心验收】分别输出带截图与商品链接的竞店巡检报告及版权排雷报告，汇报附 http://127.0.0.1:4180/reports 精确链接，并自动回写每日清单 taskId=competitor-copyright。",
       "summary": "盯主力品同行卷价动态，并对在售与草稿箱做 IP/版权双维度排雷防违规",
       "points": [
         "Android 真机搜索主力同款价格带与销量热度",
         "全店在售/草稿箱视觉+标题双维度 IP 侵权排雷"
       ],
       "links": [
+        {
+          "label": "同行竞争台",
+          "page": "competitor"
+        },
         {
           "label": "竞店巡检报告",
           "page": "reports",
@@ -219,7 +223,7 @@
       "timeSlot": "睡前 / 04:00 切日",
       "owner": "agent",
       "skill": "monitor-distill",
-      "agentPrompt": "整理今天的操作记录并清理监控截图和视频",
+      "agentPrompt": "【任务】将今日监控录制的截图关键帧、MP4 录屏与 DOM 事件蒸馏为结构化纯文本操作轨迹，并安全清理大体积媒体文件。\n【使用 Skill】monitor-distill。\n【调度规范】主会话只做调度验收，具体扫描、轨迹蒸馏与安全删档派发 self subagent（模型使用 Gemini Helium (Medium)）执行。\n【核心验收】按 04:00 切日落盘 data/monitor/digests/<日期>_操作轨迹.md（如今日未开录屏则直接说明并跳过），汇报释放空间与存档路径，并自动回写每日清单 taskId=monitor-distill。",
       "summary": "将当日监控截图/录屏转为纯文本轨迹存档并释放磁盘（未开录屏可跳过）",
       "points": [
         "按凌晨 04:00 切日生成 data/monitor/digests/YYYY-MM-DD_操作轨迹.md",
@@ -234,7 +238,7 @@
       "daily-report": {
         "done": true,
         "doneAt": "00:13",
-        "sessionId": "7419054c-8e9e-404e-b18d-8b1de36cf7dc",
+        "sessionId": "b160e281-86c9-4386-a986-f625c15ce5cc",
         "sessionTitle": "昨日运营日报 + 体验分质检"
       },
       "dongxiao-log": {
@@ -246,8 +250,8 @@
       "selection-launch": {
         "done": true,
         "doneAt": "00:13",
-        "sessionId": "03a6b313-7e03-4b29-8b83-dd29fa5d0626",
-        "sessionTitle": "选品 / 草稿编辑 / 初次定价"
+        "sessionId": "41584326-39cd-419d-9f1a-416d4ade3215",
+        "sessionTitle": "选品 → 改草稿 → 初次定价 → 上架绑 7 折券"
       },
       "compass-patrol": {
         "done": true,
@@ -278,9 +282,54 @@
         "doneAt": "00:16"
       },
       "monitor-distill": {
-        "done": false,
-        "sessionId": "e3543de7-14d4-4d9d-8ff9-48f8ab6e08bc",
-        "sessionTitle": "操作录屏蒸馏 & 清理磁盘大文件"
+        "done": true,
+        "sessionId": "03a6b313-7e03-4b29-8b83-dd29fa5d0626",
+        "sessionTitle": "操作录屏蒸馏与清理",
+        "doneAt": "00:36"
+      }
+    },
+    "2026-12-25": {
+      "daily-report": {
+        "done": true,
+        "sessionId": "ee8e5f9e-4ba4-4885-ba45-8dc0ee5231d1",
+        "sessionTitle": "2026-12-24运营日报复核(体验分82分告警)",
+        "doneAt": "13:05"
+      },
+      "selection-launch": {
+        "done": true,
+        "sessionId": "209ef485-3bb8-4c62-89ca-b9691f360222",
+        "sessionTitle": "蓝白大尾巴小狐狸铺货草稿与定价核算",
+        "doneAt": "16:59"
+      },
+      "compass-patrol": {
+        "done": true,
+        "sessionId": "917cdc44-9fe8-4c4a-9b5c-ddd9829c983a",
+        "sessionTitle": "2026-12-25 罗盘深度巡店与动销清单",
+        "doneAt": "11:18"
+      },
+      "main-image-opt": {
+        "done": true,
+        "sessionId": "36b40131-5cfe-48e6-acc4-896f2bb343aa",
+        "sessionTitle": "wink小羊主图方案D替换上线",
+        "doneAt": "14:22"
+      },
+      "competitor-copyright": {
+        "done": true,
+        "sessionId": "fc240cf4-b41c-4300-bfc6-afb9763beafa",
+        "sessionTitle": "全部主力品真机核价深度解读与竞品检索升级",
+        "doneAt": "14:26"
+      },
+      "dongxiao-cleanup": {
+        "done": true,
+        "sessionId": "54a0d81d-0674-44a4-979c-6914b421120b",
+        "sessionTitle": "12-25 全店54件动销率体检与四级清理清单",
+        "doneAt": "11:15"
+      },
+      "dongxiao-log": {
+        "done": true,
+        "sessionId": "05c6072f-9ec0-4a9e-9b36-fbf91ba14275",
+        "sessionTitle": "2026-12-25 晚间动销台账与物流巡检",
+        "doneAt": "21:06"
       }
     }
   },

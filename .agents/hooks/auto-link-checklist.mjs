@@ -138,32 +138,64 @@ function formatNowTime(now = new Date()) {
   return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 }
 
-function readTranscriptTail(transcriptPath, maxBytes = 64 * 1024) {
+const META_IGNORE_PATTERNS = [
+  /打开.*(?:每日|运营)?(?:必做)?清单/,
+  /(?:重置|清空|修改|优化|改一下).*(?:每日|运营)?(?:必做)?清单/,
+  /daily_checklist/i,
+  /auto-link-checklist/i,
+  /ChecklistPage/i,
+  /派发.*prompt/i,
+];
+
+function isMetaChecklistPrompt(text) {
+  if (!text) return false;
+  return META_IGNORE_PATTERNS.some((re) => re.test(text));
+}
+
+function readUserInputsFromTranscript(transcriptPath, maxBytes = 256 * 1024) {
   try {
-    if (!transcriptPath || !fs.existsSync(transcriptPath)) return '';
+    if (!transcriptPath || !fs.existsSync(transcriptPath)) return [];
     const stat = fs.statSync(transcriptPath);
     const size = stat.size;
-    if (size === 0) return '';
+    if (size === 0) return [];
     const start = Math.max(0, size - maxBytes);
     const len = size - start;
     const fd = fs.openSync(transcriptPath, 'r');
     const buf = Buffer.alloc(len);
     fs.readSync(fd, buf, 0, len, start);
     fs.closeSync(fd);
-    return buf.toString('utf8');
+    const raw = buf.toString('utf8');
+    const lines = raw.split(/\r?\n/);
+    const inputs = [];
+    for (const line of lines) {
+      if (!line.includes('"USER_INPUT"')) continue;
+      let obj;
+      try {
+        obj = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      if (obj?.type !== 'USER_INPUT' || typeof obj.content !== 'string') continue;
+      const m = obj.content.match(/<USER_REQUEST>\s*([\s\S]*?)\s*<\/USER_REQUEST>/i);
+      const text = (m ? m[1] : obj.content).trim();
+      if (text) inputs.push(text);
+    }
+    return inputs;
   } catch {
-    return '';
+    return [];
   }
 }
 
 function matchTasks(text) {
-  if (!text) return [];
+  if (!text || isMetaChecklistPrompt(text)) return [];
   const matched = [];
   for (const rule of TASK_RULES) {
     if (rule.patterns.some((re) => re.test(text))) {
       matched.push(rule);
     }
   }
+  // Guard against broad meta-discussions mentioning 3+ tasks at once
+  if (matched.length > 2) return [];
   return matched;
 }
 
@@ -254,9 +286,12 @@ async function main() {
         String(payload.terminationReason || '') === 'NO_TOOL_CALL'
       ) {
         let matched = matchTasks(lastUserInput);
-        if (matched.length === 0 && payload.transcriptPath) {
-          const tail = readTranscriptTail(String(payload.transcriptPath));
-          matched = matchTasks(tail);
+        // Only fall back to the first USER_INPUT in this conversation (never tool output or assistant replies)
+        if (matched.length === 0 && !isMetaChecklistPrompt(lastUserInput) && payload.transcriptPath) {
+          const userInputs = readUserInputsFromTranscript(String(payload.transcriptPath));
+          if (userInputs.length > 0 && !userInputs.some((u) => isMetaChecklistPrompt(u))) {
+            matched = matchTasks(userInputs[0]);
+          }
         }
         if (matched.length > 0) {
           updateChecklist(matched, conversationId, true);

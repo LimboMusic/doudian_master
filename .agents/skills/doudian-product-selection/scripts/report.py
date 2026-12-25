@@ -448,7 +448,7 @@ def render(path):
             details.append(f'![{name}](<{pic.name}>)')
         else:
             details.append('本款未取得可展示图片。')
-        details.append(link('蝉妈妈对标',g['cmm']) + ' · ' + (link('抖音商品',g['dy']) if g.get('dy') else '抖音链接待核'))
+        details.append((link('蝉妈妈对标',g['cmm']) if g.get('cmm') else '蝉妈妈链接待核') + ' · ' + (link('抖音商品',g['dy']) if g.get('dy') else '抖音链接待核'))
         details.append(f"**{g['shop']}**　近7天销量 {g['sales']}，商品卡占比 {g['share']}，商品卡销量 {g['cards']}。")
         details.append(g['evidence'])
         if g.get('days'):

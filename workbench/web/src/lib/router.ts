@@ -10,6 +10,7 @@ const VALID_PAGES: readonly PageId[] = [
   'checklist',
   'daily',
   'selection',
+  'competitor',
   'pricing',
   'main-image',
   'reports',

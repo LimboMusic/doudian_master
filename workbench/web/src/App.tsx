@@ -9,6 +9,7 @@ import {
   Image as ImageIcon,
   Link2,
   ListTodo,
+  Radar,
   RefreshCw,
   Store,
   Wifi,
@@ -21,6 +22,7 @@ import type { PageId } from './types';
 import { ChecklistPage } from './pages/ChecklistPage';
 import { DailyReportPage } from './pages/DailyReportPage';
 import { SelectionPage } from './pages/SelectionPage';
+import { CompetitorPage } from './pages/CompetitorPage';
 import { MainImagePage } from './pages/MainImagePage';
 import { PricingPage } from './pages/PricingPage';
 import { ReportsHubPage } from './pages/ReportsHubPage';
@@ -29,6 +31,7 @@ const NAV_ITEMS: { id: PageId; label: string; desc: string; icon: typeof BarChar
   { id: 'checklist', label: '每日运营清单', desc: '必做 · 周期 · 打卡', icon: ListTodo },
   { id: 'daily', label: '经营日报', desc: '趋势 · 曝光 · 订单', icon: BarChart3 },
   { id: 'selection', label: '选品中心', desc: '批次 · 竞店 · 快照', icon: Compass },
+  { id: 'competitor', label: '同行竞争', desc: '真机核价 · 防卷价', icon: Radar },
   { id: 'pricing', label: '新品定价试算台', desc: '券后 · 净利实时算', icon: Calculator },
   { id: 'main-image', label: '主图优化看板', desc: '3:4 对比 · 批注', icon: ImageIcon },
   { id: 'reports', label: '运营报告中心', desc: 'MD / 历史 HTML', icon: FileText },
@@ -246,6 +249,7 @@ export default function App() {
             <DailyReportPage refreshKey={refreshKey} onOpenMainImage={handleOpenMainImage} />
           )}
           {activePage === 'selection' && <SelectionPage refreshKey={refreshKey} />}
+          {activePage === 'competitor' && <CompetitorPage refreshKey={refreshKey} />}
           {activePage === 'main-image' && <MainImagePage refreshKey={refreshKey} />}
           {activePage === 'pricing' && <PricingPage refreshKey={refreshKey} />}
           {activePage === 'reports' && <ReportsHubPage refreshKey={refreshKey} />}
