@@ -297,9 +297,9 @@
       },
       "selection-launch": {
         "done": true,
-        "sessionId": "209ef485-3bb8-4c62-89ca-b9691f360222",
-        "sessionTitle": "蓝白大尾巴小狐狸铺货草稿与定价核算",
-        "doneAt": "16:59"
+        "sessionId": "50cea9fb-24b7-457a-8be3-1d9c3bc22113",
+        "sessionTitle": "6款草稿合规改价发布并绑7折券",
+        "doneAt": "02:32"
       },
       "compass-patrol": {
         "done": true,
@@ -330,6 +330,26 @@
         "sessionId": "05c6072f-9ec0-4a9e-9b36-fbf91ba14275",
         "sessionTitle": "2026-12-25 晚间动销台账与物流巡检",
         "doneAt": "21:06"
+      }
+    },
+    "2026-12-26": {
+      "selection-launch": {
+        "done": true,
+        "sessionId": "994ecf21-2931-4f50-8708-d902003982e9",
+        "sessionTitle": "三渠道实战选品（¥35-60纯白牌：蛋壳鸡/睡帽小羊闭环）",
+        "doneAt": "12:39"
+      },
+      "daily-report": {
+        "done": true,
+        "sessionId": "7563a0dc-1e07-4abe-a5b1-1f3c3b74ec25",
+        "sessionTitle": "2026-12-25 抖店运营日报",
+        "doneAt": "13:06"
+      },
+      "main-image-opt": {
+        "done": true,
+        "sessionId": "ec26e787-26a4-4aa3-a492-7739a1295cfd",
+        "sessionTitle": "麦晓雯10cm玩偶主图优化与扭亏调价",
+        "doneAt": "13:52"
       }
     }
   },

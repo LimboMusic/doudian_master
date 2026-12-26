@@ -1,0 +1,223 @@
+{
+  "date": "2026-12-26",
+  "title": "抱抱玩具屋 · 麦晓雯 10cm 努努玩偶挂件 3:4 主图对比与扭亏调价看板",
+  "product_id": "3827034846312661863",
+  "product_name": "【福利款】10厘米花娃娃三角洲行动麦晓雯玩偶麦小鼠努努挂件骇爪公",
+  "doudian_edit_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3827034846312661863",
+  "compass_url": "https://compass.jinritemai.com/shop/product-detail?product_id=3827034846312661863",
+  "source_url": "https://detail.1688.com/offer/1053831559522.html",
+  "baseline": {
+    "exposure": 201,
+    "ctr": "5.97%（近7天）/ 2.53%（近30天）",
+    "cvr": "8.33%（近7天）/ 6.67%（近30天）",
+    "price": "¥16.32起（混资活动¥20.4叠8折，卖腮红款净亏¥2+）"
+  },
+  "board_images": [],
+  "cards": [
+    {
+      "id": "ours-old-34",
+      "group": "ours",
+      "label": "当前 3:4 首图（待优化）",
+      "badge": "改前基线",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3827034846312661863/old_34_1.jpg",
+      "price_text": "¥16.32",
+      "price_sub": "混资叠8折(亏损)",
+      "title": "当前3:4首图（杂乱黑桌垫硬裁）",
+      "desc": "痛点：① 1:1 杂乱桌面硬裁 3:4，黑鼠标垫+塑料杯抢焦点、灰调玩偶沉底；② 无任何角色/尺寸/挂件文字卖点；③ 看不到头顶珠链挂件属性。",
+      "source_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3827034846312661863",
+      "highlight": false
+    },
+    {
+      "id": "ours-src-1688",
+      "group": "ours",
+      "label": "1688 原始实物实拍",
+      "badge": "L4 货源核验",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3827034846312661863/src_1688_3.jpg",
+      "price_text": "¥14 / ¥17",
+      "price_sub": "1688包邮进货",
+      "title": "扬州小渝饼工贸（Offer 1053831559522）",
+      "desc": "PP棉100g、普通包装无礼盒、头顶带银色珠链；近30天代发下游品退率 0.00%、好评率 100%。",
+      "source_url": "https://detail.1688.com/offer/1053831559522.html",
+      "highlight": false
+    },
+    {
+      "id": "plan-a",
+      "group": "candidate",
+      "label": "优化方案 A · 温馨桌搭晒娃风",
+      "badge": "主推首图",
+      "badge_color": "red",
+      "image_url": "/api/file?path=assets/main_images/3827034846312661863/plan_a.jpg",
+      "price_text": "¥25.80",
+      "price_sub": "建议7折券后",
+      "title": "10cm 麦晓雯努努挂件（干净桌搭）",
+      "desc": "吸取蝉妈妈爆款“生活化桌搭晒娃感”，彻底替换杂乱黑鼠标垫为奶油木桌+暖白键盘虚化，顶部大字直击角色与10cm尺寸，银色珠链清晰可见，左下角留白防遮挡。",
+      "source_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3827034846312661863",
+      "highlight": true
+    },
+    {
+      "id": "plan-c",
+      "group": "candidate",
+      "label": "优化方案 C · 掌心实拍控比例",
+      "badge": "高点击防退货",
+      "badge_color": "orange",
+      "image_url": "/api/file?path=assets/main_images/3827034846312661863/plan_c.jpg",
+      "price_text": "¥25.80",
+      "price_sub": "建议7折券后",
+      "title": "掌心萌物 · 10cm 努努挂件",
+      "desc": "复刻 wink 小羊爆款掌心实拍打法！成年手掌轻托严格锁定 10cm 真实大小，买家 0.5 秒看清尺寸，大幅降低“到手嫌小”预期偏差品退，推荐放首图或第 2 张。",
+      "source_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3827034846312661863",
+      "highlight": true
+    },
+    {
+      "id": "plan-b",
+      "group": "candidate",
+      "label": "优化方案 B · 极简棚拍功能流",
+      "badge": "备选 / 第2~3图",
+      "badge_color": "green",
+      "image_url": "/api/file?path=assets/main_images/3827034846312661863/plan_b.jpg",
+      "price_text": "¥25.80",
+      "price_sub": "建议7折券后",
+      "title": "麦晓雯 10cm 努努体（棚拍净底）",
+      "desc": "浅米白至灰绿渐变棚拍，银色珠链向上自然展示挂件属性，双胶囊标签直出“可挂书包/钥匙”“基础款/腮红款可选”，干净锐利，非常适合做商品卡第 2/3 图承接转化。",
+      "source_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3827034846312661863",
+      "highlight": false
+    },
+    {
+      "id": "comp-1",
+      "group": "competitor",
+      "label": "竞品 1 · 茶冻米米（Top1爆款）",
+      "badge": "商品卡56%",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3827034846312661863/comp_1.jpg",
+      "price_text": "约¥37.6",
+      "price_sub": "30天销335+",
+      "title": "【现货限量】酸角洲萌豆鼠鼠系列棉花娃娃",
+      "desc": "暖色调桌面俯拍晒娃风，双款同框突出帽饰细节，无牛皮癣文字；商品卡均价约 ¥37.6。",
+      "source_url": "https://www.chanmama.com/promotionRank/VkAWnP0nU9ZybX2MyttZlRp3SAPhVKnQ.html",
+      "highlight": false
+    },
+    {
+      "id": "comp-2",
+      "group": "competitor",
+      "label": "竞品 2 · 茶冻米米（10cm爆款）",
+      "badge": "商品卡79%",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3827034846312661863/comp_2.jpg",
+      "price_text": "约¥37.6",
+      "price_sub": "30天销308+",
+      "title": "【茶冻同人原创】酸角洲夏日萌豆鼠鼠系列10cm棉花娃娃疾风麦小鼠",
+      "desc": "温馨桌面藤编篮俯拍+浅色格子台布，8款同框展现丰富度；商品卡占比 79.18%。",
+      "source_url": "https://www.chanmama.com/promotionRank/InjOmwq9L43l2uC_5zTQi1N4IY5Aew4Y.html",
+      "highlight": false
+    },
+    {
+      "id": "comp-3",
+      "group": "competitor",
+      "label": "竞品 3 · 茶冻米米（5cm挂件）",
+      "badge": "商品卡85%",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3827034846312661863/comp_3.jpg",
+      "price_text": "约¥33.6",
+      "price_sub": "30天销135+",
+      "title": "【茶冻同人原创】酸角洲5cm海星体棉花娃娃挂件（含mini麦小鼠）",
+      "desc": "深木桌斜俯拍实景，多款平铺配挂绳道具；5cm 迷你款均价仍高达 ¥33.6。",
+      "source_url": "https://www.chanmama.com/promotionRank/9vR5EZSio7KoHBZe605AWW3RrCfDGu1_.html",
+      "highlight": false
+    },
+    {
+      "id": "comp-4",
+      "group": "competitor",
+      "label": "竞品 4 · 茶冻米米（包装展示）",
+      "badge": "商品卡26%",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3827034846312661863/comp_4.jpg",
+      "price_text": "约¥28.1",
+      "price_sub": "30天销120+",
+      "title": "【现货限量】5CM酸角洲棉花娃娃疾风露娜哈基蜂威龙麦小鼠",
+      "desc": "托盘俯拍带原装透明袋与纸卡头，强调挂件包装完整性。",
+      "source_url": "https://www.chanmama.com/promotionRank/V03_omrAVXnvr8MAk9AGVDpBgdaO0U-L.html",
+      "highlight": false
+    },
+    {
+      "id": "comp-5",
+      "group": "competitor",
+      "label": "竞品 5 · Meow市集（同款10cm努努体）",
+      "badge": "最直接对标",
+      "badge_color": "orange",
+      "image_url": "/api/file?path=assets/main_images/3827034846312661863/comp_5.jpg",
+      "price_text": "约¥36.5",
+      "price_sub": "商品卡52%",
+      "title": "现货｜三角洲行动同人10cm印花努努体玩偶",
+      "desc": "同为 10cm 印花努努体，深棕格纹布面桌面实拍，商品卡均价 ¥36.5（比我方现价高 ¥20）。",
+      "source_url": "https://www.chanmama.com/promotionRank/k9QpzAPc7YdwfyemKCw8mLO8aielE1Ql.html",
+      "highlight": false
+    },
+    {
+      "id": "comp-6",
+      "group": "competitor",
+      "label": "竞品 6 · 海苔不睡（桌搭实拍）",
+      "badge": "商品卡100%",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3827034846312661863/comp_6.jpg",
+      "price_text": "约¥40.3",
+      "price_sub": "30天销1.1+",
+      "title": "现货丨三角洲行动周边原创同人10CM卖麦晓雯蜂医无名棉花娃娃",
+      "desc": "书桌键盘旁实拍 3 款干员同框，强调桌搭陪伴感，均价 ¥40.3。",
+      "source_url": "https://www.chanmama.com/promotionRank/EYU1wY1eAdF0gXJXOZhKymD1seTqvodt.html",
+      "highlight": false
+    }
+  ],
+  "competitor_table": [
+    {
+      "shop": "茶冻米米（4.6分）",
+      "title": "【现货限量】酸角洲萌豆鼠鼠系列棉花娃娃（含麦麦原皮等）",
+      "price": "约 ¥36.6（商品卡 ¥37.6）",
+      "sales": "30天 335.6（商品卡56%）",
+      "feature": "暖色桌面晒娃风，双款同框，零牛皮癣文字",
+      "url": "https://www.chanmama.com/promotionRank/VkAWnP0nU9ZybX2MyttZlRp3SAPhVKnQ.html"
+    },
+    {
+      "shop": "茶冻米米（4.6分）",
+      "title": "【茶冻同人原创】酸角洲夏日萌豆鼠鼠系列10cm棉花娃娃疾风麦小鼠",
+      "price": "约 ¥37.4（商品卡 ¥37.6）",
+      "sales": "30天 308.1（商品卡79%）",
+      "feature": "温馨桌面藤编篮8款同框，强调10cm与帽饰",
+      "url": "https://www.chanmama.com/promotionRank/InjOmwq9L43l2uC_5zTQi1N4IY5Aew4Y.html"
+    },
+    {
+      "shop": "茶冻米米（4.6分）",
+      "title": "【茶冻同人原创】酸角洲5cm海星体棉花娃娃挂件（含mini麦小鼠）",
+      "price": "约 ¥33.6（商品卡 ¥33.6）",
+      "sales": "30天 135.5（商品卡85%）",
+      "feature": "深木桌实景多款平铺+挂绳",
+      "url": "https://www.chanmama.com/promotionRank/9vR5EZSio7KoHBZe605AWW3RrCfDGu1_.html"
+    },
+    {
+      "shop": "茶冻米米（4.6分）",
+      "title": "【现货限量】5CM酸角洲棉花娃娃疾风露娜哈基蜂威龙麦小鼠",
+      "price": "约 ¥28.1",
+      "sales": "30天 120.8（商品卡26%）",
+      "feature": "托盘俯拍带原装透明袋与纸卡头",
+      "url": "https://www.chanmama.com/promotionRank/V03_omrAVXnvr8MAk9AGVDpBgdaO0U-L.html"
+    },
+    {
+      "shop": "Meow市集（4.8分）",
+      "title": "现货｜三角洲行动同人10cm印花努努体玩偶",
+      "price": "约 ¥35.3（商品卡 ¥36.5）",
+      "sales": "30天 16.2（商品卡52%）",
+      "feature": "同款10cm印花努努体，格纹布面多款俯拍",
+      "url": "https://www.chanmama.com/promotionRank/k9QpzAPc7YdwfyemKCw8mLO8aielE1Ql.html"
+    },
+    {
+      "shop": "海苔不睡（4.7分）",
+      "title": "现货丨三角洲行动周边原创同人10CM卖麦晓雯蜂医无名棉花娃娃",
+      "price": "约 ¥40.3（商品卡 ¥40.3）",
+      "sales": "30天 1.1（商品卡100%）",
+      "feature": "笔记本电脑旁日常书桌陪伴感",
+      "url": "https://www.chanmama.com/promotionRank/EYU1wY1eAdF0gXJXOZhKymD1seTqvodt.html"
+    }
+  ],
+  "notes": "【扭亏调价核心】当前亏损根因：平台「推荐卡混资活动」锁死活动价¥20.4/¥20.8，叠加老8折券跌至¥16.32/¥16.64，而1688包邮成本为¥14.00/¥17.00（腮红款每单净亏¥2+）。建议操作顺序：① 退出推荐卡混资活动 + 移出单品直降立减¥4 + 移出老8折券；② 改一口价为 ¥36.86（基础款）/ ¥41.14（腮红款）并绑「新品专属7折券」→ 券后 ¥25.80 / ¥28.80（比同行¥35~40便宜¥10左右，单笔净利转正至 +¥9.71 / +¥9.56，净利率33%~38%）。另注：三角洲行动属游戏IP高风控品，稳利自然出单即可，勿砸钱推流；编辑页玩具类型建议由「电玩具」改为「其他玩具」。"
+}
