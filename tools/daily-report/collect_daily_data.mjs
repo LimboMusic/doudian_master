@@ -254,9 +254,11 @@ async function ensureMiaoshouPage(ctx, page) {
     timeout: 30000,
   });
   await page.waitForTimeout(3000);
+  const useBtn = page.getByText('去使用', { exact: true }).first();
+  await useBtn.scrollIntoViewIfNeeded().catch(() => {});
   const [newPage] = await Promise.all([
     ctx.waitForEvent('page', { timeout: 15000 }).catch(() => null),
-    page.getByText('去使用', { exact: true }).first().click(),
+    useBtn.click({ force: true, timeout: 10000 }).catch(() => useBtn.evaluate((el) => el.click())),
   ]);
   const mPage = newPage || page;
   await mPage.waitForTimeout(5000);
@@ -372,7 +374,13 @@ async function collectMiaoshou(ctx, page, targetDate) {
     const feigeData = await collectFeigeData(page);
     const compassOverview = await collectCompassOverview(page, date);
     const compassProducts = await collectCompassProductList(page);
-    const miaoshou = await collectMiaoshou(ctx, page, date);
+    let miaoshou = null;
+    try {
+      miaoshou = await collectMiaoshou(ctx, page, date);
+    } catch (err) {
+      console.error('Miaoshou collection error:', err.message);
+      miaoshou = { error: err.message, currentUrl: page.url() };
+    }
 
     const payload = {
       collectedAt: new Date().toISOString(),

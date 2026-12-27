@@ -357,6 +357,26 @@
         "sessionTitle": "2026-12-26 晚间动销台账与物流签收巡检",
         "doneAt": "21:02"
       }
+    },
+    "2026-12-27": {
+      "daily-report": {
+        "done": true,
+        "sessionId": "746e78bf-4fda-4a6a-94a4-23ee61297c91",
+        "sessionTitle": "2026-12-26 抖店运营日报",
+        "doneAt": "13:09"
+      },
+      "selection-launch": {
+        "done": true,
+        "sessionId": "f7b87746-b174-4b35-9036-fab3d7a0d567",
+        "sessionTitle": "选品 → 改草稿 → 初次定价 → 上架绑 7 折券",
+        "doneAt": "19:12"
+      },
+      "dongxiao-log": {
+        "done": true,
+        "sessionId": "1b9b5b7d-e877-465f-82a6-c37a05889b03",
+        "sessionTitle": "2026-12-27 晚间动销台账与物流巡检",
+        "doneAt": "21:03"
+      }
     }
   },
   "periodicLastDone": {},
