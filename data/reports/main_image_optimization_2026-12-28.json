@@ -1,0 +1,347 @@
+{
+  "date": "2026-12-28",
+  "title": "抱抱玩具屋 · 可爱大眼猫咪玩偶（暹罗三花团子猫）3:4 主图优化对比看板",
+  "product_id": "3851619928524325199",
+  "product_name": "可爱大眼猫咪玩偶毛绒玩具暹罗三花猫公仔治愈解压猫团子摆件娃娃",
+  "doudian_edit_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3851619928524325199",
+  "compass_url": "https://compass.jinritemai.com/shop/product-detail?product_id=3851619928524325199",
+  "source_url": "",
+  "baseline": {
+    "exposure": 103,
+    "exposure_7d": "103（近7天 12/21–12/27，3次点击）",
+    "exposure_30d": "约954人逛过（C端商品卡展示口径，上架56天）",
+    "ctr": "2.91%（近7天 3/103，低于5%兜底线）",
+    "cvr": "0.00%（近7天）/ 历史曾出1单（100%好评，买家提及“巴掌大小”）",
+    "cart_and_interest": "10+人感兴趣（954人逛过）",
+    "price": "一口价 ¥20.00 / 真机展示 ¥9.82起（满2件9折，推荐卡混资活动锁定中）"
+  },
+  "board_images": [
+    {
+      "title": "同行主图对比全景看板（3:4 同屏）",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/同行主图对比看板.jpg",
+      "desc": "第一行：我方旧3:4白底抠图、藤椅实拍底图（main_10）及3版原生3:4新主图方案；第二行：L2真机抖音商城6家核心对标同行（另含同标题¥6.8与优赫官方旗舰店¥19.9见下方卡片与对比表）。"
+    },
+    {
+      "title": "L2 真机瀑布流 · 大眼猫咪玩偶（首屏）",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/competitors/waterfall_1.jpg",
+      "desc": "vivo V2164A 真机实采抖音商城“大眼猫咪玩偶”综合排序首屏，还原真实滑屏竞争环境。"
+    },
+    {
+      "title": "L2 真机瀑布流 · 暹罗猫毛绒玩偶",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/competitors/waterfall_siamese.jpg",
+      "desc": "vivo V2164A 真机实采抖音商城“暹罗猫毛绒玩偶”综合排序瀑布流。"
+    },
+    {
+      "title": "L2 真机我方 C 端商品详情页（PDP）",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/competitors/ours_pdp.jpg",
+      "desc": "我方商品真机展示状态：¥9.82起 / 划线¥20 / 满2件9折 / 8个SKU / 运费险 / 店铺好评率93% / 10+人感兴趣 / 954人逛过。"
+    }
+  ],
+  "cards": [
+    {
+      "id": "ours-old-34",
+      "group": "ours",
+      "label": "当前 3:4 首图（待优化）",
+      "badge": "改前基线",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/raw/old_34.jpg",
+      "price_text": "¥9.82起",
+      "price_sub": "满2件9折/活动锁定",
+      "title": "当前 3:4 首图（纯白底双猫抠图）",
+      "desc": "4维痛点：① 纯白底抠图偏单薄、同质化严重；② 缺乏温暖居家/毛绒治愈氛围；③ 无“约15cm/巴掌大小/8色可选”卖点与尺寸提示；④ C端顶部叠加视频播放标，进一步弱化毛绒质感。",
+      "source_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3851619928524325199",
+      "highlight": false
+    },
+    {
+      "id": "ours-old-11",
+      "group": "ours",
+      "label": "当前 1:1 首图（白底抠图）",
+      "badge": "改前1:1图",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/raw/old_11.jpg",
+      "price_text": "¥20.00",
+      "price_sub": "一口价",
+      "title": "当前 1:1 主图（同样为纯白底抠图）",
+      "desc": "与 3:4 首图同样缺乏光影层次、场景氛围与尺寸/规格文字引导，在推荐流与搜索卡中点击吸引力偏弱。",
+      "source_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3851619928524325199",
+      "highlight": false
+    },
+    {
+      "id": "ours-raw-main10",
+      "group": "ours",
+      "label": "原图藤椅实拍（main_10）",
+      "badge": "实拍底图",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/raw/main_10.jpg",
+      "price_text": "¥9.82起",
+      "price_sub": "948×1264 原生3:4",
+      "title": "本店自带藤椅 3:4 暹罗猫实拍",
+      "desc": "原生 3:4 竖版实拍（948×1264），毛绒光泽与呆萌大眼质感远好于旧白底抠图，已作为本次新主图保真参考底图。",
+      "source_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3851619928524325199",
+      "highlight": false
+    },
+    {
+      "id": "ours-raw-main4",
+      "group": "ours",
+      "label": "原图阳光三花（main_4）",
+      "badge": "实拍底图",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/raw/main_4.jpg",
+      "price_text": "SKU三花",
+      "price_sub": "阳光实拍",
+      "title": "阳光场景三花猫实拍",
+      "desc": "三花花色、大眼反光与短绒毛质感真实，供新图保持毛色与五官 100% 忠于实物。",
+      "source_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3851619928524325199",
+      "highlight": false
+    },
+    {
+      "id": "ours-raw-main6",
+      "group": "ours",
+      "label": "原图阳光暹罗（main_6）",
+      "badge": "实拍底图",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/raw/main_6.jpg",
+      "price_text": "SKU暹罗",
+      "price_sub": "阳光实拍",
+      "title": "阳光场景暹罗猫实拍",
+      "desc": "暹罗猫深棕脸庞与耳朵渐变过渡清晰，保真参考用。",
+      "source_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3851619928524325199",
+      "highlight": false
+    },
+    {
+      "id": "ours-raw-main3",
+      "group": "ours",
+      "label": "原图阳光黑猫（main_3）",
+      "badge": "实拍底图",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/raw/main_3.jpg",
+      "price_text": "SKU黑白",
+      "price_sub": "阳光实拍",
+      "title": "阳光场景黑猫实拍",
+      "desc": "黑猫大眼对比鲜明，作为叠叠乐三猫同框的底层视觉锚点。",
+      "source_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3851619928524325199",
+      "highlight": false
+    },
+    {
+      "id": "plan-a",
+      "group": "candidate",
+      "label": "方案 A · 奶油羊羔绒三猫叠叠乐",
+      "badge": "主推首图",
+      "badge_color": "red",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/plan_a.jpg",
+      "price_text": "¥9.82起",
+      "price_sub": "不动原价/仅换图",
+      "title": "大眼猫咪团子（8色可选 · 软糯治愈桌伴）",
+      "desc": "情感氛围流：对标综合第1（乐乐玩小物）高转化构图，奶油色羊羔绒毯暖光实拍+三花/暹罗/黑猫叠叠乐，毛绒蓬松感拉满，左下角留白防价格标遮挡，原生 3:4。",
+      "source_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3851619928524325199",
+      "highlight": true
+    },
+    {
+      "id": "plan-c",
+      "group": "candidate",
+      "label": "方案 C · 巴掌大小手托实拍",
+      "badge": "强推·掌心防品退",
+      "badge_color": "orange",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/plan_c.jpg",
+      "price_text": "¥9.82起",
+      "price_sub": "控比例防退货",
+      "title": "巴掌大小 · 一手可握（暹罗 × 三花）",
+      "desc": "原生种草流：结合本店历史好评“巴掌大小”与竞品6/7真实体积，用成年手掌轻托严格锚定约15cm小团子比例，0.5秒消除尺寸预期偏差、降低品退风险，推荐放首图或第2张。",
+      "source_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3851619928524325199",
+      "highlight": true
+    },
+    {
+      "id": "plan-b",
+      "group": "candidate",
+      "label": "方案 B · 极简奶咖影棚双猫特写",
+      "badge": "极简影棚备选",
+      "badge_color": "green",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/plan_b.jpg",
+      "price_text": "¥9.82起",
+      "price_sub": "建议第2~3图",
+      "title": "软萌大眼猫团子（蓬松短绒 / 揉捏解压 / 8色可选）",
+      "desc": "极简功能流：吸取喜感熊与叮当萌物社高级奶咖影棚感，双猫平放特写+三枚克制胶囊卖点标签，画面干净耐看，适合作为备选首图或商详第2/3张。",
+      "source_url": "https://fxg.jinritemai.com/ffa/g/create?product_id=3851619928524325199",
+      "highlight": false
+    },
+    {
+      "id": "comp-1",
+      "group": "competitor",
+      "label": "竞品 1 · 乐乐玩小物（综合第1）",
+      "badge": "已售87件",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/competitors/comp_1.jpg",
+      "price_text": "¥12.91",
+      "price_sub": "原价¥15.21起·立减15%",
+      "title": "可爱趴姿胖嘟嘟三花猫毛绒玩具桌伴公仔大眼睛治愈系玩偶布娃娃猫",
+      "desc": "奶油色羊羔绒毯暖光实拍+三猫叠叠乐，右上角“胖嘟嘟系列/Little Cat”，左下角“手感软糯 造型Q萌”，视觉高度同款。",
+      "source_url": "snssdk1128://search?keyword=%E5%A4%A7%E7%9C%BC%E7%8C%AB%E5%92%AA%E7%8E%A9%E5%81%B6",
+      "highlight": false
+    },
+    {
+      "id": "comp-2",
+      "group": "competitor",
+      "label": "竞品 2 · 加菲猫玩具屋（综合第3）",
+      "badge": "已售300+",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/competitors/comp_2.jpg",
+      "price_text": "¥14.4起",
+      "price_sub": "原价¥17起·立减15%",
+      "title": "正版可爱大号小猫咪暹罗猫三花猫毛绒玩偶公仔送闺蜜男女生日礼物",
+      "desc": "多色全家福场景+真人手臂按压互动突出软糯感+趣味贴纸“拿捏”，带视频播放标。",
+      "source_url": "snssdk1128://search?keyword=%E5%A4%A7%E7%9C%BC%E7%8C%AB%E5%92%AA%E7%8E%A9%E5%81%B6",
+      "highlight": false
+    },
+    {
+      "id": "comp-3",
+      "group": "competitor",
+      "label": "竞品 3 · 叮当萌物社（溢价标杆）",
+      "badge": "已售3000+",
+      "badge_color": "orange",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/competitors/comp_3.jpg",
+      "price_text": "¥23.2",
+      "price_sub": "狂欢季·极速发·运费险",
+      "title": "可爱趴姿小黑猫咪玩（高颜值同类视觉标杆）",
+      "desc": "极简奶油色沙发皮面三猫叠放实拍，零牛皮癣文字，靠自然柔和光影与毛流感撑起 ¥23.2 溢价。",
+      "source_url": "snssdk1128://search?keyword=%E6%9A%B9%E7%BD%97%E7%8C%AB%E6%AF%9B%E7%BB%92%E7%8E%A9%E5%81%B6",
+      "highlight": false
+    },
+    {
+      "id": "comp-4",
+      "group": "competitor",
+      "label": "竞品 4 · 喜感熊（影棚标杆）",
+      "badge": "已售1000+",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/competitors/comp_4.jpg",
+      "price_text": "¥29.0",
+      "price_sub": "好评率96%·运费险",
+      "title": "正版大眼猫咪毛绒玩（奶咖影棚海报风）",
+      "desc": "奶咖纯色影棚海报风，黑猫大特写+底部4色缩略条，干净有档次。",
+      "source_url": "snssdk1128://search?keyword=%E5%A4%A7%E7%9C%BC%E7%8C%AB%E5%92%AA%E7%8E%A9%E5%81%B6",
+      "highlight": false
+    },
+    {
+      "id": "comp-5",
+      "group": "competitor",
+      "label": "竞品 5 · 优趣优品（6年老店）",
+      "badge": "已售2万+",
+      "badge_color": "red",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/competitors/comp_5.jpg",
+      "price_text": "¥65.0",
+      "price_sub": "好评2千+·运费险",
+      "title": "猫咪抱枕沙发腰靠猫（暖棕轻奢居家）",
+      "desc": "暖棕轻奢居家沙发双猫场景+杂志道具，放大“大眼呆萌”视觉符号与治愈氛围，销量达2万+。",
+      "source_url": "snssdk1128://search?keyword=%E5%A4%A7%E7%9C%BC%E7%8C%AB%E5%92%AA%E7%8E%A9%E5%81%B6",
+      "highlight": false
+    },
+    {
+      "id": "comp-6",
+      "group": "competitor",
+      "label": "竞品 6 · 云猫玩具店（100%同款）",
+      "badge": "已售200+",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/competitors/comp_6.jpg",
+      "price_text": "¥13.14",
+      "price_sub": "运费险·同模具同配色",
+      "title": "胖嘟嘟小猫可爱暹罗（100%同款双猫手托实拍）",
+      "desc": "户外阳光绿植背景手托实拍，与我方 100% 同模具同配色，直观展示真实小体积。",
+      "source_url": "snssdk1128://search?keyword=%E5%A4%A7%E7%9C%BC%E7%8C%AB%E5%92%AA%E7%8E%A9%E5%81%B6",
+      "highlight": false
+    },
+    {
+      "id": "comp-7",
+      "group": "competitor",
+      "label": "竞品 7 · 完全同标题低价卷王",
+      "badge": "已售691件",
+      "badge_color": "dark",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/competitors/comp_7_same_title.jpg",
+      "price_text": "¥6.8",
+      "price_sub": "好评率92.1%·14SKU",
+      "title": "可爱大眼猫咪玩偶毛绒玩具暹罗三花猫公仔治愈解压猫团子摆件娃娃",
+      "desc": "明确标注“约15cm/柔软毛绒/9色可选”（核心规格参考），但误留“现货批发 支持代发”1688字样属避坑反面教材。",
+      "source_url": "snssdk1128://search?keyword=%E5%A4%A7%E7%9C%BC%E7%8C%AB%E5%92%AA%E7%8E%A9%E5%81%B6",
+      "highlight": false
+    },
+    {
+      "id": "comp-8",
+      "group": "competitor",
+      "label": "竞品 8 · 优赫官方旗舰店",
+      "badge": "已售1471件",
+      "badge_color": "green",
+      "image_url": "/api/file?path=assets/main_images/3851619928524325199/competitors/pdp_4.jpg",
+      "price_text": "¥19.9",
+      "price_sub": "好评率99.3%·6SKU",
+      "title": "可爱大眼三花猫咪毛绒公仔玩偶治愈解压猫团子摆件女生",
+      "desc": "完全同款团子猫，达人秀实拍揉捏手感+99.3%高好评率，验证该款在 ¥19.9 价位具强承接力。",
+      "source_url": "snssdk1128://search?keyword=%E6%9A%B9%E7%BD%97%E7%8C%AB%E6%AF%9B%E7%BB%92%E7%8E%A9%E5%81%B6",
+      "highlight": false
+    }
+  ],
+  "competitor_table": [
+    {
+      "shop": "乐乐玩小物（综合第1）",
+      "title": "可爱趴姿胖嘟嘟三花猫毛绒玩具桌伴公仔大眼睛治愈系玩偶布娃娃猫",
+      "price": "¥12.91（原价¥15.21起，立减15%）",
+      "sales": "已售87件（6 SKU）",
+      "feature": "奶油色羊羔绒毯暖光实拍+三猫叠叠乐，毛绒治愈感强",
+      "url": "snssdk1128://search?keyword=%E5%A4%A7%E7%9C%BC%E7%8C%AB%E5%92%AA%E7%8E%A9%E5%81%B6"
+    },
+    {
+      "shop": "加菲猫玩具屋（综合第3）",
+      "title": "正版可爱大号小猫咪暹罗猫三花猫毛绒玩偶公仔送闺蜜男女生日礼物",
+      "price": "¥14.4起（原价¥17起，立减15%）",
+      "sales": "已售300+件（5 SKU）",
+      "feature": "多色全家福+真人按压互动+趣味贴纸“拿捏”",
+      "url": "snssdk1128://search?keyword=%E5%A4%A7%E7%9C%BC%E7%8C%AB%E5%92%AA%E7%8E%A9%E5%81%B6"
+    },
+    {
+      "shop": "叮当萌物社（暹罗猫第4）",
+      "title": "可爱趴姿小黑猫咪玩（高颜值同类标杆）",
+      "price": "¥23.2（狂欢季，极速发，运费险）",
+      "sales": "已售3000+件",
+      "feature": "极简奶油色沙发皮面三猫叠放实拍，零牛皮癣文字",
+      "url": "snssdk1128://search?keyword=%E6%9A%B9%E7%BD%97%E7%8C%AB%E6%AF%9B%E7%BB%92%E7%8E%A9%E5%81%B6"
+    },
+    {
+      "shop": "喜感熊（第2屏第1）",
+      "title": "正版大眼猫咪毛绒玩",
+      "price": "¥29.0（好评率96%，运费险）",
+      "sales": "已售1000+件",
+      "feature": "奶咖纯色影棚海报风+底部4色缩略条，支撑高价带",
+      "url": "snssdk1128://search?keyword=%E5%A4%A7%E7%9C%BC%E7%8C%AB%E5%92%AA%E7%8E%A9%E5%81%B6"
+    },
+    {
+      "shop": "优趣优品（6年老店）",
+      "title": "猫咪抱枕沙发腰靠猫",
+      "price": "¥65.0（好评2千+，运费险）",
+      "sales": "已售2万+件",
+      "feature": "暖棕轻奢居家床头/沙发双猫场景+杂志道具",
+      "url": "snssdk1128://search?keyword=%E5%A4%A7%E7%9C%BC%E7%8C%AB%E5%92%AA%E7%8E%A9%E5%81%B6"
+    },
+    {
+      "shop": "云猫玩具店（100%同款）",
+      "title": "胖嘟嘟小猫可爱暹罗",
+      "price": "¥13.14（运费险）",
+      "sales": "已售200+件",
+      "feature": "户外阳光绿植手托实拍双猫叠放，真实体积感强",
+      "url": "snssdk1128://search?keyword=%E5%A4%A7%E7%9C%BC%E7%8C%AB%E5%92%AA%E7%8E%A9%E5%81%B6"
+    },
+    {
+      "shop": "未在首屏显示（完全同标题）",
+      "title": "可爱大眼猫咪玩偶毛绒玩具暹罗三花猫公仔治愈解压猫团子摆件娃娃",
+      "price": "¥6.8（低价卷王）",
+      "sales": "已售691件（14 SKU，好评率92.1%）",
+      "feature": "标明“约15cm/9色可选”，但误留“现货批发支持代发”需避坑",
+      "url": "snssdk1128://search?keyword=%E5%A4%A7%E7%9C%BC%E7%8C%AB%E5%92%AA%E7%8E%A9%E5%81%B6"
+    },
+    {
+      "shop": "优赫官方旗舰店（达人秀）",
+      "title": "可爱大眼三花猫咪毛绒公仔玩偶治愈解压猫团子摆件女生",
+      "price": "¥19.9（运费险）",
+      "sales": "已售1471件（6 SKU，好评率99.3%）",
+      "feature": "完全同款团子猫，达人秀揉捏实拍+高信任评价",
+      "url": "snssdk1128://search?keyword=%E6%9A%B9%E7%BD%97%E7%8C%AB%E6%AF%9B%E7%BB%92%E7%8E%A9%E5%81%B6"
+    }
+  ],
+  "notes": "【4维诊断要点】① 构图与背景：旧1:1/3:4均为死白底双猫抠图，缺少毛绒光影与温暖居家氛围；② 卖点与词匹配：首图未体现“8色可选/软糯治愈/约15cm巴掌大小”；③ 玩法与尺寸理解：未展示真实掌心比例，容易造成预期偏差（历史好评亦印证买家感知为“巴掌大小”）；④ 场景差异化：L2真机瀑布流前排普遍为暖调居家/羊羔绒毯/影棚/手托实拍，纯白底抠图极易被淹没。\n【活动锁价红线】商品正参加平台「全品类爆发！推荐卡混资活动」（展示¥9.82起/满2件9折），编辑页明确锁定类目、发货模式与商品规格。本次仅建议替换主图（推荐方案A做首图、方案C放第2张或直接A/C二选一测点击率，方案B作第3张），严禁修改一口价、SKU规格或发货模式。\n【数据缺口如实披露】① 内置浏览器（browser subagent）遇 HUB_WINDOW_REQUIRED 无法启动，已降级为本地 Playwright 采集 L1 及 vivo V2164A 真机采集 L2（8家真实竞品）；② 蝉妈妈（L3）、晓风搬家上货与 1688 原货源（L4）当前未登录，且本店 SKU 商家编码/ERP编码均为空，故 source_url 如实留空，未编造任何 1688 URL；③ 待登录晓风/1688后可按需补全货源成本与包装核验。\n【关联提醒】另一款潜力品「2027羊年小羊挂件」（3859216905273475121）于 2026-12-19 产出的主图优化方案 B 目前尚未替换上线，建议一并复核排期。"
+}

@@ -368,7 +368,7 @@
       "selection-launch": {
         "done": true,
         "sessionId": "f7b87746-b174-4b35-9036-fab3d7a0d567",
-        "sessionTitle": "选品 → 改草稿 → 初次定价 → 上架绑 7 折券",
+        "sessionTitle": "2026-12-27 三渠道纯白牌选品（5/5闭环+ima复核）",
         "doneAt": "19:12"
       },
       "dongxiao-log": {
@@ -376,6 +376,44 @@
         "sessionId": "1b9b5b7d-e877-465f-82a6-c37a05889b03",
         "sessionTitle": "2026-12-27 晚间动销台账与物流巡检",
         "doneAt": "21:03"
+      }
+    },
+    "2026-12-28": {
+      "daily-report": {
+        "done": true,
+        "sessionId": "23084fbf-2eac-4c80-9e97-89753a5cae05",
+        "sessionTitle": "运营日报与体验分质检",
+        "doneAt": "13:05"
+      },
+      "selection-launch": {
+        "done": true,
+        "sessionId": "f7b87746-b174-4b35-9036-fab3d7a0d567",
+        "sessionTitle": "2026-12-28 五款纯白牌选品→草稿编辑→初次定价全闭环",
+        "doneAt": "21:10"
+      },
+      "dongxiao-log": {
+        "done": true,
+        "sessionId": "3ded3c0e-46ef-481c-b829-89c7d0c1e9ae",
+        "sessionTitle": "动销台账登记与签收追踪",
+        "doneAt": "21:05"
+      },
+      "compass-patrol": {
+        "done": true,
+        "sessionId": "a973bac1-4255-4cbd-98e0-bf53623566b6",
+        "sessionTitle": "2026-12-28 罗盘深度巡店",
+        "doneAt": "21:03"
+      },
+      "main-image-opt": {
+        "done": true,
+        "sessionId": "2a624b0c-728f-447d-bb50-b78decf3a855",
+        "sessionTitle": "大眼猫咪玩偶(3851619928524325199)主图优化与真机对比",
+        "doneAt": "21:08"
+      },
+      "dongxiao-cleanup": {
+        "done": true,
+        "sessionId": "c3fe2829-675b-4807-8675-37109842848c",
+        "sessionTitle": "12-28 动销率体检并完成方案A清理8件(在售71→63)",
+        "doneAt": "21:42"
       }
     }
   },
