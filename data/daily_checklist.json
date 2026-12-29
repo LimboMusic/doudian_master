@@ -415,6 +415,26 @@
         "sessionTitle": "12-28 动销率体检并完成方案A清理8件(在售71→63)",
         "doneAt": "21:42"
       }
+    },
+    "2026-12-29": {
+      "daily-report": {
+        "done": true,
+        "sessionId": "07defd43-5d92-477e-a9ec-e65ad93cb51a",
+        "sessionTitle": "2026-12-28 抖店运营日报",
+        "doneAt": "13:05"
+      },
+      "selection-launch": {
+        "done": true,
+        "sessionId": "a152aeef-c9fd-4dd5-a4b5-c73ae4293a77",
+        "sessionTitle": "选品 / 草稿编辑 / 初次定价",
+        "doneAt": "18:35"
+      },
+      "dongxiao-log": {
+        "done": true,
+        "sessionId": "257aac1c-2cfb-486e-8129-d70a975f1b2a",
+        "sessionTitle": "2026-12-29 ????????",
+        "doneAt": "21:07"
+      }
     }
   },
   "periodicLastDone": {},
