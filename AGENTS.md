@@ -90,6 +90,7 @@ doudian_master/
 - **每日动销台账与物流签收追踪**：[doudian-dongxiao-log](.agents/skills/doudian-dongxiao-log/SKILL.md)（每日同步飞书/微信动销联系人、抖店订单号、物流状态与签收时间，幂等写入 `data/抱抱玩具屋_动销记录表.xlsx`，沿用第 8 课三色状态规范并自动计算签收后 15 天截止预警，配合 `/schedule` 每日定时巡检）
 - **新品上架初次定价全流程**：[.agents/skills/doudian-pricing/SKILL.md](.agents/skills/doudian-pricing/SKILL.md)（v2.1 实战闭环：3 层极简决策模型 + 全口径预估净利率≥15%~20%健康线 + 纯 7 折限时商品券避直降锁价 + 单链接引流/利润 SKU 阶梯 + 1688 采购代发版图搜换源；端到端写入 Excel 核算表并输出标准 JSON 看板供 React 工作台实时调价试算，确认后批量改草稿箱原价并只存草稿）
 - **多源数据驱动主图优化**：[.agents/skills/doudian-main-image/SKILL.md](.agents/skills/doudian-main-image/SKILL.md)（整合抖店/罗盘基线、真机抖音商城瀑布流、蝉妈妈商品卡爆款、1688 货源核验与公开电商图库五大来源，输出带精确网址的竞品溯源表、标准 JSON 看板供 React 工作台实时渲染 3:4 同屏对比，以及忠于实物的多版优化主图，沉淀改前基线以便 3~7 天复盘）
+- **跨机双向同步（GitHub + Google 云盘）**：[.agents/skills/workspace-sync/SKILL.md](.agents/skills/workspace-sync/SKILL.md)（按固定四步顺序执行：`git pull --rebase --autostash` → 校验 5 个大资产目录联接并从 Google 云盘 `data_backup/` 增量拉取到本地 → 自动 `git commit` & `git push` → 将本地最新 `data/` 增量上传回 Google 云盘 `data_backup/`；支持 Windows/macOS 双端脚本及无挂载盘时降级 `gdrive` CLI）
 
 ## 常用操作约定
 

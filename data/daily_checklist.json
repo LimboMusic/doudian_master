@@ -426,7 +426,7 @@
       "selection-launch": {
         "done": true,
         "sessionId": "a152aeef-c9fd-4dd5-a4b5-c73ae4293a77",
-        "sessionTitle": "选品 / 草稿编辑 / 初次定价",
+        "sessionTitle": "三渠道35-60元纯白牌选品（5款闭环+ima复核）",
         "doneAt": "18:35"
       },
       "dongxiao-log": {
@@ -434,6 +434,20 @@
         "sessionId": "257aac1c-2cfb-486e-8129-d70a975f1b2a",
         "sessionTitle": "2026-12-29 ????????",
         "doneAt": "21:07"
+      }
+    },
+    "2026-12-30": {
+      "selection-launch": {
+        "done": true,
+        "sessionId": "a152aeef-c9fd-4dd5-a4b5-c73ae4293a77",
+        "sessionTitle": "5款纯白牌铺货→编辑→初次定价闭环",
+        "doneAt": "01:25"
+      },
+      "daily-report": {
+        "done": true,
+        "sessionId": "358b3550-7b6c-4620-b8d4-845c0b36485c",
+        "sessionTitle": "2026-12-29 抱抱玩具屋抖店运营日报",
+        "doneAt": "13:06"
       }
     }
   },
