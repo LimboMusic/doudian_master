@@ -1,7 +1,7 @@
 /**
  * 启动 Appium，将 stdout/stderr 写入 logs/mobile-appium-process.log。
  */
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,21 +16,54 @@ function resolveAppiumMain() {
   if (process.env.APPIUM_MAIN && fs.existsSync(process.env.APPIUM_MAIN)) {
     return process.env.APPIUM_MAIN;
   }
-  const pnpmGlobal = path.join(
-    process.env.LOCALAPPDATA ?? "",
-    "pnpm",
-    "global",
-    "5",
-    ".pnpm",
+
+  /** @type {string[]} */
+  const candidates = [];
+
+  // 1. npm global root (macOS / Linux / Windows)
+  try {
+    const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
+    const npmRoot = execFileSync(npmCmd, ["root", "-g"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    if (npmRoot) {
+      candidates.push(path.join(npmRoot, "appium", "index.js"));
+    }
+  } catch {
+    // ignore
+  }
+
+  // 2. Common macOS / Linux npm global locations
+  if (process.env.HOME) {
+    candidates.push(
+      path.join(process.env.HOME, ".npm-global", "lib", "node_modules", "appium", "index.js"),
+    );
+  }
+  candidates.push(
+    "/usr/local/lib/node_modules/appium/index.js",
+    "/opt/homebrew/lib/node_modules/appium/index.js",
   );
-  const candidates = fs.existsSync(pnpmGlobal)
-    ? fs
-        .readdirSync(pnpmGlobal)
-        .filter((name) => name.startsWith("appium@"))
-        .sort()
-        .reverse()
-        .map((name) => path.join(pnpmGlobal, name, "node_modules", "appium", "index.js"))
-    : [];
+
+  // 3. pnpm global store (Windows / macOS)
+  const pnpmDirs = [];
+  if (process.env.LOCALAPPDATA) {
+    pnpmDirs.push(path.join(process.env.LOCALAPPDATA, "pnpm", "global", "5", ".pnpm"));
+  }
+  if (process.env.HOME) {
+    pnpmDirs.push(path.join(process.env.HOME, "Library", "pnpm", "global", "5", ".pnpm"));
+  }
+  for (const pnpmGlobal of pnpmDirs) {
+    if (!fs.existsSync(pnpmGlobal)) continue;
+    for (const name of fs
+      .readdirSync(pnpmGlobal)
+      .filter((n) => n.startsWith("appium@"))
+      .sort()
+      .reverse()) {
+      candidates.push(path.join(pnpmGlobal, name, "node_modules", "appium", "index.js"));
+    }
+  }
+
   const main = candidates.find((candidate) => fs.existsSync(candidate));
   if (!main) throw new Error("appium_main_not_found_set_APPIUM_MAIN");
   return main;

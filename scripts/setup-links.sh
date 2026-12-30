@@ -71,8 +71,8 @@ for entry in "${MAPPINGS[@]}"; do
         echo "[SKIP] 本地目录非空，跳过以防数据覆盖: $local_rel（如需自动迁入云盘请加 --migrate）"
         continue
       fi
-      echo "[MIGRATE] 正在将 $local_rel 内容同步至云盘..."
-      rsync -a "$local_path/" "$remote_path/"
+      echo "[MIGRATE] 正在将 $local_rel 云盘缺失的文件安全增量迁入（跳过云盘已有文件）..."
+      rsync -a --ignore-existing "$local_path/" "$remote_path/"
     fi
     rm -rf "$local_path"
   fi
