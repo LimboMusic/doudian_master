@@ -449,19 +449,17 @@
         "sessionTitle": "2026-12-29 抱抱玩具屋抖店运营日报",
         "doneAt": "13:06"
       },
-<<<<<<< Updated upstream
-      "dongxiao-log": {
-        "done": true,
-        "sessionId": "807d1257-7902-4bdd-ad54-5de3ff2160ae",
-        "sessionTitle": "2026-12-30 晚间动销台账与物流巡检",
-        "doneAt": "21:04"
-=======
       "dongxiao-cleanup": {
         "done": true,
         "sessionId": "ea0093fa-c8a4-45f4-a9a4-e7674dea23ea",
         "sessionTitle": "12-30 全店动销率体检与四级滞销清单",
         "doneAt": "16:59"
->>>>>>> Stashed changes
+      },
+      "dongxiao-log": {
+        "done": true,
+        "sessionId": "807d1257-7902-4bdd-ad54-5de3ff2160ae",
+        "sessionTitle": "2026-12-30 晚间动销台账与物流巡检",
+        "doneAt": "21:04"
       }
     },
     "2026-12-31": {}
