@@ -439,9 +439,9 @@
     "2026-12-30": {
       "selection-launch": {
         "done": true,
-        "sessionId": "a152aeef-c9fd-4dd5-a4b5-c73ae4293a77",
-        "sessionTitle": "5款纯白牌铺货→编辑→初次定价闭环",
-        "doneAt": "01:25"
+        "sessionId": "60a967c4-c143-41bf-acce-b2bbd153ebd4",
+        "sessionTitle": "12-30 三渠道7款纯白牌选品闭环",
+        "doneAt": "15:54"
       },
       "daily-report": {
         "done": true,
@@ -449,13 +449,22 @@
         "sessionTitle": "2026-12-29 抱抱玩具屋抖店运营日报",
         "doneAt": "13:06"
       },
+<<<<<<< Updated upstream
       "dongxiao-log": {
         "done": true,
         "sessionId": "807d1257-7902-4bdd-ad54-5de3ff2160ae",
         "sessionTitle": "2026-12-30 晚间动销台账与物流巡检",
         "doneAt": "21:04"
+=======
+      "dongxiao-cleanup": {
+        "done": true,
+        "sessionId": "ea0093fa-c8a4-45f4-a9a4-e7674dea23ea",
+        "sessionTitle": "12-30 全店动销率体检与四级滞销清单",
+        "doneAt": "16:59"
+>>>>>>> Stashed changes
       }
-    }
+    },
+    "2026-12-31": {}
   },
   "periodicLastDone": {},
   "customTodos": {}
