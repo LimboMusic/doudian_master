@@ -198,12 +198,17 @@ if ($dirty) {
         $dirty | Select-Object -First 15 | ForEach-Object { Write-Host "  $_" }
     } else {
         git add -A
-        git commit -m $CommitMessage
-        if ($LASTEXITCODE -ne 0) {
-            Write-Error "git commit 失败"
-            exit 4
+        git diff --cached --quiet
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "[OK] 暂存区无实际内容变更，跳过提交" -ForegroundColor Green
+        } else {
+            git commit -m $CommitMessage
+            if ($LASTEXITCODE -ne 0) {
+                Write-Error "git commit 失败"
+                exit 4
+            }
+            Write-Host "[OK] 已提交 $changedCount 项变更: $CommitMessage" -ForegroundColor Green
         }
-        Write-Host "[OK] 已提交 $changedCount 项变更: $CommitMessage" -ForegroundColor Green
     }
 } else {
     Write-Host "[OK] 工作区无未提交变更" -ForegroundColor Green
